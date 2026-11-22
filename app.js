@@ -6,7 +6,7 @@
   const live = w => !!w.url;                          // 링크가 비어 있는 작품은 숨김
   let W = BASE.filter(live);
   // 마지막으로 받은 목록을 이 브라우저에 기억 — 다음에 열 때 예전 목록이 잠깐 보였다가 바뀌지 않게
-  const CACHE = 'lab-cache-7', API = (window.SHEET_API || '').trim();
+  const CACHE = 'lab-cache-13', API = (window.SHEET_API || '').trim();
   try {
     const c = JSON.parse(localStorage.getItem(CACHE));
     if (c && c.api === API && Array.isArray(c.works)) { W = c.works; S = { ...S, ...c.site }; }
@@ -20,7 +20,8 @@
 
   // ── 밝게/어둡게
   const P = {};                                     // 그래프 색 (CSS 변수에서 읽음)
-  const readPlot = () => { const cs = getComputedStyle(document.documentElement); for (const k of ['--plot-1', '--plot-2', '--plot-3', '--plot-grid', '--plot-major', '--plot-axis']) P[k] = cs.getPropertyValue(k).trim(); };
+  const readPlot = () => { const cs = getComputedStyle($('hero'));   // 첫 화면은 항상 어두운 색이라 그 안의 색을 읽음
+    for (const k of ['--plot-1', '--plot-2', '--plot-3', '--plot-grid', '--plot-major', '--plot-axis']) P[k] = cs.getPropertyValue(k).trim(); };
   const themeBtn = $('themeBtn');
   const setThemeIcon = () => { themeBtn.textContent = document.documentElement.dataset.theme === 'dark' ? '☀' : '☾'; };
   themeBtn.addEventListener('click', () => {
@@ -45,7 +46,7 @@
     $('heroKo').innerHTML = esc(S.subtitle || '').replace(/(실험실|LAB)/, '<em>$1</em>');
     $('heroIntro').textContent = S.intro || '';
     const today = new Date();
-    $('statusText').textContent = `실험실 열림 · ${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')} · 작품 ${W.length}개`;
+    $('statusText').textContent = `실험실 열림 · ${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`;
     $('footName').textContent = `© ${today.getFullYear()} ${S.owner || ''} · ${S.title || 'MATH LAB'}`;
     const foot = [];
     for (const el of [$('navBlog'), $('heroBlog')]) { el.hidden = !S.blog; if (S.blog) el.href = S.blog; }
@@ -147,7 +148,8 @@
     }
     if (!calm || intro < 1) raf = requestAnimationFrame(draw);
   }
-  size(); addEventListener('resize', () => { size(); if (calm) draw(performance.now()); });
+  // 글·숫자·글꼴이 늦게 들어와 첫 화면 높이가 바뀌어도 그래프가 찌그러지지 않게 다시 잼
+  size(); new ResizeObserver(() => { size(); cancelAnimationFrame(raf); draw(performance.now()); }).observe(hero);
   hero.addEventListener('pointermove', e => { const b = hero.getBoundingClientRect(); mouse = { x: e.clientX - b.left, y: e.clientY - b.top }; if (calm) draw(performance.now()); });
   hero.addEventListener('pointerleave', () => { mouse = null; });
   new IntersectionObserver(([e]) => {
@@ -225,25 +227,22 @@
   function render() {
     let list = W.filter(w => (group === '전체' || groupOf(w) === group) && (subj === '전체' || w.subject === subj) &&
       (!q || [w.title, w.kind, w.subject, groupOf(w), w.summary, ...(w.tags || [])].join(' ').toLowerCase().includes(q)));
-    const showFeatured = group === '전체' && !q;
-    // '전체'일 때는 분류별로 모아서 제목을 붙여 보여 줌
+    // '전체'일 때는 분류 순서로만 모음 (분류 이름은 바로 위 탭에 있으니 제목은 붙이지 않음)
     const sections = group === '전체' && !q;
     if (sections) { const names = groupNames(); list = names.flatMap(g => list.filter(w => groupOf(w) === g)); }
-    const head = (w, i, tag) => {
-      const g = groupOf(w);
-      if (!sections || (i && groupOf(list[i - 1]) === g)) return '';
-      const n = list.filter(x => groupOf(x) === g).length;
-      return tag === 'li'
-        ? `<li class="group-head" aria-hidden="true"><b>${esc(g)}</b><small class="mono">${n}</small></li>`
-        : `<h3 class="group-head"><b>${esc(g)}</b><small class="mono">${n}</small></h3>`;
-    };
+    // 카드로 '전체'를 볼 때는 맨 위 대표 작품을 또 보여 주지 않음 (목록·검색·분류에서는 모두 나옴)
+    const picks = picksOf(), noRepeat = sections && view === 'grid' && list.length > picks.length;
+    const found = list.length;
+    if (noRepeat) list = list.filter(w => !picks.includes(w));
+    $('picksNote').hidden = !noRepeat;
+    $('picksNote').firstElementChild.textContent = `대표 작품 ${picks.length}개`;
     document.querySelectorAll('.view-toggle button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
-    $('count').textContent = `[${String(list.length).padStart(2, '0')}]`;
+    $('count').textContent = q ? `[${String(found).padStart(2, '0')}]` : '';   // 평소 개수는 탭에 있음
     $('empty').hidden = list.length > 0;
     $('grid').hidden = view !== 'grid'; $('index').hidden = view !== 'index';
     if (view === 'grid') {
-      $('grid').innerHTML = list.map((w, i) => head(w, i) + `
-        <button class="card${showFeatured && w.featured ? ' featured' : ''}" data-id="${esc(w.id)}" style="transition-delay:${Math.min(i, 8) * 60}ms">
+      $('grid').innerHTML = list.map((w, i) => `
+        <button class="card" data-id="${esc(w.id)}" style="transition-delay:${Math.min(i, 8) * 60}ms">
           <div class="card-top"><b>${esc(w.kind || '')}</b><span>${w.versions ? `${w.versions}차` : ''}</span></div>
           <div class="card-cover">${isExt(w.url) ? '<span class="ext">외부 사이트 ↗</span>' : ''}${cover(w)}</div>
           <div class="card-body">
@@ -255,7 +254,7 @@
         </button>`).join('');
       $('grid').querySelectorAll('.card').forEach(c => io ? io.observe(c) : c.classList.add('in'));
     } else {
-      $('index').innerHTML = list.map((w, i) => head(w, i, 'li') + `
+      $('index').innerHTML = list.map(w => `
         <li class="row" tabindex="0" data-id="${esc(w.id)}">
           <span class="r-no">${code(w)}</span>
           <span class="r-title">${esc(w.title)}</span>
@@ -272,7 +271,8 @@
   const booksFor = id => (MAP.books || []).filter(b => b.to === id);
   const bookHtml = (b, here) => {
     const w = workOf(b.to);
-    return `<li class="book">
+    const s = MAP.subjects.find(x => (x.works || []).some(it => it.id === b.to));
+    return `<li class="book" style="--sc:${esc(s && s.color || 'var(--ink-2)')}">
       <span class="book-spine" aria-hidden="true"></span>
       <span class="book-info"><b>『${esc(b.title)}』${b.how ? `<i class="book-how">${esc(b.how)}</i>` : ""}</b><small>${esc([b.author, b.publisher].filter(Boolean).join(' · '))}</small>${b.note ? `<em>${esc(b.note)}${w && w.id !== here ? ` → <a href="#/w/${esc(w.id)}">${esc(w.title.split(' · ')[0])}</a>` : ''}</em>` : ''}</span>
     </li>`;
@@ -285,7 +285,7 @@
     $('navMap').hidden = $('mapBtn').hidden = !subjects.length;
     if (graph) graph.stop();
     graph = null;
-    if (!subjects.length) { $('mapBody').innerHTML = ''; return; }
+    if (!subjects.length) { $('mapBody').innerHTML = $('mapBooks').innerHTML = $('mapKey').innerHTML = ''; return; }
 
     // 점과 선 만들기 (같은 이름의 개념은 한 점으로)
     const nodes = [], links = [], byKey = {};
@@ -312,11 +312,18 @@
     (MAP.links || []).forEach(([p, q]) => { const a = byKey['c:' + p], b = byKey['c:' + q]; if (a && b) { link(a, b, 90); links[links.length - 1].weak = true; } });
     nodes.forEach((n, i) => { n.i = i; });
 
+    // 이름표가 차지하는 네모 (한글은 글자 크기만큼, 영어·숫자는 그 절반쯤)
+    const font = { hub: 17, work: 14, concept: 12.5, book: 12.5 };
+    nodes.forEach(n => {
+      n.hw = Math.max(n.r, [...n.label].reduce((a, c) => a + (c.charCodeAt(0) < 256 ? .56 : .92), 0) * font[n.type] / 2) + 5;
+      n.up = n.r + 5; n.down = n.r + 20;
+    });
+
     const bookList = (MAP.books || []).filter(b => byKey['w:' + b.to]);
     $('mapBody').innerHTML = `
       <div class="graph">
         <svg id="gSvg" role="img" aria-label="작품의 관계도"><g id="gView">
-          ${links.map(l => `<line class="ge${l.weak ? ' weak' : ''}"/>`).join('')}
+          ${links.map(l => `<line class="ge${l.weak ? ' weak' : ''}" style="--nc:${esc(l.b.color || l.a.color || 'var(--ink-3)')}"/>`).join('')}
           ${nodes.map(n => {
             const tag = n.id ? 'a' : 'g';
             return `<${tag} class="gn t-${n.type}" data-n="${n.i}"${n.id ? ` href="#/w/${esc(n.id)}"` : ''} style="--nc:${esc(n.color || 'var(--ink)')}">
@@ -330,9 +337,12 @@
           <button type="button" data-z="0.8" aria-label="축소">−</button>
           <button type="button" data-z="0" aria-label="한눈에 보기">⤢</button>
         </div>
-        <p class="graph-legend mono"><span><i class="lg hub"></i>과목</span><span><i class="lg work"></i>작품</span><span><i class="lg concept"></i>개념</span><span><i class="lg book"></i>관련 도서</span></p>
       </div>
-      ${bookList.length ? `<div class="graph-books"><h4>관련 도서 <small>읽었거나 작품에 인용한 책</small></h4><ul>${bookList.map(b => bookHtml(b).replace('<li class="book"', `<li class="book" style="--sc:${esc(byKey['w:' + b.to].color || '#5b5bd6')}"`)).join('')}</ul></div>` : ''}`;
+      `;
+    const count = t => String(nodes.filter(n => n.type === t).length).padStart(2, '0');
+    $('mapKey').innerHTML = [['hub', '과목'], ['work', '작품'], ['concept', '개념'], ['book', '관련 도서']]
+      .map(([t, name]) => `<div><dd>${count(t)}</dd><dt><i class="lg ${t}"></i>${name}</dt></div>`).join('');
+    $('mapBooks').innerHTML = bookList.length ? `<p class="mono kicker">// 읽었거나 작품에 인용한 책</p><h3 class="section-title">관련 도서</h3><ul>${bookList.map(b => bookHtml(b)).join('')}</ul>` : '';
 
     const svg = $('gSvg'), view = $('gView');
     const lineEls = [...svg.querySelectorAll('.ge')], nodeEls = [...svg.querySelectorAll('.gn')];
@@ -360,6 +370,15 @@
         if (n.fx != null) { n.x = n.fx; n.y = n.fy; n.vx = n.vy = 0; return; }
         n.vx *= .55; n.vy *= .55; n.x += n.vx; n.y += n.vy;
       });
+      // 점·이름표 네모끼리 겹치면 덜 겹친 방향으로 조금씩 밀어냄
+      for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i], b = nodes[j];
+        const ox = a.hw + b.hw - Math.abs(b.x - a.x), oy = Math.min(a.y + a.down, b.y + b.down) - Math.max(a.y - a.up, b.y - b.up);
+        if (ox <= 0 || oy <= 0) continue;
+        const key = ox < oy ? 'x' : 'y', move = Math.min(ox, oy) / 2, dir = b[key] < a[key] ? -1 : 1;
+        if (a.fx == null) a[key] -= dir * move;
+        if (b.fx == null) b[key] += dir * move;
+      }
       alpha *= .985;
     }
     function draw() {
@@ -377,8 +396,8 @@
       const w = svg.clientWidth, h = svg.clientHeight;
       if (!w) return;
       svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-      const xs = nodes.map(n => n.x), ys = nodes.map(n => n.y);
-      const x0 = Math.min(...xs) - 80, x1 = Math.max(...xs) + 80, y0 = Math.min(...ys) - 30, y1 = Math.max(...ys) + 50;
+      // 이름표 끝까지 화면 안에 (오른쪽 위 단추 자리도 남김)
+      const x0 = Math.min(...nodes.map(n => n.x - n.hw)) - 48, x1 = Math.max(...nodes.map(n => n.x + n.hw)) + 48, y0 = Math.min(...nodes.map(n => n.y - n.up)) - 20, y1 = Math.max(...nodes.map(n => n.y + n.down)) + 24;
       k = Math.min(w / (x1 - x0), h / (y1 - y0), 1.5);
       if (w < 600) k = Math.max(k, .8);   // 휴대폰에서는 글자가 읽히게 조금 크게 (옆은 끌어서 보기)
       tx = w / 2 - (x0 + x1) / 2 * k; ty = h / 2 - (y0 + y1) / 2 * k;
@@ -594,6 +613,7 @@
     if (onMap && $('mapView').hidden) $('mapView').scrollTop = 0;
     const opening = onMap && $('mapView').hidden;
     $('mapView').hidden = !onMap;
+    document.body.classList.toggle('on-map', onMap);
     if (opening && graph) requestAnimationFrame(graph.fit);
     if (onMap) back = '#/map'; else if (!w) back = '#works';
     document.body.classList.toggle('locked', !$('sheet').hidden || !$('viewer').hidden || onMap);
@@ -605,7 +625,20 @@
   const top = $('top');
   addEventListener('scroll', () => top.classList.toggle('scrolled', scrollY > 20), { passive: true });
 
-  function refresh(animate) { applySite(); buildStats(animate); buildChips(); render(); buildThreads(); route(); }
+  // ── 첫 화면의 대표 작품 (featured 표시한 작품 먼저, 모자라면 많이 고친 작품으로 3개까지)
+  function picksOf() {
+    return [...W.filter(w => w.featured), ...W.filter(w => !w.featured).sort((a, b) => (+b.versions || 0) - (+a.versions || 0))].slice(0, 3);
+  }
+  function buildPicks() {
+    const picks = picksOf();
+    $('picks').innerHTML = picks.map(w => `<a class="pick" href="#/w/${esc(w.id)}">
+        <div class="pick-cover">${cover(w)}</div>
+        <div class="pick-body"><span class="pick-sub">${esc(w.subject || '')}${w.versions ? `<b>${w.versions}차</b>` : ''}</span><h3>${esc(w.title)}</h3><p>${esc(w.summary || '')}</p></div>
+        <span class="go">→</span>
+      </a>`).join('');
+  }
+
+  function refresh(animate) { applySite(); buildStats(animate); buildPicks(); buildChips(); render(); buildThreads(); route(); }
   refresh(true);
 
   // ── 편집실에서 저장한 내용(구글 시트) 합치기

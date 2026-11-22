@@ -63,7 +63,7 @@ window.MAP = {
     {
       title: "경제 수학",
       desc: "월급·적금·투자 같은 '내 돈' 문제로 수열과 지수를 다시 만납니다.",
-      color: "#b0623a",
+      color: "var(--subj-1)",   // 연두 (style.css 의 --subj-1)
       works: [
         { id: "acorn-forest", concepts: ["실수령액", "등차수열의 합", "복리", "72의 법칙"] },
         { id: "lab-261106", concepts: ["등비수열의 합", "분산투자", "몬테카를로"] }
@@ -72,7 +72,7 @@ window.MAP = {
     {
       title: "확률과 통계",
       desc: "개념을 손으로 확인하고, 단원 전체를 이야기 안에서 다시 풉니다.",
-      color: "#2f7d5b",
+      color: "var(--subj-2)",   // 연보라 (style.css 의 --subj-2)
       works: [
         { id: "prob-3d-textbook", concepts: ["예측 → 실험 → 증명", "이항정리", "신뢰구간"] },
         { id: "zvirus-escape", concepts: ["경우의 수", "조건부확률", "정규분포"] }
