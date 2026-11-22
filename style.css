@@ -919,3 +919,18 @@ body.on-map #navMap::after { transform: scaleX(1); height: 3px; }
   .graph-books ul { grid-template-columns: 1fr; gap: 10px; }
   .graph-books .book { border-radius: 18px; padding: 16px; }
 }
+
+/* ════════════════════════════════════════════════════════════
+   14차: 관계도 점선이 모눈에 묻히지 않게
+   ════════════════════════════════════════════════════════════ */
+/* 잔 모눈(20px)은 점선과 헷갈려서 빼고, 큰 모눈(80px)만 옅게 */
+.map-paper {
+  --map-grid: rgba(22, 22, 22, .04);
+  background-image: linear-gradient(var(--map-grid) 1px, transparent 1px), linear-gradient(90deg, var(--map-grid) 1px, transparent 1px);
+  background-size: 80px 80px;
+}
+:root[data-theme="dark"] .map-paper { --map-grid: rgba(255, 255, 255, .035); }
+.ge.weak { stroke: var(--ink-3); stroke-width: 1.7; stroke-dasharray: 6 5; }
+.ge.weak.hot { stroke: var(--ink); stroke-width: 2.4; }
+/* 이름표 글자 사이로 점선이 비치지 않게 */
+.gn .lbl { fill: var(--bg); pointer-events: none; }

@@ -6,7 +6,7 @@
   const live = w => !!w.url;                          // 링크가 비어 있는 작품은 숨김
   let W = BASE.filter(live);
   // 마지막으로 받은 목록을 이 브라우저에 기억 — 다음에 열 때 예전 목록이 잠깐 보였다가 바뀌지 않게
-  const CACHE = 'lab-cache-13', API = (window.SHEET_API || '').trim();
+  const CACHE = 'lab-cache-14', API = (window.SHEET_API || '').trim();
   try {
     const c = JSON.parse(localStorage.getItem(CACHE));
     if (c && c.api === API && Array.isArray(c.works)) { W = c.works; S = { ...S, ...c.site }; }
@@ -328,7 +328,7 @@
             const tag = n.id ? 'a' : 'g';
             return `<${tag} class="gn t-${n.type}" data-n="${n.i}"${n.id ? ` href="#/w/${esc(n.id)}"` : ''} style="--nc:${esc(n.color || 'var(--ink)')}">
               <title>${esc(n.label)}${n.sub ? ` — ${esc(n.sub)}` : ''}${n.id ? ' (누르면 작품 소개)' : ''}</title>
-              <circle r="${n.r}"/><text y="${n.r + 14}">${esc(n.label)}</text>${n.sub ? `<text class="sub" y="${n.r + 28}">${esc(n.sub)}</text>` : ''}
+              <rect class="lbl" x="${4 - n.hw}" y="${n.r + 2}" width="${2 * n.hw - 8}" height="16" rx="4"/><circle r="${n.r}"/><text y="${n.r + 14}">${esc(n.label)}</text>${n.sub ? `<text class="sub" y="${n.r + 28}">${esc(n.sub)}</text>` : ''}
             </${tag}>`;
           }).join('')}
         </g></svg>
@@ -396,6 +396,7 @@
       const w = svg.clientWidth, h = svg.clientHeight;
       if (!w) return;
       svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      nodeEls.forEach(e => { const tw = e.querySelector('text').getComputedTextLength() + 4, r = e.querySelector('.lbl'); r.setAttribute('x', -tw / 2); r.setAttribute('width', tw); });   // 가림 네모를 실제 글자 폭에 맞춤
       // 이름표 끝까지 화면 안에 (오른쪽 위 단추 자리도 남김)
       const x0 = Math.min(...nodes.map(n => n.x - n.hw)) - 48, x1 = Math.max(...nodes.map(n => n.x + n.hw)) + 48, y0 = Math.min(...nodes.map(n => n.y - n.up)) - 20, y1 = Math.max(...nodes.map(n => n.y + n.down)) + 24;
       k = Math.min(w / (x1 - x0), h / (y1 - y0), 1.5);
