@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9차시 탐구보고서 작성과 발표</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* ---- deck styles ---- */
+:root {
+  --paper: #f6f3ec;
+  --paper2: #efe9dd;
+  --card: #fffdf8;
+  --ink: #1f1d1a;
+  --muted: #57514a;
+  --line: #d9d0bf;
+  --accent: #a8492a;
+  --accent-soft: #f4e4da;
+  --blue: #2f5d7c;
+  --blue-soft: #e2ebf1;
+  --night: #1f1d1a;
+  --night-box: #2c2925;
+  --night-text: #f3eee4;
+  --night-muted: #cfc7b8;
+  --glow: #e9a483;
+  --sky: #9cc0da;
+}
+
+body { font-family: 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', Arial, sans-serif; color: var(--ink); }
+
+section {
+  counter-increment: page;
+  background: var(--paper);
+  padding: 128px 128px 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+}
+section.alt { background: var(--paper2); }
+section.night { background: var(--night); color: var(--night-text); }
+section.cover { padding: 128px; justify-content: space-between; }
+
+/* headings */
+.head { display: flex; flex-direction: column; gap: 14px; }
+.kicker { font-size: 24px; font-weight: 700; letter-spacing: 4px; color: var(--accent); }
+.night .kicker { color: var(--glow); }
+h1 { font-family: 'Noto Serif KR', 'Batang', 'AppleMyungjo', Georgia, serif; font-size: 104px; font-weight: 700; line-height: 1.2; color: var(--ink); }
+h2 { font-family: 'Noto Serif KR', 'Batang', 'AppleMyungjo', Georgia, serif; font-size: 60px; font-weight: 700; line-height: 1.25; color: var(--ink); }
+.night h2 { color: var(--night-text); }
+h2.xl { font-size: 80px; }
+h3 { font-family: 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', Arial, sans-serif; font-size: 34px; font-weight: 700; line-height: 1.35; color: var(--ink); }
+h3.s { font-size: 30px; }
+
+/* text */
+.lead { font-size: 34px; line-height: 1.5; color: var(--muted); }
+.txt { font-size: 28px; line-height: 1.55; color: var(--muted); }
+.sm { font-size: 24px; line-height: 1.5; color: var(--muted); }
+.ink { color: var(--ink); }
+.num { font-family: 'JetBrains Mono', Consolas, monospace; }
+.step { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 24px; font-weight: 700; letter-spacing: 2px; color: var(--accent); }
+.step.kr { font-family: 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', Arial, sans-serif; font-size: 28px; letter-spacing: 0; }
+.time { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 26px; font-weight: 700; color: var(--blue); }
+.big-num { font-family: 'JetBrains Mono', Consolas, monospace; font-size: 72px; font-weight: 700; line-height: 1; color: var(--accent); }
+
+/* layout */
+.row { display: flex; gap: 20px; align-items: center; }
+.between { display: flex; justify-content: space-between; align-items: center; }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; }
+.g4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 24px; }
+.col { display: flex; flex-direction: column; gap: 20px; }
+
+/* cards */
+.card { background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 36px 40px; display: flex; flex-direction: column; gap: 12px; }
+.card.tight { padding: 28px 32px; gap: 10px; }
+.card.star { border: 3px solid var(--accent); }
+.card.blue { background: var(--blue-soft); border: 2px solid var(--blue-soft); }
+.pill { font-size: 26px; font-weight: 700; padding: 12px 28px; border-radius: 40px; background: var(--card); border: 2px solid var(--line); color: var(--ink); }
+.pill.now { background: var(--accent); border: 2px solid var(--accent); color: #fbf6ef; }
+.arr { width: 48px; height: 28px; background: var(--accent); flex: none; }
+
+/* bad / good */
+.bad { background: var(--accent-soft); border-left: 8px solid var(--accent); border-radius: 12px; padding: 32px 40px; display: flex; flex-direction: column; gap: 12px; }
+.good { background: var(--blue-soft); border-left: 8px solid var(--blue); border-radius: 12px; padding: 32px 40px; display: flex; flex-direction: column; gap: 12px; }
+.tag-bad { font-size: 26px; font-weight: 700; color: var(--accent); }
+.tag-good { font-size: 26px; font-weight: 700; color: var(--blue); }
+.quote { font-size: 30px; line-height: 1.6; color: var(--ink); }
+.quote.s { font-size: 26px; }
+
+/* night slide */
+.nbad { background: var(--night-box); border-left: 8px solid var(--glow); border-radius: 12px; padding: 32px 40px; display: flex; flex-direction: column; gap: 12px; }
+.ngood { background: var(--night-box); border-left: 8px solid var(--sky); border-radius: 12px; padding: 32px 40px; display: flex; flex-direction: column; gap: 12px; }
+.tag-nbad { font-size: 26px; font-weight: 700; color: var(--glow); }
+.tag-ngood { font-size: 26px; font-weight: 700; color: var(--sky); }
+.nquote { font-size: 32px; line-height: 1.6; color: var(--night-text); }
+.nsm { font-size: 26px; line-height: 1.5; color: var(--night-muted); }
+
+/* table */
+.tbl { width: 100%; font-size: 28px; color: var(--ink); }
+.tbl.s { font-size: 24px; }
+.tbl td, .tbl th { padding: 16px 20px; }
+.tbl-hd { background: #e6dece; }
+
+/* checklist */
+.chk { display: flex; gap: 22px; align-items: center; }
+.box { width: 30px; height: 30px; border: 3px solid var(--ink); border-radius: 6px; flex: none; }
+.list { font-size: 28px; line-height: 1.5; color: var(--ink); }
+
+/* cover */
+.cover-num { position: absolute; left: 1232px; top: 470px; width: 560px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 400px; font-weight: 700; line-height: 1; text-align: right; color: #e8dfcf; }
+
+/* footer */
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; display: flex; justify-content: space-between; }
+.foot-t { font-size: 24px; color: var(--muted); }
+.night .foot-t { color: var(--night-muted); }
+.pg::after { content: counter(page); }
+
+/* motion */
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+.rise { animation: rise 520ms ease-out both; animation-delay: calc(var(--i, 0) * 140ms); }
+
+/* ---- presenter shell ---- */
+html, body { margin: 0; height: 100%; background: #2a2724; overflow: hidden; }
+h1, h2, h3, p, ul, ol, table { margin: 0; }
+#stage { word-break: keep-all; }
+ul, ol { padding-left: 1.3em; }
+li + li { margin-top: 10px; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+section { position: absolute; inset: 0; width: 1920px; height: 1080px; box-sizing: border-box; display: none !important; overflow: hidden; }
+section.active { display: flex !important; }
+aside { display: none; }
+.arr { background: none; color: var(--accent); }
+.tbl { border-collapse: collapse; }
+.tbl th, .tbl td { text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tbl th { font-weight: 700; }
+#bar { position: fixed; left: 0; bottom: 0; height: 5px; background: #a8492a; transition: width .3s; z-index: 5; }
+#notes { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(900px, 92vw); max-height: 34vh; overflow: auto; box-sizing: border-box; padding: 18px 22px; border-radius: 12px; background: rgba(20,18,16,.92); color: #f3eee4; font: 17px/1.65 'Noto Sans KR', 'Malgun Gothic', sans-serif; display: none; z-index: 6; }
+#notes.on { display: block; }
+#notes b { color: #e9a483; }
+#hint { position: fixed; right: 16px; top: 14px; color: #cfc7b8; font: 13px/1.5 'Noto Sans KR', 'Malgun Gothic', sans-serif; background: rgba(20,18,16,.75); padding: 8px 12px; border-radius: 8px; transition: opacity .6s; z-index: 6; }
+#hint.hide { opacity: 0; pointer-events: none; }
+@media print {
+  html, body { overflow: visible; background: none; height: auto; }
+  #stage { position: static; transform: none !important; box-shadow: none; }
+  section { position: relative; display: flex !important; page-break-after: always; }
+  #bar, #notes, #hint { display: none !important; }
+  .rise { animation: none; }
+  @page { size: 1920px 1080px; margin: 0; }
+}
+</style>
+</head>
+<body>
+<div id="stage">
+<section id="cover" class="cover">
+<p class="cover-num">09</p>
+<p class="kicker">2026 EBS 진로 연계 독서 멘토링 · 9차시</p>
+<div class="head rise" style="--i:1">
+<h1>탐구보고서,<br>끝까지 쓰고 말하기</h1>
+<p class="lead">책에서 시작한 나의 질문을 보고서와 5분 발표로 완성합니다</p>
+</div>
+<div class="row rise" style="--i:2">
+<p class="pill">작성 요령</p>
+<p class="pill">자료 검증</p>
+<p class="pill">발표 설계</p>
+</div>
+<aside>(약 20초) 3차시부터 8차시까지 책을 읽으며 매번 대표 질문을 골랐습니다. 오늘 9차시에는 그 질문을 보고서로 마무리하고, 5분 발표로 친구들에게 전하는 방법을 정리합니다. 작성 요령, 자료 검증, 발표 설계 세 가지를 차례로 봅니다.</aside>
+</section>
+
+<section id="today">
+<div class="foot"><p class="foot-t">9차시 · 탐구보고서 작성과 발표</p><p class="foot-t">2 / 13</p></div>
+<div class="head">
+<p class="kicker">오늘의 흐름</p>
+<h2>9차시에 완성할 세 가지</h2>
+</div>
+<div class="row rise" style="--i:1">
+<p class="pill">3~8차시 · 대표 질문 모으기</p>
+<svg class="arr" viewBox="0 0 48 28" aria-hidden="true"><path d="M0 9h29V0l19 14-19 14v-9H0z" fill="currentColor"/></svg>
+<p class="pill">최종 탐구 질문</p>
+<svg class="arr" viewBox="0 0 48 28" aria-hidden="true"><path d="M0 9h29V0l19 14-19 14v-9H0z" fill="currentColor"/></svg>
+<p class="pill now">보고서 완성</p>
+<svg class="arr" viewBox="0 0 48 28" aria-hidden="true"><path d="M0 9h29V0l19 14-19 14v-9H0z" fill="currentColor"/></svg>
+<p class="pill now">5분 발표</p>
+</div>
+<div class="g3">
+<div class="card rise" style="--i:2">
+<p class="big-num">01</p>
+<h3>보고서 다듬기</h3>
+<p class="txt">질문 · 동기 · 본론 · 결론이 한 줄로 이어지게 고칩니다</p>
+</div>
+<div class="card rise" style="--i:3">
+<p class="big-num">02</p>
+<h3>근거 점검하기</h3>
+<p class="txt">‘함께 나타남’과 ‘원인’을 구별하고, 자료를 다섯 가지 열쇠로 따져 봅니다</p>
+</div>
+<div class="card rise" style="--i:4">
+<p class="big-num">03</p>
+<h3>발표 설계하기</h3>
+<p class="txt">5분, 슬라이드 8장, 한 장에 한 문장으로 준비합니다</p>
+</div>
+</div>
+<aside>(약 40초) 지금까지 3~8차시에 모은 대표 질문에서 최종 탐구 질문을 골랐습니다. 오늘은 그 다음 두 단계, 보고서를 완성하고 5분 발표를 준비하는 시간입니다. 할 일은 세 가지입니다. 보고서의 흐름을 다듬고, 근거가 튼튼한지 점검하고, 발표를 설계합니다.</aside>
+</section>
+
+<section id="structure">
+<div class="foot"><p class="foot-t">9차시 · 탐구보고서 작성과 발표</p><p class="foot-t">3 / 13</p></div>
+<div class="head">
+<p class="kicker">보고서의 뼈대</p>
+<h2>보고서는 8단계로 이어집니다</h2>
+</div>
+<div class="g4">
+<div class="card tight"><p class="step">STEP 01</p><h3 class="s">나의 질문 여정</h3><p class="sm">차시별 대표 질문 → ★ 3개 → 최종 질문</p></div>
+<div class="card tight star"><p class="step">STEP 02 · 핵심</p><h3 class="s">탐구 동기</h3><p class="sm">구체적인 장면 + 나의 의문 + 진로</p></div>
+<div class="card tight"><p class="step">STEP 03</p><h3 class="s">숨은 수학 개념</h3><p class="sm">책 속 장면 ↔ 교과 단원</p></div>
+<div class="card tight"><p class="step">STEP 04</p><h3 class="s">탐구 계획</h3><p class="sm">최종 질문을 작은 질문 3개로 쪼개기</p></div>
+<div class="card tight star"><p class="step">STEP 05 · 핵심</p><h3 class="s">탐구 과정과 결과</h3><p class="sm">주장 → 근거 → 설명, 결론과 한계</p></div>
+<div class="card tight"><p class="step">STEP 06</p><h3 class="s">진로 · 학교로 잇기</h3><p class="sm">교과, 수행평가, 동아리에서 이어가기</p></div>
+<div class="card tight"><p class="step">STEP 07</p><h3 class="s">참고문헌</h3><p class="sm">유형별 형식대로 빠짐없이</p></div>
+<div class="card tight"><p class="step">STEP 08</p><h3 class="s">배우고 깨달은 점</h3><p class="sm">처음 생각과 달라진 점</p></div>
+</div>
+<aside>(약 35초) 보고서 틀은 STEP 01부터 08까지 여덟 단계입니다. 그중 가장 중요한 두 곳이 STEP 02 탐구 동기와 STEP 05 본론입니다. 오늘은 이 두 곳을 중심으로, 많은 친구들이 자주 놓치는 부분을 짚어 보겠습니다.</aside>
+</section>
+
+<section id="consistency">
+<div class="foot"><p class="foot-t">9차시 · 탐구보고서 작성과 발표</p><p class="foot-t">4 / 13</p></div>
+<div class="head">
+<p class="kicker">작성 요령 ① 일관성</p>
+<h2>질문 · 탐구 · 결론은 한 줄로</h2>
+</div>
+<div class="row">
+<div class="card tight rise" style="--i:1; flex:1"><p class="step">질문</p><h3 class="s">최종 탐구 질문</h3><p class="sm">무엇이 궁금한가</p></div>
+<svg class="arr" viewBox="0 0 48 28" aria-hidden="true"><path d="M0 9h29V0l19 14-19 14v-9H0z" fill="currentColor"/></svg>
+<div class="card tight rise" style="--i:2; flex:1"><p class="step">쪼개기</p><h3 class="s">작은 질문 ①②③</h3><p class="sm">하나씩 답할 수 있게</p></div>
+<svg class="arr" viewBox="0 0 48 28" aria-hidden="true"><path d="M0 9h29V0l19 14-19 14v-9H0z" fill="currentColor"/></svg>
+<div class="card tight rise" style="--i:3; flex:1"><p class="step">본론</p><h3 class="s">주장과 근거</h3><p class="sm">질문마다 답과 근거</p></div>
+<svg class="arr" viewBox="0 0 48 28" aria-hidden="true"><path d="M0 9h29V0l19 14-19 14v-9H0z" fill="currentColor"/></svg>
+<div class="card tight star rise" style="--i:4; flex:1"><p class="step">결론</p><h3 class="s">나의 답</h3><p class="sm">처음 질문에 대한 답</p></div>
+</div>
+<div class="g2">
+<div class="bad">
+<p class="tag-bad">× 자주 보이는 어긋남</p>
+<p class="quote">최종 질문은 ‘시험 기간의 심리 상태’인데, 본론은 ‘수업 시간대와 집중력’을 다룬다.</p>
+</div>
+<div class="good">
+<p class="tag-good">○ 이렇게 고쳐요</p>
+<p class="quote">탐구 방향이 바뀌었다면 최종 질문과 탐구 동기를 바뀐 주제에 맞게 다시 쓴다.</p>
+</div>
+</div>
+<aside>(약 45초) 보고서를 쓰다 보면 처음 질문과 실제로 탐구한 내용이 달라지는 경우가 많습니다. 방향이 바뀌는 것 자체는 괜찮습니다. 다만 그때는 최종 질문과 탐구 동기를 바뀐 주제에 맞게 다시 써야 합니다. 다 쓴 뒤에는 결론을 읽고, 그것이 첫 질문에 대한 답인지 꼭 확인해 보세요.</aside>
+</section>
+
+<section id="motive" class="alt">
+<div class="foot"><p class="foot-t">9차시 · 탐구보고서 작성과 발표</p><p class="foot-t">5 / 13</p></div>
+<div class="head">
+<p class="kicker">작성 요령 ② 탐구 동기 · 가장 중요</p>
+<h2>탐구 동기 = 장면 + 의문 + 진로</h2>
+</div>
+<div class="g3">
+<div class="card tight rise" style="--i:1"><h3 class="s">① 구체적인 장면</h3><p class="sm">책 몇 쪽, 어떤 문장에서 궁금해졌나?</p></div>
+<div class="card tight rise" style="--i:2"><h3 class="s">② 나의 의문</h3><p class="sm">무엇이 이상했고, 내 생각과 어떻게 달랐나?</p></div>
+<div class="card tight rise" style="--i:3"><h3 class="s">③ 진로와의 연결</h3><p class="sm">이 질문이 내 꿈과 무슨 상관인가?</p></div>
+</div>
+<div class="g2">
+<div class="bad">
+<p class="tag-bad">× 아쉬운 예</p>
+<p class="quote">“평소 경제에 관심이 많아서 선택했다.”</p>
+<p class="sm">장면도, 의문도, 진로와의 연결도 없어요.</p>
+</div>
+<div class="good">
+<p class="tag-good">○ 좋은 예</p>
+<p class="quote s">“책 ○○쪽에서 ‘평균의 함정’ 사례를 읽고, 뉴스 속 ‘평균 연봉’도 실제 사람들의 모습과 다를 수 있다는 의문이 생겼다. 데이터 분석가가 되려면 숫자가 말하지 않는 부분까지 읽어야 한다고 생각했다.”</p>
+</div>
+</div>
+<aside>(약 50초) 보고서에서 가장 중요한 부분이 탐구 동기입니다. 좋은 동기에는 세 가지가 들어갑니다. 책의 구체적인 장면, 그 장면에서 생긴 나의 의문, 그리고 내 진로와의 연결입니다. 왼쪽처럼 ‘관심이 많아서’라고만 쓰면 세 가지가 모두 빠집니다. 오른쪽처럼 쪽수와 장면, 의문, 진로가 차례로 드러나게 써 보세요.</aside>
+</section>
+
+<section id="body">
+<div class="foot"><p class="foot-t">9차시 · 탐구보고서 작성과 발표</p><p class="foot-t">6 / 13</p></div>
+<div class="head">
+<p class="kicker">작성 요령 ③ 본론</p>
+<h2>본론은 주장 → 근거 → 설명</h2>
+</div>
+<div class="row" style="align-items:stretch">
+<div class="card tight rise" style="--i:1; flex:1">
+<p class="step">1 · 주장</p>
+<h3 class="s">나의 답</h3>
+<p class="txt">작은 질문 하나에 한 문장으로 답해요</p>
+<p class="sm ink">예) 체육 수업 다음 시간에 집중력이 더 높게 나타난다.</p>
+</div>
+<div class="row"><svg class="arr" viewBox="0 0 48 28" aria-hidden="true"><path d="M0 9h29V0l19 14-19 14v-9H0z" fill="currentColor"/></svg></div>
+<div class="card tight rise" style="--i:2; flex:1">
+<p class="step">2 · 근거</p>
+<h3 class="s">객관적인 근거</h3>
+<p class="txt">책 쪽수, 기사, 논문, 통계, 전문가 의견, 실제 사례</p>
+<p class="sm ink">예) 14~19세 51명 대상 연구: 중간 강도 신체활동 뒤 반응 시간이 짧아졌다.</p>
+</div>
+<div class="row"><svg class="arr" viewBox="0 0 48 28" aria-hidden="true"><path d="M0 9h29V0l19 14-19 14v-9H0z" fill="currentColor"/></svg></div>
+<div class="card tight rise" style="--i:3; flex:1">
+<p class="step">3 · 설명</p>
+<h3 class="s">왜 뒷받침하나</h3>
+<p class="txt">근거와 주장을 잇는 논리를 내 말로 써요</p>
+<p class="sm ink">예) 신체활동이 뇌를 깨운다는 설명과 연결된다. 단, 표본이 작아 한계에 적는다.</p>
+</div>
+</div>
+<div class="g4">
+<div class="card tight"><h3 class="s">정책 제안</h3><p class="sm">문제점 분석 → 새 정책</p></div>
+<div class="card tight"><h3 class="s">비평</h3><p class="sm">비판 근거 → 평가 기준</p></div>
+<div class="card tight"><h3 class="s">원리 탐구</h3><p class="sm">중요한 내용 정리</p></div>
+<div class="card tight"><h3 class="s">대안 제시</h3><p class="sm">효과 → 사회에 미치는 영향</p></div>
+</div>
+<aside>(약 50초) 본론에서는 작은 질문마다 주장, 근거, 설명이 한 세트로 들어가야 합니다. 주장만 있고 근거가 없으면 설득력이 없습니다. 근거는 숫자만이 아니라 책 쪽수, 기사, 논문, 전문가 의견도 됩니다. 마지막으로 그 근거가 왜 내 주장을 뒷받침하는지 내 말로 이어 주세요. 아래 네 가지는 탐구 유형입니다. 내 유형을 하나 고르고, 그 유형에 꼭 들어가야 할 요소를 넣으세요.</aside>
+</section>
+
+<section id="causal" class="night">
+<div class="foot"><p class="foot-t">9차시 · 탐구보고서 작성과 발표</p><p class="foot-t">7 / 13</p></div>
+<div class="head">
+<p class="kicker">가장 많이 틀리는 곳 · 상관과 인과</p>
+<h2 class="xl">‘함께 나타났다’를<br>‘원인이다’로 쓰지 않기</h2>
+</div>
+<div class="g2">
+<div class="nbad rise" style="--i:1">
+<p class="tag-nbad">× 원인으로 단정</p>
+<p class="nquote">“체육 수업이 집중력을 높인다.”</p>
+</div>
+<div class="ngood rise" style="--i:2">
+<p class="tag-ngood">○ 관계로 쓰고, 제3의 요인 밝히기</p>
+<p class="nquote">“체육 수업 다음 시간에 집중력이 높게 나타났다. 다만 수면, 생체리듬, 과목 난이도도 함께 작용할 수 있다.”</p>
+</div>
+</div>
+<p class="nsm">책과 연결 · 『새빨간 거짓말, 통계』 눈에 띄지 않는 제3의 요인이 결과를 교란할 수 있다</p>
+<aside>(약 45초) 보고서에서 가장 많이 틀리는 부분입니다. 두 가지가 함께 나타났다는 것과, 하나가 다른 하나의 원인이라는 것은 다른 말입니다. 우리가 읽은 『새빨간 거짓말, 통계』에서도 눈에 띄지 않는 제3의 요인이 결과를 바꿀 수 있다고 했죠. 그래서 ‘높인다’ 대신 ‘높게 나타났다’라고 쓰고, 수면이나 생체리듬 같은 다른 요인도 함께 적어 주세요.</aside>
+</section>
+
+<section id="keys">
+<div class="foot"><p class="foot-t">9차시 · 탐구보고서 작성과 발표</p><p class="foot-t">8 / 13</p></div>
+<div class="head">
+<p class="kicker">작성 요령 ④ 자료 검증</p>
+<h2>자료는 다섯 가지 열쇠로 따져 보기</h2>
+</div>
+<table class="tbl">
+<tr class="tbl-hd"><th style="width:26%">열쇠</th><th style="width:36%">이렇게 물어봐요</th><th style="width:38%">예) ‘0교시 체육’ 기사 점검</th></tr>
+<tr><td>① 누가 발표했나?</td><td>그 기관은 어떤 결과를 바랄까?</td><td>방송사 뉴스 보도</td></tr>
+<tr><td>② 어떤 방법으로?</td><td>누구를, 몇 명, 무엇을 재었나?</td><td>한 반 학생, 성적과 교사 평가</td></tr>
+<tr><td>③ 빠진 데이터는?</td><td>비교 대상, 기준, 오차 범위</td><td>비교 반 성적, 측정 기준 없음</td></tr>
+<tr><td>④ 뒤바뀐 내용은?</td><td>‘함께 나타남’을 ‘원인’으로?</td><td>‘성적 상승의 원인’으로 해석</td></tr>
+<tr><td>⑤ 상식적인가?</td><td>다른 자료와 비교하면?</td><td>두 반 인원이 달라 비교 어려움</td></tr>
+</table>
+<div class="row">
+<p class="txt ink">걸리는 곳이 나오면</p>
+<svg class="arr" viewBox="0 0 48 28" aria-hidden="true"><path d="M0 9h29V0l19 14-19 14v-9H0z" fill="currentColor"/></svg>
+<p class="pill">한계를 밝히고 쓴다</p>
+<p class="txt">또는</p>
+<p class="pill">다른 자료로 바꾼다</p>
+<p class="sm">→ STEP 05 ‘탐구의 한계’에 옮겨 적기</p>
+</div>
+<aside>(약 50초) 근거로 쓴 기사나 논문은 『새빨간 거짓말, 통계』 PART 10의 다섯 가지 열쇠로 따져 봅니다. 누가 발표했는지, 어떤 방법으로 누구를 몇 명 조사했는지, 빠진 데이터는 없는지, 함께 나타난 것을 원인으로 바꿔 말하지 않았는지, 상식적으로 말이 되는지 묻습니다. 예를 들어 ‘0교시 체육’ 기사는 한 반만 비교한 작은 조사였습니다. 이렇게 걸리는 곳이 나오면 한계를 밝히고 쓰거나, 더 믿을 만한 자료로 바꿉니다.</aside>
+</section>
+
+<section id="conclusion" class="alt">
+<div class="foot"><p class="foot-t">9차시 · 탐구보고서 작성과 발표</p><p class="foot-t">9 / 13</p></div>
+<div class="head">
+<p class="kicker">작성 요령 ⑤ 결론과 한계</p>
+<h2>결론 = 나의 답 + 근거 + 아직 모르는 것</h2>
+</div>
+<div style="display:grid; grid-template-columns:720px 1fr; gap:40px">
+<div class="col" style="gap:16px">
+<div class="card tight rise" style="--i:1"><h3 class="s">① 나의 답</h3><p class="sm">최종 질문에 한 문장으로 답하기</p></div>
+<div class="card tight rise" style="--i:2"><h3 class="s">② 근거</h3><p class="sm">탐구 1 · 2 · 3에서 한 줄씩 가져오기</p></div>
+<div class="card tight rise" style="--i:3"><h3 class="s">③ 아직 모르는 것</h3><p class="sm">확신할 수 없는 부분을 솔직하게</p></div>
+<div class="bad"><p class="tag-bad">× “통계는 믿을 수 없다는 것을 알게 되었다.”</p></div>
+</div>
+<div class="card">
+<h3>한계에 꼭 적을 것</h3>
+<ul class="list">
+<li>인용한 연구의 대상이 우리와 다를 때 (예: 미국 중학생 연구)</li>
+<li>표본이 작거나 한 곳만 조사했을 때</li>
+<li>근거가 잰 것이 성적인지, 자기 보고인지</li>
+<li>출처 없는 숫자는 범위를 줄여 쓰기 (‘오후 3~5시’ → ‘오전보다 오후’)</li>
+</ul>
+</div>
+</div>
+<aside>(약 50초) 좋은 결론에는 세 가지가 들어갑니다. 최종 질문에 대한 나의 답, 그 답의 근거를 탐구 1·2·3에서 한 줄씩, 그리고 아직 확신할 수 없는 부분입니다. 한계는 약점이 아니라 정직함입니다. 인용한 연구가 외국 학생이나 다른 나이를 대상으로 했다면, 표본이 작다면, 출처를 찾지 못한 숫자가 있다면 그대로 적어 주세요.</aside>
+</section>
+
+<section id="sources">
+<div class="foot"><p class="foot-t">9차시 · 탐구보고서 작성과 발표</p><p class="foot-t">10 / 13</p></div>
+<div class="head">
+<p class="kicker">작성 요령 ⑥ 출처 · AI 활용</p>
+<h2>출처와 AI 활용은 구체적으로</h2>
+</div>
+<div style="display:grid; grid-template-columns:1fr 600px; gap:40px">
+<div class="col">
+<table class="tbl s">
+<tr class="tbl-hd"><th style="width:18%">유형</th><th style="width:82%">작성 형식</th></tr>
+<tr><td>도서</td><td>저자명(출판년도). 도서명. 출판사. 참고한 쪽수</td></tr>
+<tr><td>학술지</td><td>저자명(출판년도). 논문 제목. 학회이름, 권(호), 쪽수</td></tr>
+<tr><td>신문</td><td>기자명(발행 연.월.일.). 기사 제목. 신문사명. 인터넷 주소</td></tr>
+<tr><td>인터넷</td><td>웹사이트명. 자료 제목. 검색 날짜. 사이트 주소</td></tr>
+</table>
+<p class="sm">본론의 ‘근거 · 출처’ 칸에도 같은 출처를 적어, 어느 주장이 어디서 왔는지 보이게 해요.</p>
+</div>
+<div class="col">
+<div class="bad"><p class="tag-bad">× 아쉬운 예</p><p class="quote">“AI의 도움을 받았다.”</p></div>
+<div class="good">
+<p class="tag-good">○ 좋은 예</p>
+<p class="quote s">“관련 논문을 찾을 때 AI로 검색어를 정했고, 영어 논문의 요약은 AI 번역을 원문과 대조해 확인했다. 결론 문장은 직접 썼다.”</p>
+<p class="sm">어디에 · 무엇을 · 어떻게 확인했나</p>
+</div>
+</div>
+</div>
+<aside>(약 40초) 참고문헌은 유형별 형식에 맞춰 적습니다. 그리고 본론의 근거 칸에도 같은 출처를 적어서, 어떤 주장이 어떤 자료에서 왔는지 바로 보이게 해 주세요. AI를 활용했다면 ‘도움을 받았다’로 끝내지 말고, 어디에 썼고 무엇을 맡겼고 어떻게 확인했는지 구체적으로 밝힙니다.</aside>
+</section>
+
+<section id="present" class="alt">
+<div class="foot"><p class="foot-t">9차시 · 탐구보고서 작성과 발표</p><p class="foot-t">11 / 13</p></div>
+<div class="between">
+<div class="head">
+<p class="kicker">발표 설계</p>
+<h2>5분 발표 · 슬라이드 8장</h2>
+</div>
+<p class="big-num">5:00</p>
+</div>
+<div class="g4">
+<div class="card tight"><div class="between"><p class="step kr">①</p><p class="time">0:15</p></div><h3 class="s">표지</h3><p class="sm">탐구 주제 · 이름 · 날짜</p></div>
+<div class="card tight"><div class="between"><p class="step kr">②</p><p class="time">0:40</p></div><h3 class="s">탐구 동기</h3><p class="sm">어떤 장면에서 궁금해졌나</p></div>
+<div class="card tight"><div class="between"><p class="step kr">③</p><p class="time">0:35</p></div><h3 class="s">책과 나의 질문</h3><p class="sm">질문 여정 → 최종 질문</p></div>
+<div class="card tight"><div class="between"><p class="step kr">④</p><p class="time">0:35</p></div><h3 class="s">숨은 수학 개념</h3><p class="sm">책 속 장면 ↔ 교과 개념</p></div>
+<div class="card tight"><div class="between"><p class="step kr">⑤</p><p class="time">0:40</p></div><h3 class="s">알아본 방법</h3><p class="sm">무엇을, 어떻게</p></div>
+<div class="card tight star"><div class="between"><p class="step kr">⑥ · 핵심</p><p class="time">1:00</p></div><h3 class="s">결과</h3><p class="sm">표나 그래프 한 장</p></div>
+<div class="card tight"><div class="between"><p class="step kr">⑦</p><p class="time">0:40</p></div><h3 class="s">진로 · 학교로 잇기</h3><p class="sm">다음에 이어갈 곳</p></div>
+<div class="card tight"><div class="between"><p class="step kr">⑧</p><p class="time">0:35</p></div><h3 class="s">남은 질문</h3><p class="sm">결론 대신 ‘아직 모르는 것’</p></div>
+</div>
+<p class="txt">칸마다 <b class="ink">슬라이드 제목 · 핵심 한 문장 · 넣을 그림이나 그래프</b>를 STEP 09에 먼저 적어 보세요.</p>
+<aside>(약 50초) 발표는 5분, 슬라이드는 8장입니다. 시간 배분의 예를 적어 두었습니다. 가장 많은 시간을 쓰는 곳은 ⑥ 결과로, 표나 그래프 한 장을 1분 동안 설명합니다. 슬라이드를 만들기 전에 보고서의 STEP 09 칸에 슬라이드 제목, 핵심 한 문장, 넣을 그림을 먼저 적어 보세요. 그러면 만드는 시간이 훨씬 줄어듭니다.</aside>
+</section>
+
+<section id="tips">
+<div class="foot"><p class="foot-t">9차시 · 탐구보고서 작성과 발표</p><p class="foot-t">12 / 13</p></div>
+<div class="head">
+<p class="kicker">발표 요령</p>
+<h2>읽지 말고, 보여 주고, 말하기</h2>
+</div>
+<div class="g2" style="gap:24px">
+<div class="card tight rise" style="--i:1"><div class="row"><svg viewBox="0 0 24 24" style="width:44px;height:44px;color:#a8492a;flex:none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><h3 class="s">한 장에 한 문장</h3></div><p class="txt">슬라이드 제목이 곧 핵심 문장. 화면의 글을 그대로 읽지 말고 내 말로 풀어요.</p></div>
+<div class="card tight rise" style="--i:2"><div class="row"><svg viewBox="0 0 24 24" style="width:44px;height:44px;color:#a8492a;flex:none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17V5"/></svg><h3 class="s">그래프는 크게, 한 장만</h3></div><p class="txt">축 이름 · 단위 · 출처를 적고, 무엇을 봐야 하는지 짚어 줘요.</p></div>
+<div class="card tight rise" style="--i:3"><div class="row"><svg viewBox="0 0 24 24" style="width:44px;height:44px;color:#a8492a;flex:none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.6-1.2 3 1.2 3-2.8 1.6-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.8-1.6 1.2-3-1.2-3 2.8-1.6.9-3.1 3.2.3z"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg><h3 class="s">근거는 출처와 함께</h3></div><p class="txt">“○○ 연구(○명 대상)에 따르면”처럼 누가, 몇 명을 조사했는지 말해요.</p></div>
+<div class="card tight rise" style="--i:4"><div class="row"><svg viewBox="0 0 24 24" style="width:44px;height:44px;color:#a8492a;flex:none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><h3 class="s">‘아직 모르는 것’으로 마무리</h3></div><p class="txt">한계와 다음 질문으로 끝내고, 받을 질문 하나를 미리 예상해 둬요.</p></div>
+</div>
+<div class="card blue tight"><p class="txt ink"><b>듣는 사람은</b> 발표마다 ‘좋았던 근거 1개 + 궁금한 점 1개’를 적어 주세요.</p></div>
+<aside>(약 45초) 발표할 때는 네 가지를 기억하세요. 한 장에 한 문장, 그래프는 크게 한 장만, 근거는 출처와 함께 말하기, 그리고 마지막은 ‘아직 모르는 것’으로 마무리합니다. 듣는 친구들도 할 일이 있습니다. 발표마다 좋았던 근거 하나와 궁금한 점 하나를 적어 주세요. 그 질문이 발표자의 다음 탐구가 됩니다.</aside>
+</section>
+
+<section id="checklist">
+<div class="foot"><p class="foot-t">9차시 · 탐구보고서 작성과 발표</p><p class="foot-t">13 / 13</p></div>
+<div class="head">
+<p class="kicker">마무리</p>
+<h2>제출 전 마지막 점검</h2>
+</div>
+<div style="display:grid; grid-template-columns:1fr 620px; gap:40px">
+<div class="col" style="gap:26px">
+<div class="chk"><div class="box"></div><p class="txt ink">탐구 동기에 책의 구체적인 장면과 나의 의문이 들어 있다.</p></div>
+<div class="chk"><div class="box"></div><p class="txt ink">최종 탐구 질문이 3~8차시에 내가 쓴 질문에서 나왔다.</p></div>
+<div class="chk"><div class="box"></div><p class="txt ink">책 속 수학 개념을 교과 단원과 연결했다.</p></div>
+<div class="chk"><div class="box"></div><p class="txt ink">알게 된 것마다 근거와 출처가 있다.</p></div>
+<div class="chk"><div class="box"></div><p class="txt ink">AI를 활용한 부분을 따로, 구체적으로 밝혔다.</p></div>
+<div class="chk"><div class="box"></div><p class="txt ink">학교에서 이어갈 곳을 한 가지 이상 구체적으로 정했다.</p></div>
+</div>
+<div class="card star">
+<h3>오늘 남은 시간에</h3>
+<ol class="list">
+<li>방향이 바뀌었다면 최종 질문 · 동기 다시 쓰기</li>
+<li>설문 문항 만들기 → 친구들에게 실제 조사</li>
+<li>자료 하나를 다섯 가지 열쇠로 점검</li>
+<li>AI 활용 부분 구체적으로 적기</li>
+<li>발표 슬라이드 8장 다듬기</li>
+</ol>
+</div>
+</div>
+<aside>(약 40초) 제출하기 전에 왼쪽 여섯 가지를 스스로 점검해 보세요. 하나라도 비어 있다면 그 부분부터 채우면 됩니다. 오늘 남은 시간에는 오른쪽 다섯 가지 중 내 보고서에 필요한 것부터 해 봅시다. 특히 직접 설문을 만들어 친구들에게 조사해 보면, 내 탐구만의 자료가 생깁니다.</aside>
+</section>
+
+</div>
+<div id="bar"></div>
+<div id="notes"></div>
+<div id="hint">← → 넘기기 · F 전체 화면 · N 발표자 노트</div>
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  var slides = Array.prototype.slice.call(stage.querySelectorAll(':scope > section'));
+  var bar = document.getElementById('bar'), notes = document.getElementById('notes'), hint = document.getElementById('hint');
+  var cur = 0;
+  function fit() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = 'scale(' + s + ') translate(-50%, -50%)';
+  }
+  function show(n) {
+    cur = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (el, i) { el.classList.toggle('active', i === cur); });
+    bar.style.width = ((cur + 1) / slides.length * 100) + '%';
+    var a = slides[cur].querySelector('aside');
+    notes.innerHTML = '<b>' + (cur + 1) + ' / ' + slides.length + '</b> &nbsp;' + (a ? a.textContent : '');
+    if (location.hash !== '#' + (cur + 1)) history.replaceState(null, '', '#' + (cur + 1));
+  }
+  function go(d) { show(cur + d); }
+  document.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') { go(1); e.preventDefault(); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { go(-1); e.preventDefault(); }
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length - 1);
+    else if (k === 'n' || k === 'N' || k === 'ㅜ') notes.classList.toggle('on');
+    else if (k === 'f' || k === 'F' || k === 'ㄹ') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      else document.exitFullscreen && document.exitFullscreen();
+    }
+  });
+  document.addEventListener('click', function (e) {
+    if (notes.contains(e.target)) return;
+    go(e.clientX > window.innerWidth / 3 ? 1 : -1);
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx; tx = null;
+    if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+  });
+  window.addEventListener('resize', fit);
+  setTimeout(function () { hint.classList.add('hide'); }, 4000);
+  fit();
+  try { window.focus(); } catch (e) {}
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>괴델의 불완전성 정리, 만져보며 이해하기</title>
+<meta name="claude:search" content="책 제5장 무한세계와 불완전성 정리 166–173쪽을 탭으로 따라가는 인터랙티브 학습 노트. 귀류법과 알리바이 증명, 힐베르트 프로그램과 '우리는 알아야만 한다, 우리는 알게 될 것이다', MIU 기호 퍼즐로 보는 증명, 튜링의 정지 문제(카운트다운·콜라츠·골드바흐 탐정 프로그램 실행), 자기 자신을 넣는 청개구리 프로그램과 대각선 표, 제1 불완전성 정리의 증명 흐름, 괴델 수 붙이기, 1 = 0에서 125 = 91 유도하기, 공리계 사다리와 제2 불완전성 정리, 흔한 오해 O/X. 크림색 바탕 보라 강조, 분수를 위아래로 쌓아 쓰는 수업 자료.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 무한·소수·대수 자료와 같은 학습 노트 톤
+   IDEA: 책 옆에 펼쳐 두는 실험 노트, 이번엔 '증명하는 기계'의 작업대
+   COLOUR/TYPE: 기존 자료와 동일 (크림 바탕, 보라 강조, Noto Sans/Serif KR)
+   LAYOUT: 720px 한 단, 상단 탭 */
+:root{color-scheme:light;--bg:#f7f4ee;--card:#fff;--ink:#1f2328;--muted:#5b6370;--line:#e4ded3;--on:#c4572b;--off:#2f5d9e;--accent:#6a4fb3;--neg:#c23b3b;--ok:#2f8f5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;line-height:1.75;font-size:16px;word-break:keep-all;overflow-x:clip}
+header{max-width:720px;margin:0 auto;padding:24px 16px 6px}
+.eyebrow{color:var(--accent);font-weight:700;font-size:.85rem}
+h1{font-family:'Noto Serif KR',serif;font-size:1.45rem;line-height:1.4;margin:.15em 0 .2em}
+.sub{color:var(--muted);font-size:.9rem;margin:0}
+.tabs{position:sticky;top:0;z-index:5;background:rgba(247,244,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:720px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.tabs .in::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border-radius:999px;padding:6px 13px;font-size:.88rem;background:#fff}
+.tabs button .n{color:var(--accent);font-weight:700;margin-right:4px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs button.on .n{color:#cdbcf5}
+.tabs .part{flex:0 0 auto;align-self:center;font-size:.72rem;font-weight:700;color:var(--accent);padding:0 2px 0 6px}
+main{max-width:720px;margin:0 auto;padding:6px 16px 80px}
+.tab{display:none}.tab.on{display:block}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;margin:14px 0}
+section p{max-width:62ch}
+h2{font-family:'Noto Serif KR',serif;font-size:1.28rem;line-height:1.45;margin:0 0 .5em}
+h3{font-size:1.02rem;margin:1.4em 0 .3em;color:var(--accent)}
+p{margin:.55em 0}
+ul,ol{padding-left:1.2em;margin:.35em 0}
+canvas{width:100%;display:block;border-radius:12px;background:#fbfaf7;border:1px solid var(--line);touch-action:none;margin-top:10px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#f3efe7;color:var(--ink);padding:7px 12px;border-radius:10px;cursor:pointer;min-height:40px}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.slider{margin:10px 0 2px}
+.slider label{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);gap:8px}
+.slider label b{color:var(--ink);font-weight:500;white-space:nowrap;font-family:'Times New Roman',serif;font-size:1.05rem}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.inrow{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0 4px}
+.inrow label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:2px}
+.inrow input{width:140px;font:1.05rem 'Times New Roman',serif;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:42px}
+.status{font-size:.93rem;padding:10px 12px;border-radius:10px;background:#f3efe7;margin-top:10px;line-height:1.7}
+.status.good{background:#e6f2ea;color:#1f5a38}
+.status.bad{background:#f8e5e3;color:#8e2a2a}
+.key{background:#f1ecfa;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0 4px}
+.note{background:#eef3f9;border-radius:10px;padding:8px 12px;font-size:.88rem;color:#2c4a6e;margin:10px 0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.9em;font-style:normal;font-family:'Times New Roman',Times,serif}
+.frac>span{display:block;white-space:nowrap;padding:0 .25em}
+.frac>span:first-child{border-bottom:1.3px solid currentColor}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fdfcf9}
+summary{cursor:pointer;font-weight:500;font-size:.95rem}
+details.think{border-color:#efd8ad;background:#fff8ea}
+details.think summary{color:#8a5a12}
+details.think summary b{color:#b5731b;margin-right:4px}
+.small{font-size:.86rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:6px 6px;text-align:center;vertical-align:middle}
+th{background:#f3efe7;font-weight:500}
+td.l{text-align:left}
+tr.cur td{background:#f1ecfa}
+.tw{overflow-x:auto}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.navrow button{background:#fff}
+.chain{display:flex;flex-direction:column;margin:.8em 0}
+.chain .node{background:#fff;border:1.5px solid var(--accent);border-radius:12px;padding:8px 12px;font-size:.92rem}
+.chain .node b{color:var(--accent)}
+.chain .arr{text-align:center;color:var(--muted);font-size:.82rem;padding:3px 0;line-height:1.4}
+.calc{background:#fbfaf7;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-family:'Times New Roman',Times,serif;font-size:1.02rem;line-height:2.1;overflow-x:auto}
+.calc .row{white-space:nowrap;line-height:1.9;margin:5px 0}
+.calc .row.sep{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.calc .lbl{display:inline-block;min-width:5.6em;color:var(--muted);font-family:'Noto Sans KR',sans-serif;font-size:.8rem}
+.calc .hi{color:var(--accent);font-weight:700}
+.calc .warn{color:var(--neg);font-weight:700}
+.calc .okc{color:var(--ok);font-weight:700}
+.calc .txt{font-family:'Noto Sans KR',sans-serif;font-size:.86rem;white-space:normal}
+.calc .wrap{white-space:normal;word-break:break-all}
+.story{background:#fbfaf7;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:.93rem;margin:10px 0}
+.story b{color:var(--on)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{font-size:.85rem;padding:6px 10px;min-height:38px;background:#fff}
+.presets button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:middle;margin-right:5px}
+.ask{background:#fff8ea;border:1px solid #efd8ad;border-radius:10px;padding:8px 12px;font-size:.93rem;color:#6e4610;margin:8px 0}
+.ask b{color:#b5731b;margin-right:4px}
+.sdots{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.sdots button{width:40px;height:40px;padding:0;border-radius:50%;background:#fff;font-family:'Times New Roman',serif;font-size:1rem}
+.sdots button.done{background:#f1ecfa;border-color:#cdbcf5}
+.sdots button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.goal{background:#fff;border:1.5px solid var(--accent);border-radius:16px;padding:14px 16px;margin:16px 0 0;font-size:.93rem;color:var(--muted)}
+.goal .tag{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;font-size:.76rem;font-weight:700;padding:1px 10px;margin-bottom:6px}
+.goal .q{display:block;font-family:'Noto Serif KR',serif;font-weight:700;font-size:1.12rem;line-height:1.5;color:var(--ink);margin-bottom:2px}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+.road button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;border-radius:12px;padding:8px 10px;line-height:1.45;min-height:64px}
+.road button b{color:var(--accent);font-size:.78rem}
+.road button span{font-size:.86rem;font-weight:500}
+.road button small{color:var(--muted);font-size:.74rem}
+.road button.on{border-color:var(--accent);background:#f1ecfa}
+.lockflow{display:flex;flex-direction:column;margin:12px 0}
+.lockflow .lf{background:#f1ecfa;border-radius:12px;padding:10px 14px;font-size:.94rem;animation:pop .35s ease}
+.lockflow .lf b.h{display:block;color:var(--accent);font-size:.82rem}
+.lockflow .lf.bad{background:#fbecea}.lockflow .lf.bad b.h{color:#8e2a2a}
+.lockflow .lf.good{background:#eaf4ee}.lockflow .lf.good b.h{color:#1f5a38}
+.lockflow .la{text-align:center;color:var(--muted);font-size:.82rem;padding:4px 0}
+@keyframes pop{0%{transform:scale(.97);opacity:0}100%{transform:scale(1);opacity:1}}
+.tl{list-style:none;padding:0;margin:.6em 0;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:4px 0 8px 16px;font-size:.93rem}
+.tl li::before{content:'';position:absolute;left:-6px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.tl li b{font-family:'Times New Roman',serif;color:var(--accent);margin-right:8px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.qcard{border-radius:12px;padding:10px 12px;font-size:.92rem}.qcard p{margin:.3em 0 0}
+.qcard.neg{background:#fbecea;border-left:4px solid var(--neg)}.qcard.neg b{color:#8e2a2a}
+.qcard.pos{background:#eaf4ee;border-left:4px solid var(--ok)}.qcard.pos b{color:#1f5a38}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.chips span{font:.98rem 'Times New Roman',serif;border:1px solid var(--line);background:#fff;border-radius:8px;padding:1px 7px;color:var(--muted)}
+.chips span sup{font-size:.62rem;color:#b3aa9b;margin-left:2px}
+.chips span.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chips span.on sup{color:#e5dcfa}
+/* 이번 자료에 새로 쓰는 것 */
+.wish{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.wish>div{border-radius:12px;padding:10px 12px;font-size:.9rem;line-height:1.65;background:#f1ecfa;border-top:4px solid var(--accent);transition:background .3s}
+.wish h4{margin:0 0 4px;font-size:.95rem;color:var(--accent)}
+.wish .st{display:block;margin-top:6px;font-size:.82rem;font-weight:700;color:var(--accent)}
+.wish>div.no{background:#fbecea;border-top-color:var(--neg)}.wish>div.no h4,.wish>div.no .st{color:#8e2a2a}
+.wish>div.as{background:#eef3f9;border-top-color:var(--off)}.wish>div.as h4,.wish>div.as .st{color:#2c4a6e}
+.str{font:1.45rem 'Times New Roman',serif;letter-spacing:.1em;background:#fbfaf7;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;word-break:break-all;text-align:center;line-height:1.5}
+.str .I{color:var(--accent)}.str .U{color:var(--on);font-weight:700}
+.moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.moves button{text-align:left;background:#fff;line-height:1.4;font-size:.86rem}
+.moves button span{display:block;font:1rem 'Times New Roman',serif;color:var(--accent);word-break:break-all}
+.code{background:#1f2328;color:#e9e4da;border-radius:12px;padding:10px 14px;margin-top:10px;font-size:.9rem;line-height:1.9}
+.code div{display:flex;gap:10px}
+.code div i{font-style:normal;color:#8b8577;min-width:1.2em;text-align:right;font-family:'Times New Roman',serif}
+.code .frac>span:first-child{border-bottom-color:#e9e4da}
+.dt th,.dt td{padding:3px}
+.dt td button{width:100%;min-height:36px;padding:0 2px;font-size:.84rem;background:#fff}
+.dt td.h button{background:#e6f2ea;color:#1f5a38}
+.dt td.lp button{background:#f8e5e3;color:#8e2a2a}
+.dt td.dg button{box-shadow:inset 0 0 0 2.5px var(--on);font-weight:700}
+.dt tr.q td{background:#f1ecfa;font-weight:700;color:var(--accent)}
+.dt tr.q td.dg{box-shadow:inset 0 0 0 2.5px var(--on)}
+.dt tr.sel td:first-child{background:#fff3c4}
+.dt td.rn{font-family:'Times New Roman',serif;white-space:nowrap;cursor:pointer}
+.thm{background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:.95rem;line-height:1.95}
+.thm b.t{display:block;font-family:'Noto Serif KR',serif;margin-bottom:2px}
+.thm button.hl{font:inherit;min-height:0;padding:0 4px;border-radius:5px;border:0;border-bottom:2px solid transparent;cursor:pointer;line-height:1.6}
+.hl.a{background:#f1ecfa;border-color:var(--accent)!important}.hl.b{background:#eef3f9;border-color:var(--off)!important}.hl.c{background:#eaf4ee;border-color:var(--ok)!important}.hl.d{background:#fbe9e1;border-color:var(--on)!important}
+.hl.on{outline:2px solid var(--ink);outline-offset:1px}
+.kb{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.kb button{min-width:48px;font:1.1rem 'Times New Roman',serif;background:#fff}
+.kb button small{font:.7rem 'Noto Sans KR',sans-serif;color:var(--muted);margin-left:4px}
+.ladder{display:flex;flex-direction:column-reverse;gap:6px;margin:12px 0}
+.ladder button{text-align:left;background:#fff;line-height:1.45;padding:8px 12px}
+.ladder button b{color:var(--ink)}.ladder button small{display:block;color:var(--muted);font-size:.8rem}
+.ladder button.on{border-color:var(--neg);background:#fbecea}
+.ladder button.up{border-color:var(--ok);background:#eaf4ee}
+.ladder .top{text-align:center;color:var(--muted);font-size:.85rem}
+.ox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:#fff}
+.ox .s{font-weight:500;font-size:.95rem}
+.ox .s i{font-style:normal;color:var(--accent);font-family:'Times New Roman',serif;margin-right:6px}
+.ox .btns{display:flex;gap:6px;margin-top:6px}
+.ox .btns button{min-width:60px;font-weight:700;background:#fff}
+.ox .btns button.pick{background:var(--ink);color:#fff}
+.ox .fb{display:none;margin-top:8px;font-size:.9rem;border-radius:8px;padding:8px 10px;line-height:1.7}
+.ox.done .fb{display:block}
+.ox .fb.good{background:#e6f2ea;color:#1f5a38}.ox .fb.bad{background:#f8e5e3;color:#8e2a2a}
+.score{font-size:.9rem;color:var(--muted);margin-top:6px}
+@media(max-width:600px){.wish{grid-template-columns:minmax(0,1fr)}.moves{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.road{grid-template-columns:minmax(0,1fr)}.road button{min-height:0}.dt td button{font-size:.74rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">제5장 무한세계와 불완전성 정리 · 166–173쪽</div>
+  <h1>괴델의 불완전성 정리, 만져보며 이해하기</h1>
+  <p class="sub">힐베르트는 ‘수학의 모든 주장은 언젠가 참인지 거짓인지 가려진다’고 믿었어요. 괴델은 그 꿈이 이루어질 수 없음을 증명했죠. 책처럼 튜링의 ‘정지 문제’를 징검다리로 삼아, 프로그램을 직접 돌려 보며 따라가요.</p>
+  <div class="road" id="road">
+    <button data-go="contra"><b>1부 · 1–2탭</b><span>힐베르트의 꿈</span><small>귀류법 · 증명하는 기계</small></button>
+    <button data-go="halt"><b>2부 · 3–4탭</b><span>튜링의 정지 문제</span><small>프로그램 돌려 보기 · 청개구리</small></button>
+    <button data-go="first"><b>3부 · 5–8탭</b><span>괴델의 두 정리</span><small>제1·제2 정리 · 오해 바로잡기</small></button>
+  </div>
+</header>
+
+<nav class="tabs"><div class="in" id="tabbar">
+  <span class="part">1부</span><button data-t="contra"><span class="n">1</span>귀류법</button>
+  <button data-t="hilbert"><span class="n">2</span>힐베르트의 꿈</button>
+  <span class="part">2부</span><button data-t="halt"><span class="n">3</span>정지 문제</button>
+  <button data-t="frog"><span class="n">4</span>청개구리 프로그램</button>
+  <span class="part">3부</span><button data-t="first"><span class="n">5</span>제1 불완전성</button>
+  <button data-t="second"><span class="n">6</span>제2 불완전성</button>
+  <button data-t="myth"><span class="n">7</span>흔한 오해</button>
+  <button data-t="summary"><span class="n">8</span>정리</button>
+</div></nav>
+
+<main>
+<!-- ============ TAB 1 귀류법 ============ -->
+<div class="tab" id="t-contra">
+<div class="goal"><span class="tag">1 · 166쪽</span><span class="q">‘아니다’라고 가정했더니 말이 안 되면?</span>이 단원의 모든 증명이 이 한 가지 무기로 움직여요.</div>
+<section>
+  <h2>귀류법: 반대로 가정해서 모순 찾기</h2>
+  <p>주장은 참이거나 거짓, 둘 중 하나예요. 그러니 주장을 <b>부정</b>했을 때 모순이 생기면 그 주장은 참이에요. 추리소설의 <b>알리바이 증명</b>도 같은 논리예요(166쪽).</p>
+  <div class="ask"><b>먼저 생각해 보기</b>‘용의자는 무죄다’를 직접 보여 주기는 어려워요. 반대쪽에서 공격하면 어떻게 될까?</div>
+  <div class="presets" id="pre1"></div>
+  <div class="lockflow" id="flow1"></div>
+  <div class="controls"><button class="primary" id="b1next">다음 단계</button><button id="b1reset">처음부터</button></div>
+  <div class="calc" id="calc1" style="display:none"></div>
+  <div class="key"><b>귀류법의 틀</b>: ① 증명할 주장의 반대를 가정 → ② 논리대로 따라가기 → ③ 모순 발견 → ④ 가정이 틀렸으니 원래 주장이 참. 이 단원에서 튜링도, 괴델도 이 틀로 증명해요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>‘참도 거짓도 아닌’ 주장이 있다면 귀류법이 통할까?</summary>
+    <p>귀류법은 ‘주장은 참 아니면 거짓’이라는 전제 위에 서 있어요. 그런데 이 단원 끝에서 괴델이 보여 주는 것은 조금 다른 이야기예요. 주장 자체는 참 또는 거짓이지만, <b>주어진 공리만으로는</b> 어느 쪽인지 증명할 수 없는 주장이 있다는 거예요. ‘참·거짓’과 ‘증명 가능’을 구분하는 것이 이 단원의 열쇠예요.</p>
+  </details>
+</section>
+<div class="navrow"><span></span><button data-go="hilbert">다음: 힐베르트의 꿈 →</button></div>
+</div>
+
+<!-- ============ TAB 2 힐베르트 ============ -->
+<div class="tab" id="t-hilbert">
+<div class="goal"><span class="tag">2 · 166–167쪽</span><span class="q">수학 전체를 ‘모순 없는 기계’ 위에 올릴 수 있을까?</span>힐베르트 프로그램과 그 마지막 연설</div>
+<section>
+  <h2>“우리는 알아야만 한다. 우리는 알게 될 것이다.”</h2>
+  <p>힐베르트는 자연수 같은 <b>수 체계에 모순이 없음</b>을 증명해서 수학 전체의 기초를 다지려 했어요. 이것을 ‘힐베르트 프로그램’이라고 해요. 그가 공리계에 바란 것을 세 가지로 정리하면 이래요.</p>
+  <div class="wish" id="wish"></div>
+  <div class="controls"><button class="primary" id="b2flip">1930년 괴델의 발표 이후로 보기</button></div>
+  <ul class="tl">
+    <li><b>1900</b>파리 국제수학자회의, 힐베르트의 23개 문제 (앞 자료 ‘무한’의 5탭)</li>
+    <li><b>1930</b>쾨니히스베르크 학회. 힐베르트의 연설 <b>전날</b> 분과회에서 괴델이 불완전성 정리를 발표</li>
+    <li><b>1930</b>힐베르트, 불가지론은 없다며 위의 말로 연설을 끝맺음. 이 말은 괴팅겐의 그의 묘비에도 새겨져 있어요 (167쪽)</li>
+    <li><b>1931</b>괴델, 불완전성 정리 논문 출판 (책 밖)</li>
+    <li><b>1936</b>튜링, ‘정지 문제’를 풀 수 없음을 증명 (3–4탭)</li>
+  </ul>
+  <div class="note">원문은 ‘Wir müssen wissen. Wir werden wissen.’ 바로 전날 이 믿음을 무너뜨리는 증명이 같은 학회에서 발표됐다는 점이 이 이야기의 극적인 부분이에요.</div>
+</section>
+<section>
+  <h2>증명이란 기호를 규칙대로 바꾸는 일 <span class="small">(책 밖 이야기)</span></h2>
+  <p>공리계에서 <b>증명</b>은 공리에서 출발해 정해진 규칙대로 기호를 바꿔 가는 유한한 과정이에요. 뜻을 몰라도 규칙만 지키면 되니 <b>기계도 할 수 있어요</b>. 작은 장난감 공리계로 직접 해 봐요. (호프스태터의 MIU 퍼즐)</p>
+  <div class="calc">
+    <div class="row"><span class="lbl">공리</span><span class="hi">MI</span></div>
+    <div class="row"><span class="lbl">규칙 1</span>끝이 I이면 U를 붙인다 &nbsp;<span class="txt">MI → MIU</span></div>
+    <div class="row"><span class="lbl">규칙 2</span>M 뒤를 통째로 복사한다 &nbsp;<span class="txt">MIU → MIUIU</span></div>
+    <div class="row"><span class="lbl">규칙 3</span>III를 U로 바꾼다 &nbsp;<span class="txt">MUIIIU → MUUU</span></div>
+    <div class="row"><span class="lbl">규칙 4</span>UU를 지운다 &nbsp;<span class="txt">MUUU → MU</span></div>
+  </div>
+  <div class="ask"><b>먼저 생각해 보기</b>MI에서 출발해 <b>MU</b>를 만들 수 있을까? 버튼을 눌러 도전해 보세요.</div>
+  <div class="str" id="miuStr"></div>
+  <div class="moves" id="miuMoves"></div>
+  <div class="controls"><button id="bMiuUndo">한 단계 되돌리기</button><button id="bMiuReset">MI로 돌아가기</button><button class="primary" id="bMiuBfs">기계에게 맡기기</button></div>
+  <div class="calc" id="miuCalc"></div>
+  <div class="status" id="miuS"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>MU를 절대 못 만든다는 것은 어떻게 알까?</summary>
+    <p>I의 개수를 3으로 나눈 나머지를 지켜봐요.</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">출발 MI</span>I 1개 → 나머지 1</div>
+      <div class="row"><span class="lbl">규칙 1, 4</span>I 개수 그대로</div>
+      <div class="row"><span class="lbl">규칙 3</span>I 3개 감소 → 나머지 그대로</div>
+      <div class="row"><span class="lbl">규칙 2</span>I 개수 2배 → 나머지 1 ↔ 2, 0이 되지 않음</div>
+      <div class="row sep"><span class="lbl">MU</span>I 0개 → 나머지 0 &nbsp;<span class="warn">도달 불가</span></div>
+    </div>
+    <p>규칙 안에서 아무리 기호를 바꿔도 이 사실은 보이지 않아요. 체계 <b>바깥</b>에서 ‘3으로 나눈 나머지’라는 수학을 써서 알아낸 거예요. 기계는 MU를 찾아 영원히 돌 뿐, 언제 포기해야 할지 몰라요. 이 ‘언제 멈출지 모름’이 다음 탭의 주제예요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="contra">← 이전</button><button data-go="halt">다음: 2부 정지 문제 →</button></div>
+</div>
+
+<!-- ============ TAB 3 정지 문제 ============ -->
+<div class="tab" id="t-halt">
+<div class="goal"><span class="tag">3 · 168쪽</span><span class="q">이 프로그램은 언젠가 멈출까?</span>실행해 보면 알 수 있을까?</div>
+<section>
+  <h2>튜링 기계와 정지 문제</h2>
+  <p>튜링은 1936년, 테이프에 적힌 기호를 규칙대로 읽고 쓰는 가상의 계산기 <b>튜링 기계</b>를 생각했어요. 지금의 컴퓨터도 기본 동작은 이 원리를 따라요. <b>정지 문제</b>는 ‘프로그램을 실행하면 유한한 시간 안에 멈출까, 무한 루프에 빠질까’를 묻는 문제예요(168쪽).</p>
+  <div class="ask"><b>먼저 생각해 보기</b>그냥 실행해 보면 되지 않을까? 1000단계가 지나도 안 멈추면, 영원히 안 멈추는 걸까?</div>
+  <div class="presets" id="pre3"></div>
+  <div class="slider" id="sl3"><label><span>입력 n</span><b id="l3n"></b></label><input type="range" id="r3n" min="1" max="100" value="27"></div>
+  <div class="code" id="code3"></div>
+  <canvas id="c3"></canvas>
+  <div class="legend"><span><i style="background:#f1ecfa;border:1px solid #cdbcf5"></i>테이프의 1</span><span><i style="background:#c4572b"></i>읽는 머리</span><span><i style="background:#6a4fb3"></i>단계별 x 값</span></div>
+  <div class="controls"><button id="b3one">1단계</button><button class="primary" id="b3hund">100단계</button><button id="b3thou">1000단계 더</button><button id="b3reset">처음으로</button></div>
+  <div class="calc" id="calc3"></div>
+  <div class="status" id="s3"></div>
+  <div class="key"><b>정지 판정 프로그램</b>: 어떤 프로그램과 입력을 주든 <b>유한한 시간 안에</b> ‘멈춘다 / 안 멈춘다’를 답하는 프로그램. 실행해 보는 것만으로는 안 돼요. 안 멈추는 프로그램 앞에서는 영원히 기다려야 하니까요. 튜링은 이런 프로그램이 <b>존재하지 않음</b>을 귀류법으로 증명했어요(168쪽).</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>정지 판정 프로그램이 있다면 골드바흐 추측을 풀 수 있을까?</summary>
+    <p>네. ‘골드바흐 탐정’을 정지 판정 프로그램에 넣기만 하면 돼요. ‘멈춘다’면 반례가 있으니 추측은 거짓, ‘안 멈춘다’면 추측은 참이에요. 수많은 미해결 문제가 ‘어떤 프로그램이 멈추는가’로 바뀌어요. 그래서 정지 판정 프로그램은 너무 좋아서 있을 수 없는 기계예요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="hilbert">← 이전</button><button data-go="frog">다음: 청개구리 프로그램 →</button></div>
+</div>
+
+<!-- ============ TAB 4 청개구리 ============ -->
+<div class="tab" id="t-frog">
+<div class="goal"><span class="tag">4 · 168–170쪽</span><span class="q">정지 판정 프로그램 H가 있다고 해 보자</span>그러면 H를 골탕 먹이는 프로그램을 만들 수 있어요.</div>
+<section>
+  <h2>자기 자신을 넣으면 생기는 일</h2>
+  <p>H가 있다고 <b>가정</b>해요(귀류법). H를 부품으로 써서 새 프로그램 Q를 만들어요. 책에는 이름이 없지만, 시키는 것과 반대로 하니 여기서는 <b>청개구리 프로그램</b>이라고 부를게요(168–169쪽).</p>
+  <div class="calc">
+    <div class="row"><span class="lbl">Q의 동작</span><span class="txt">프로그램 P를 입력받아 H에게 ‘P에 P를 넣으면 멈출까?’를 묻는다</span></div>
+    <div class="row"><span class="lbl">(1)</span><span class="txt">H가 ‘멈춘다’고 하면 → Q는 <b>계속 동작</b>(무한 루프)</span></div>
+    <div class="row"><span class="lbl">(2)</span><span class="txt">H가 ‘안 멈춘다’고 하면 → Q는 <b>정지</b></span></div>
+  </div>
+  <div class="ask"><b>먼저 생각해 보기</b>Q에 Q 자신을 넣으면 H는 뭐라고 답해야 할까? H의 대답을 골라 보세요.</div>
+  <div class="controls"><button id="bQh">H: “Q(Q)는 멈춘다”</button><button id="bQl">H: “Q(Q)는 안 멈춘다”</button></div>
+  <div class="lockflow" id="flow4"></div>
+  <div class="status" id="s4q"></div>
+  <div class="key"><b>결론</b>: H가 무엇이라 답하든 틀려요. ‘H가 있다’는 가정에서 모순이 나왔으니 <b>정지 판정 프로그램은 존재하지 않아요</b>. 자기 자신에 대해 말하면서 모순을 만드는 구조는 ‘지금 나는 거짓말을 하고 있다’는 <b>거짓말쟁이 역설</b>과 같아요(169쪽).</div>
+</section>
+<section>
+  <h2>대각선으로 보면: 칸토어의 논법과 같은 모양 <span class="small">(책 밖 이야기)</span></h2>
+  <p>H가 있다면, 모든 프로그램 P<sub>1</sub>, P<sub>2</sub>, ⋯ 에 대해 ‘P<sub>i</sub>에 P<sub>j</sub>를 넣으면 멈추는가’를 표로 채울 수 있어요. 칸을 눌러 H의 예측을 마음대로 바꿔 보세요.</p>
+  <div class="tw"><table class="dt" id="dt4"></table></div>
+  <div class="legend"><span><i style="background:#e6f2ea"></i>멈춤</span><span><i style="background:#f8e5e3"></i>무한</span><span><i style="background:#fff;box-shadow:inset 0 0 0 2px #c4572b"></i>대각선</span><span>왼쪽 이름을 누르면 Q와 비교</span></div>
+  <div class="calc" id="calc4"></div>
+  <div class="status" id="s4d"></div>
+  <div class="note">Q의 줄은 <b>대각선을 뒤집은 것</b>이에요. 그래서 i번째 줄과는 i번째 칸에서 반드시 달라요. 앞 자료 ‘무한’ 4탭에서 장부에 없는 실수를 만든 방법과 똑같아요. 표가 아무리 길어도 Q는 어느 줄에도 없는데, H가 있으면 Q도 프로그램이니 표 어딘가에 있어야 해요. 모순!</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>그럼 어떤 프로그램도 멈추는지 판정할 수 없다는 뜻일까?</summary>
+    <p>아니에요. 3탭의 카운트다운이나 짝수 행진처럼 구조가 간단하면 판정할 수 있어요. 튜링 정리의 뜻은 <b>모든 프로그램에 대해</b> 판정해 주는 프로그램 하나는 없다는 거예요(169–170쪽).</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="halt">← 이전</button><button data-go="first">다음: 3부 제1 불완전성 →</button></div>
+</div>
+
+<!-- ============ TAB 5 제1 불완전성 ============ -->
+<div class="tab" id="t-first">
+<div class="goal"><span class="tag">5 · 167, 170–171쪽</span><span class="q">증명도 반증도 안 되는 주장이 반드시 있다</span>튜링의 정리에서 괴델의 정리로</div>
+<section>
+  <h2>제1 불완전성 정리</h2>
+  <div class="thm"><b class="t">제1 불완전성 정리 (167쪽)</b>
+    <button class="hl a" data-k="a">유한 수의 문자로 표현할 수 있는</button> <button class="hl b" data-k="b">모순 없는 공리</button>로서 <button class="hl c" data-k="c">자연수와 그 산술을 포함하는</button> 것이 있다고 가정하면, 자연수에 관한 주장에서 그 공리만으로는 <button class="hl d" data-k="d">증명도 반증도 할 수 없는 것이 반드시 존재</button>한다.</div>
+  <div class="status" id="s5t">색칠한 부분을 눌러 보세요. 조건 하나하나에 이유가 있어요.</div>
+</section>
+<section>
+  <h2>증명에도 번호표를 붙일 수 있다</h2>
+  <p>증명은 유한한 개수의 기호로 쓴 <b>유한한 문자열</b>이에요. 길이 1인 것부터, 같은 길이 안에서는 사전 순으로 줄 세우면 모든 문자열에 번호를 붙일 수 있어요. 무한 호텔이 분수 손님에게 번호표를 준 것과 같아요. 기호가 0, S, = 세 개뿐이라고 해 봐요.</p>
+  <div class="slider"><label><span>번호표</span><b id="l5n"></b></label><input type="range" id="r5n" min="1" max="39" value="12"></div>
+  <div class="chips" id="chips5"></div>
+  <div class="inrow"><label>문자열을 넣으면 번호를 찾아요 (0, S, =만)<input id="in5" type="text" value="S0=S0" autocomplete="off" autocapitalize="characters"></label></div>
+  <div class="calc" id="calc5s"></div>
+  <p class="small">그래서 기계는 1번 증명, 2번 증명, 3번 증명, ⋯ 을 차례로 검사할 수 있어요. 언젠가 원하는 증명이 있다면 반드시 만나요.</p>
+</section>
+<section>
+  <h2>튜링의 정리로 증명하기</h2>
+  <p>책 170쪽 상자의 흐름을 한 단계씩 따라가요. 역시 귀류법이에요.</p>
+  <div class="sdots" id="dots5"></div>
+  <div class="lockflow" id="flow5"></div>
+  <div class="navrow"><button id="b5prev">← 이전 단계</button><button class="primary" id="b5next">다음 단계 →</button></div>
+  <div class="key"><b>정리하면</b>: ‘자연수에 관한 모든 주장을 증명 또는 반증할 수 있다’면 정지 판정 프로그램을 만들 수 있는데, 그런 프로그램은 없어요. 그러니 증명도 반증도 안 되는 주장이 있어요. 책 표현대로 허탈할 만큼 짧지만, 무거운 부분은 4탭의 튜링 정리가 이미 들고 있어요(170쪽).</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>(책 밖 이야기) 이 증명은 완전히 엄밀할까?</summary>
+    <p>흐름을 보여 주는 개요예요. 3단계에서 ‘Q는 멈추지 않는다’의 증명을 찾았는데 사실 Q가 멈춘다면? 모순만 없을 뿐 <b>거짓 주장을 증명하는</b> 이상한 공리계라면 판정이 틀릴 수 있어요. 그래서 이 방식은 ‘공리계가 정지에 관해 참인 것만 증명한다’는 조금 더 강한 가정이 필요해요. ‘모순이 없다’는 가정만으로 정리를 완성한 것은 괴델(1931)과 이를 다듬은 로서(1936)의 증명이에요.</p>
+  </details>
+</section>
+<section>
+  <h2>괴델은 어떻게 했나: 문장에 번호 붙이기 <span class="small">(책 밖 이야기)</span></h2>
+  <p>괴델은 튜링 기계 없이 직접 했어요. 기호마다 번호를 주고, 문장을 <b>소수의 거듭제곱의 곱</b>으로 바꿔요. 그러면 ‘문장에 대한 이야기’가 ‘자연수에 대한 이야기’가 돼요.</p>
+  <div class="kb" id="kb5"></div>
+  <div class="controls"><button id="bG1">0 = 0</button><button id="bG2">S0 = S0</button><button id="bG3">S0 + S0 = SS0</button><button id="bGdel">지우기</button></div>
+  <div class="calc" id="calc5g"></div>
+  <div class="note">S는 ‘다음 수’예요. S0 = 1, SS0 = 2라서 S0 + S0 = SS0은 1 + 1 = 2예요. 소인수분해는 한 가지뿐이니(중1), 수에서 문장을 정확히 되살릴 수 있어요. 괴델은 이 방법으로 ‘<b>이 문장은 증명할 수 없다</b>’는 뜻의 자연수 문장을 만들었어요. 증명되면 거짓을 증명한 셈이고, 반증되면 증명할 수 있다는 셈이 되니, 모순이 없는 한 둘 다 안 돼요.</div>
+</section>
+<div class="navrow"><button data-go="frog">← 이전</button><button data-go="second">다음: 제2 불완전성 →</button></div>
+</div>
+
+<!-- ============ TAB 6 제2 불완전성 ============ -->
+<div class="tab" id="t-second">
+<div class="goal"><span class="tag">6 · 171–173쪽</span><span class="q">‘나에게는 모순이 없다’를 스스로 증명할 수 있을까?</span>힐베르트 프로그램의 핵심 목표</div>
+<section>
+  <h2>제2 불완전성 정리</h2>
+  <div class="thm"><b class="t">제2 불완전성 정리 (171쪽)</b>유한 수의 문자로 표현할 수 있는 모순 없는 공리로서 자연수와 그 산술을 포함하는 것이 있다고 가정하면, 그 공리만을 사용하여 <b>공리계 자신의 무모순성을 증명할 수 없다</b>.</div>
+  <p>4탭의 증명을 조금 바꾸면 이것도 증명돼요. ‘이 공리계에 모순이 없다’는 주장 자체가 제1 정리의 ‘증명도 반증도 안 되는 주장’의 한 예라는 거예요. 수 체계의 정합성을 그 체계 안에서 증명하려던 힐베르트의 목표는 이룰 수 없게 됐어요(171쪽).</p>
+</section>
+<section>
+  <h2>모순이 하나라도 있으면: 1 = 0에서 125 = 91로</h2>
+  <div class="ask"><b>먼저 생각해 보기</b>무모순성을 증명 못 하면, 차라리 ‘모순이 있어도 된다’고 하면 안 될까?</div>
+  <p>정수에서는 1 ≠ 0을 끌어낼 수 있어요. 여기에 1 = 0이라는 가정을 더하면 모순이 생기고, 그러면 <b>어떤 등식이든</b> 증명돼요(172쪽). 두 수를 넣어 보세요.</p>
+  <div class="inrow"><label>a<input id="in6a" type="text" inputmode="decimal" value="125"></label><label>b<input id="in6b" type="text" inputmode="decimal" value="91"></label></div>
+  <div class="calc" id="calc6"></div>
+  <div class="status" id="s6"></div>
+  <div class="key"><b>그래서 무모순을 가정한다</b>: 모순된 공리계는 ‘나에게는 모순이 없다’까지 증명해 버려요. 그러니 무모순성을 스스로 증명한다는 것은 아무 의미가 없어요. 두 정리 모두 ‘공리계에 모순이 없다’를 가정하는 이유예요(172–173쪽).</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>(책 밖 이야기) 등식이 아닌 주장 A도 증명될까?</summary>
+    <div class="calc">
+      <div class="row"><span class="lbl">모순</span>P와 ‘P가 아니다’가 둘 다 증명됨</div>
+      <div class="row"><span class="lbl">P에서</span>‘P 또는 A’ &nbsp;<span class="txt">P가 참이면 ‘P 또는 A’도 참</span></div>
+      <div class="row"><span class="lbl">P가 아니니</span><span class="hi">A</span> &nbsp;<span class="txt">‘P 또는 A’에서 P를 지우면 A만 남음</span></div>
+    </div>
+    <p>A에 무엇을 넣어도 돼요. 이것을 ‘폭발 원리’라고 해요.</p>
+  </details>
+</section>
+<section>
+  <h2>더 강한 공리계의 사다리</h2>
+  <p>어떤 공리계의 무모순성을 증명하려면 그보다 <b>큰</b> 공리계가 필요해요. 그런 증명을 해 주는 쪽을 더 <b>강하다</b>고 해요. 두 공리계 중 한쪽이 다른 쪽의 무모순성을 증명하면, 둘은 강약 관계라서 동등하지 않아요(173쪽). 칸을 눌러 보세요. <span class="small">(체계 이름은 책 밖 예시)</span></p>
+  <div class="ladder" id="lad6"></div>
+  <div class="status" id="s6l"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>(책 밖 이야기) 페아노 산술의 무모순성은 증명된 적이 있을까?</summary>
+    <p>있어요. 겐첸(1936)이 증명했어요. 다만 페아노 산술에는 없는 원리(아주 긴 무한 단계까지 이어지는 귀납법)를 썼어요. 제2 정리가 말한 대로 ‘한 칸 위’의 힘을 빌린 거예요. 무모순성은 결국 어딘가의 더 큰 체계를 믿는 데 기대고 있어요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="first">← 이전</button><button data-go="myth">다음: 흔한 오해 →</button></div>
+</div>
+
+<!-- ============ TAB 7 오해 ============ -->
+<div class="tab" id="t-myth">
+<div class="goal"><span class="tag">7 · 171–173쪽</span><span class="q">괴델의 정리, 어디까지 말하고 어디서부터는 아닐까?</span>O/X로 점검해요.</div>
+<section>
+  <h2>지적 남용이 끝없이 나오는 샘?</h2>
+  <p>불완전성 정리는 내용이 깊은 만큼 자주 잘못 인용돼요. 소칼과 브리크몽은 『지적 사기』에서 괴델의 정리를 지적 남용이 마르지 않고 솟는 샘에 빗댔어요(171–172쪽). 책이 바로잡는 오해를 O/X로 풀어 봐요.</p>
+  <div id="ox7"></div>
+  <div class="score" id="score7"></div>
+</section>
+<div class="navrow"><button data-go="second">← 이전</button><button data-go="summary">다음: 정리 →</button></div>
+</div>
+
+<!-- ============ TAB 8 정리 ============ -->
+<div class="tab" id="t-summary">
+<div class="goal"><span class="tag">8 · 정리</span><span class="q">처음부터 끝까지 한 줄로 이으면?</span>개념 지도, 학교 수학, 생각해 볼 질문</div>
+<section>
+  <h2>개념이 이어지는 길</h2>
+  <div class="chain">
+    <div class="node"><b>귀류법</b> · 반대로 가정해 모순을 찾는다<br><span class="small">알리바이, 가장 큰 자연수, √2</span></div>
+    <div class="arr">↓ 힐베르트: 모든 주장은 증명 또는 반증될 것이다</div>
+    <div class="node"><b>증명 = 기호 조작</b> · 공리에서 규칙대로<br><span class="small">기계가 할 수 있다 (MIU)</span></div>
+    <div class="arr">↓ 기계는 언제 멈출까</div>
+    <div class="node"><b>정지 문제</b> · 실행만으로는 판정 불가<br><span class="small">골드바흐 탐정이 멈추는지는 아무도 모른다</span></div>
+    <div class="arr">↓ 판정기 H가 있다고 가정하면</div>
+    <div class="node"><b>청개구리 프로그램</b> · Q(Q)에서 모순<br><span class="small">대각선 뒤집기 = 칸토어의 논법</span></div>
+    <div class="arr">↓ 모든 자연수 주장이 증명·반증되면 H를 만들 수 있으므로</div>
+    <div class="node"><b>제1 불완전성 정리</b> · 증명도 반증도 안 되는 주장이 있다</div>
+    <div class="arr">↓ 그 예 가운데 하나가</div>
+    <div class="node"><b>제2 불완전성 정리</b> · ‘나에게는 모순이 없다’<br><span class="small">스스로는 증명 불가, 더 강한 체계가 필요</span></div>
+  </div>
+  <h3>학교 수학과 만나는 곳</h3>
+  <div class="tw"><table>
+    <thead><tr><th>이 단원의 개념</th><th>학교 수학</th></tr></thead>
+    <tbody>
+      <tr><td class="l">귀류법, √2는 무리수</td><td class="l">명제와 증명 (수학)</td></tr>
+      <tr><td class="l">주장과 그 부정, ‘또는’</td><td class="l">명제와 조건, 부정 (수학)</td></tr>
+      <tr><td class="l">콜라츠 프로그램, 단계마다 x 바꾸기</td><td class="l">수열의 귀납적 정의 (수학Ⅰ)</td></tr>
+      <tr><td class="l">골드바흐 탐정, 괴델 수</td><td class="l">소수와 소인수분해 (중1)</td></tr>
+      <tr><td class="l">테이프의 2진법</td><td class="l">진법 (정보, 중학 수학 심화)</td></tr>
+      <tr><td class="l">1 = 0에서 125 = 91</td><td class="l">등식의 성질 (중1)</td></tr>
+      <tr><td class="l">증명에 번호 붙이기, 대각선 표</td><td class="l">집합, 일대일대응 (수학) · 앞 자료 ‘무한’</td></tr>
+    </tbody>
+  </table></div>
+  <h3>생각해 볼 질문</h3>
+  <details class="think"><summary><b>Q1</b>귀류법으로: 소수는 무한히 많을까?</summary>
+    <p>소수가 유한 개뿐이라고 가정하고, 전부 곱해서 1을 더해요.</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">소수 4개라면</span>2 × 3 × 5 × 7 + 1 = 211 &nbsp;<span class="txt">211은 새로운 소수</span></div>
+      <div class="row"><span class="lbl">소수 6개라면</span>2 × 3 × 5 × 7 × 11 × 13 + 1 = 30031 = 59 × 509 &nbsp;<span class="txt">소수는 아니지만 59, 509는 목록에 없음</span></div>
+      <div class="row sep"><span class="lbl">어느 경우든</span><span class="txt">목록의 어떤 소수로 나눠도 나머지가 1 → 목록 밖의 소인수가 있다 → <b>모순</b></span></div>
+    </div>
+  </details>
+  <details class="think"><summary><b>Q2</b>콜라츠 프로그램에 6을 넣으면 몇 단계 만에 멈출까?</summary>
+    <div class="calc"><div class="row"><span class="lbl">과정</span>6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1</div><div class="row"><span class="lbl">답</span><span class="hi">8단계</span> &nbsp;<span class="txt">3탭에서 n = 6으로 확인해 보세요</span></div></div>
+  </details>
+  <details class="think"><summary><b>Q3</b>MIU 체계에서 MIIII는 만들 수 있을까? MIII는?</summary>
+    <div class="calc"><div class="row"><span class="lbl">MIIII</span>MI → MII → MIIII (규칙 2 두 번) &nbsp;<span class="okc">가능</span></div><div class="row"><span class="lbl">MIII</span>I 3개 → 3으로 나눈 나머지 0 &nbsp;<span class="warn">불가능</span></div></div>
+  </details>
+  <details class="think"><summary><b>Q4</b>기호 번호 0 → 1, S → 2, = → 3일 때 ‘S0 = S0’의 괴델 수는?</summary>
+    <div class="calc"><div class="row"><span class="lbl">기호 번호</span>S, 0, =, S, 0 → 2, 1, 3, 2, 1</div><div class="row"><span class="lbl">계산</span>2<sup>2</sup> × 3<sup>1</sup> × 5<sup>3</sup> × 7<sup>2</sup> × 11<sup>1</sup> = 4 × 3 × 125 × 49 × 11 = <span class="hi">808500</span></div></div>
+  </details>
+  <details class="think"><summary><b>Q5</b>ZFC 집합론의 무모순성은 ZFC로 증명할 수 있을까?</summary>
+    <p>ZFC에 모순이 없다면 증명할 수 없어요(제2 정리). ZFC는 자연수와 그 산술을 포함하니까요. 수학자들은 ZFC에 모순이 없다고 <b>믿고</b> 쓰고 있어요. 173쪽 말처럼, 자연수의 공리에 정말 모순이 있을까 걱정하는 수학자는 드물어요.</p>
+  </details>
+  <div class="note"><b>책에서 짚을 점</b><br>· 173쪽 ‘불완전성 정리는 자연수 체계에 관한 주장으로, 완전하며 모순이 없는 공리계이기도 하다’는 문장은 앞뒤가 맞지 않아 보여요. 이어지는 예(실수의 덧셈과 곱셈)를 보면 ‘자연수를 담지 않는 체계 중에는 완전하고 모순 없는 공리계도 있다’는 뜻으로 읽혀요. 실수의 덧셈·곱셈 체계가 완전하다는 것은 타르스키의 결과예요(책 밖).<br>· 170쪽 상자의 증명은 개요예요. 정확히는 조금 더 강한 가정이 필요하다는 점을 5탭에 적어 두었어요.</div>
+</section>
+<div class="navrow"><button data-go="myth">← 이전</button><button data-go="contra">처음으로 ↺</button></div>
+</div>
+</main>
+
+<script>
+{
+const DPR=Math.min(window.devicePixelRatio||1,2);
+const $=id=>document.getElementById(id);
+const ON='#c4572b',POS='#6a4fb3',INK='#1f2328',OK='#2f8f5b',MUT='#5b6370',NEG='#c23b3b';
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fit(cv,ratio,hmin){const w=cv.clientWidth||600;let h=Math.round(w*ratio);if(hmin)h=Math.max(h,hmin);cv.style.height=h+'px';cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const ctx=cv.getContext('2d');ctx.setTransform(DPR,0,0,DPR,0,0);return{ctx,W:w,H:h}}
+function txt(ctx,x,y,s,col,font,align){ctx.font=font||'12px Noto Sans KR';ctx.fillStyle=col;ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(s,x,y);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+function line(ctx,x0,y0,x1,y1,col,lw){ctx.strokeStyle=col;ctx.lineWidth=lw||1;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke()}
+function rrect(ctx,x,y,w,h,r,fill,stroke,lw){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.stroke()}}
+const FR=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const comma=s=>String(s).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+function presetBind(id,list,label,apply,isOn){$(id).innerHTML=list.map((q,i)=>`<button data-i="${i}">${label(q)}</button>`).join('');
+  $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)apply(list[+b.dataset.i])});
+  return()=>$(id).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',isOn(list[i])))}
+function flowHTML(items){return items.map((it,i)=>(i?'<div class="la">↓</div>':'')+`<div class="lf ${it.c||''}"><b class="h">${it.h}</b>${it.b}</div>`).join('')}
+
+// ================= TAB 1 귀류법 =================
+const L1=['증명할 주장','반대로 가정','따라가 보면','모순 발견','결론'];
+const PC=[
+ {name:'알리바이',steps:['‘용의자는 무죄다.’','‘용의자가 범행을 저질렀다.’고 해 보자.','범행 시각인 밤 9시에 용의자는 사건 현장에 있었어야 해요.','그런데 밤 9시에 다른 도시의 편의점 CCTV에 찍혔어요. 한 사람이 같은 시각에 두 곳에 있을 수는 없어요.','가정이 틀렸어요. 용의자는 범행을 저지르지 않았으니 <b>무죄</b>예요. 이것이 알리바이 증명이에요(166쪽).']},
+ {name:'가장 큰 자연수',steps:['‘가장 큰 자연수는 없다.’','가장 큰 자연수 N이 있다고 해 보자.','N + 1도 자연수이고, N + 1 &gt; N이에요.','N보다 큰 자연수가 생겼어요. N이 가장 크다는 가정과 부딪쳐요.','가장 큰 자연수는 <b>없어요</b>. 무한 호텔에 ‘마지막 방’이 없던 것과 같은 이유예요.']},
+ {name:'√2는 무리수',steps:['‘√2는 분수로 나타낼 수 없다.’',`√2 = ${FR('a','b')}이고, 이 분수는 더 약분되지 않는다고 해 보자.`,`양변을 제곱하면 2 = ${FR('a<sup>2</sup>','b<sup>2</sup>')}, 곧 a<sup>2</sup> = 2b<sup>2</sup>. a<sup>2</sup>이 짝수이니 a도 짝수예요. a = 2k로 두면 4k<sup>2</sup> = 2b<sup>2</sup>, 곧 b<sup>2</sup> = 2k<sup>2</sup>이라 b도 짝수예요.`,'a와 b가 모두 짝수면 2로 약분돼요. 더 약분되지 않는다는 가정과 부딪쳐요.','√2는 분수로 나타낼 수 <b>없어요</b>. 고등학교 ‘명제’ 단원의 그 증명이에요.']}
+];
+const T1={ex:PC[0],k:1};
+const on1=presetBind('pre1',PC,p=>p.name,p=>{T1.ex=p;T1.k=1;draw1()},p=>p===T1.ex);
+$('b1next').onclick=()=>{T1.k=Math.min(5,T1.k+1);draw1()};$('b1reset').onclick=()=>{T1.k=1;draw1()};
+function draw1(){on1();const it=[];for(let i=0;i<T1.k;i++)it.push({h:L1[i],b:T1.ex.steps[i],c:i===3?'bad':i===4?'good':''});
+  $('flow1').innerHTML=flowHTML(it);$('b1next').disabled=T1.k>=5;
+  const c=$('calc1');
+  if(T1.ex===PC[2]&&T1.k>=3){c.style.display='';c.innerHTML='<div class="row"><span class="txt">실제로 넣어 보면: 아주 가까워지지만 a<sup>2</sup>과 2b<sup>2</sup>은 끝내 같아지지 않아요.</span></div>'+[[7,5],[17,12],[41,29],[99,70],[239,169]].map(([a,b])=>`<div class="row"><span class="lbl">${FR(a,b)}</span>a<sup>2</sup> = ${a*a}, &nbsp;2b<sup>2</sup> = ${2*b*b} &nbsp;<span class="warn">차이 ${a*a-2*b*b>0?'+':''}${a*a-2*b*b}</span></div>`).join('')}
+  else c.style.display='none'}
+
+// ================= TAB 2 힐베르트 =================
+const W2={after:false};
+const WISH=[
+ ['무모순','어떤 주장과 그 부정을 동시에 증명하지 않는다.','목표','가정으로 둔다','as'],
+ ['완전','자연수에 관한 모든 주장을 증명하거나 반증할 수 있다.','목표','불가능 · 제1 불완전성 정리','no'],
+ ['스스로 무모순 증명','‘모순이 없다’를 그 체계 안에서 유한한 단계로 증명한다.','목표','불가능 · 제2 불완전성 정리','no']];
+$('b2flip').onclick=()=>{W2.after=!W2.after;drawWish()};
+function drawWish(){$('wish').innerHTML=WISH.map(w=>`<div class="${W2.after?w[4]:''}"><h4>${w[0]}</h4>${w[1]}<span class="st">${W2.after?w[3]:w[2]}</span></div>`).join('');
+  $('b2flip').textContent=W2.after?'1930년 이전으로 돌아가기':'1930년 괴델의 발표 이후로 보기'}
+const MIU={s:'MI',hist:['MI'],bfs:null};
+function occ(s,p){const r=[];for(let i=s.indexOf(p);i>=0;i=s.indexOf(p,i+1))r.push(i);return r}
+function moves(s){const m=[];
+  if(s.endsWith('I'))m.push({t:s+'U',lab:'규칙 1 · 끝에 U'});
+  m.push({t:'M'+s.slice(1)+s.slice(1),lab:'규칙 2 · M 뒤 복사'});
+  occ(s,'III').forEach(i=>m.push({t:s.slice(0,i)+'U'+s.slice(i+3),lab:`규칙 3 · ${i}번째 글자부터 III → U`}));
+  occ(s,'UU').forEach(i=>m.push({t:s.slice(0,i)+s.slice(i+2),lab:`규칙 4 · ${i}번째 글자부터 UU 지우기`}));
+  return m}
+const color=s=>s.split('').map(c=>c==='M'?c:`<span class="${c}">${c}</span>`).join('');
+$('miuMoves').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;MIU.s=b.dataset.t;MIU.hist.push(MIU.s);MIU.bfs=null;drawMiu()});
+$('bMiuUndo').onclick=()=>{if(MIU.hist.length>1){MIU.hist.pop();MIU.s=MIU.hist[MIU.hist.length-1]}MIU.bfs=null;drawMiu()};
+$('bMiuReset').onclick=()=>{MIU.s='MI';MIU.hist=['MI'];MIU.bfs=null;drawMiu()};
+$('bMiuBfs').onclick=()=>{const maxLen=14,seen=new Set(['MI']),q=['MI'];let h=0;while(h<q.length&&q.length<20000){const s=q[h++];for(const m of moves(s))if(m.t.length<=maxLen&&!seen.has(m.t)){seen.add(m.t);q.push(m.t)}}MIU.bfs={n:seen.size,first:q.slice(0,18),mu:seen.has('MU'),maxLen};drawMiu()};
+function drawMiu(){const s=MIU.s,nI=(s.match(/I/g)||[]).length;$('miuStr').innerHTML=color(s);
+  $('miuMoves').innerHTML=moves(s).map(m=>`<button data-t="${m.t}" ${m.t.length>40?'disabled':''}>${m.lab}<span>${m.t.length>40?'너무 길어요':color(m.t)}</span></button>`).join('');
+  let h=`<div class="row wrap"><span class="lbl">지금까지의 증명</span>${MIU.hist.join(' → ')}</div><div class="row sep"><span class="lbl">I의 개수</span>${nI}개 &nbsp;<span class="txt">3으로 나눈 나머지 <b>${nI%3}</b></span></div>`;
+  if(MIU.bfs)h+=`<div class="row sep wrap"><span class="lbl">기계가 찾은 정리</span><span class="txt">길이 ${MIU.bfs.maxLen} 이하에서 ${comma(MIU.bfs.n)}개: ${MIU.bfs.first.join(', ')} ⋯</span></div>`;
+  $('miuCalc').innerHTML=h;const st=$('miuS');
+  if(s==='MU'){st.className='status good';st.innerHTML='MU를 만들었어요?! 그럴 리 없는데요. 아래 ‘먼저 생각해 보기’를 확인해 주세요.'}
+  else if(MIU.bfs){st.className='status bad';st.innerHTML=`기계가 정리를 ${comma(MIU.bfs.n)}개 찾았지만 <b>MU는 없어요</b>. 길이 제한을 풀면 기계는 영원히 찾을 거예요. 그런데 ‘이제 그만 찾아도 된다’는 것은 기계 스스로 알 수 없어요.`}
+  else{st.className='status';st.innerHTML=`버튼 하나가 증명의 한 줄이에요. ${MIU.hist.length-1}단계 진행. MU가 나올 것 같나요?`}}
+
+// ================= TAB 3 정지 문제 =================
+const isP=n=>{if(n<2)return false;for(let d=2;d*d<=n;d++)if(n%d===0)return false;return true};
+const gb=k=>{for(let p=2;p<=k/2;p++)if(isP(p)&&isP(k-p))return p;return 0};
+const PR=[
+ {id:'count',name:'카운트다운',n:true,code:['x ← n','x = 0이면 멈춤','x ← x − 1','2번 줄로 돌아가기'],init:n=>n,done:x=>x===0,body:x=>x-1},
+ {id:'even',name:'짝수 행진',n:false,code:['x ← 0','x가 홀수면 멈춤','x ← x + 2','2번 줄로 돌아가기'],init:()=>0,done:x=>x%2===1,body:x=>x+2},
+ {id:'collatz',name:'콜라츠',n:true,code:['x ← n','x = 1이면 멈춤',`x가 짝수면 x ← ${FR('x','2')}, 홀수면 x ← 3x + 1`,'2번 줄로 돌아가기'],init:n=>n,done:x=>x===1,body:x=>x%2?3*x+1:x/2},
+ {id:'gold',name:'골드바흐 탐정',n:false,code:['x ← 4','x가 두 소수의 합이 아니면 멈춤','x ← x + 2','2번 줄로 돌아가기'],init:()=>4,done:x=>!gb(x),body:x=>x+2}];
+const R={p:PR[2],n:27};
+const on3=presetBind('pre3',PR,p=>p.name,p=>{R.p=p;reset3()},p=>p===R.p);
+$('r3n').oninput=function(){R.n=+this.value;reset3()};
+function reset3(){R.x=R.p.init(R.n);R.x0=R.x;R.steps=0;R.trace=[R.x];R.max=R.x;R.halted=R.p.done(R.x);draw3()}
+function run3(k){for(let i=0;i<k&&!R.halted;i++){R.x=R.p.body(R.x);R.steps++;if(R.trace.length<50000)R.trace.push(R.x);if(R.x>R.max)R.max=R.x;if(R.p.done(R.x))R.halted=true}draw3()}
+$('b3one').onclick=()=>run3(1);$('b3hund').onclick=()=>run3(100);$('b3thou').onclick=()=>run3(1000);$('b3reset').onclick=reset3;
+function draw3(){on3();$('sl3').style.display=R.p.n?'':'none';$('l3n').textContent=R.n;
+  $('code3').innerHTML=R.p.code.map((c,i)=>`<div><i>${i+1}</i><span>${c}</span></div>`).join('');
+  ['b3one','b3hund','b3thou'].forEach(id=>$(id).disabled=R.halted);
+  const {ctx,W,H}=fit($('c3'),0.5,240);
+  const bits=R.x.toString(2),nb=Math.max(10,bits.length),cw=Math.min(28,(W-24)/nb),tx=(W-cw*nb)/2,ty=24;
+  txt(ctx,12,12,'테이프: x를 2진법으로 적은 것',MUT,'11px Noto Sans KR');
+  for(let i=0;i<nb;i++){const j=i-(nb-bits.length),d=j>=0?bits[j]:'';rrect(ctx,tx+i*cw+1,ty,cw-2,28,4,d==='1'?'#f1ecfa':'#fbfaf7','#bdb5a8');if(d)txt(ctx,tx+i*cw+cw/2,ty+15,d,d==='1'?POS:MUT,`${cw<18?12:15}px Times New Roman`,'center')}
+  const hx=tx+nb*cw-cw/2;ctx.fillStyle=ON;ctx.beginPath();ctx.moveTo(hx,ty+32);ctx.lineTo(hx-7,ty+44);ctx.lineTo(hx+7,ty+44);ctx.fill();
+  txt(ctx,hx-12,ty+40,`x = ${R.x}`,ON,'600 13px Times New Roman','right');
+  if(R.halted)txt(ctx,12,ty+40,'■ 멈춤',OK,'700 12px Noto Sans KR');
+  const cT=ty+62,cB=H-22,cL=44,cR=W-14,tr=R.trace,n=tr.length,mx=Math.max(1,R.max);
+  line(ctx,cL,cB,cR,cB,'#bdb5a8',1);line(ctx,cL,cT,cL,cB,'#bdb5a8',1);
+  txt(ctx,cL-6,cT,String(mx),MUT,'11px Times New Roman','right');txt(ctx,cL-6,cB,'0',MUT,'11px Times New Roman','right');
+  txt(ctx,cR,cB+12,`${R.steps}단계`,MUT,'11px Noto Sans KR','right');txt(ctx,cL,cB+12,'0',MUT,'11px Times New Roman','center');
+  ctx.strokeStyle=POS;ctx.lineWidth=1.8;ctx.beginPath();const stp=Math.max(1,Math.ceil(n/800));
+  for(let i=0;i<n;i+=stp){const X=cL+(n>1?i/(n-1):0)*(cR-cL),Y=cB-tr[i]/mx*(cB-cT);i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)}
+  if(n>1){const X=cR,Y=cB-tr[n-1]/mx*(cB-cT);ctx.lineTo(X,Y)}ctx.stroke();
+  let c=`<div class="row"><span class="lbl">실행한 단계</span>${R.steps} &nbsp;<span class="txt">지금 x = ${R.x}, 지금까지 최댓값 ${R.max}</span></div>`;
+  if(R.p.id==='gold'){const p=gb(R.x);c+=`<div class="row"><span class="lbl">지금 검사</span>${p?`${R.x} = ${p} + ${R.x-p} &nbsp;<span class="okc">두 소수의 합</span>`:`<span class="warn">${R.x}은 두 소수의 합이 아님!</span>`}</div>`}
+  $('calc3').innerHTML=c;const s=$('s3');
+  if(R.halted){s.className='status good';s.innerHTML=`<b>${R.steps}단계 만에 멈췄어요.</b> 멈추는 프로그램은 기다리면 언젠가 확인돼요.${R.p.id==='collatz'?' 1부터 100까지 어떤 n을 넣어도 멈춰요. n = 27은 111단계, 최댓값 9232까지 치솟았다 내려와요.':''}`}
+  else if(R.steps===0){s.className='status';s.innerHTML='단계 버튼을 눌러 실행해 보세요.'}
+  else if(R.p.id==='even'){s.className='status bad';s.innerHTML=`${R.steps}단계째 안 멈췄어요. 코드를 읽어 보면 x는 늘 짝수라서 <b>영원히</b> 안 멈춰요. 실행해서가 아니라 ‘생각해서’ 알아낸 거예요.`}
+  else if(R.p.id==='gold'){s.className='status bad';s.innerHTML=`x = ${R.x}까지 전부 두 소수의 합이었어요. 이 프로그램이 멈추는지는 <b>아직 아무도 몰라요</b>. 멈춘다면 골드바흐 추측(4 이상의 짝수는 두 소수의 합)이 틀린 거예요. 컴퓨터로 4 × 10<sup>18</sup>까지 확인했지만 증명은 없어요(책 밖).`}
+  else{s.className='status';s.innerHTML=`${R.steps}단계째, 아직 안 멈췄어요. 더 기다리면 멈출까요? 기다리는 것 말고 미리 알 방법이 있을까요?${R.p.id==='collatz'?' 콜라츠 프로그램이 모든 n에서 멈추는지는 미해결 문제예요(책 밖).':''}`}}
+
+// ================= TAB 4 청개구리 =================
+$('bQh').onclick=()=>drawQ('h');$('bQl').onclick=()=>drawQ('l');
+function drawQ(w){['bQh','bQl'].forEach(id=>$(id).classList.toggle('primary',(id==='bQh')===(w==='h')));
+  const it=w==='h'?[{h:'H의 대답',b:'“Q에 Q를 넣으면 <b>멈춘다</b>.”'},{h:'Q가 하는 일',b:'Q는 규칙 (1)에 따라 <b>계속 동작</b>해요.'},{h:'실제 결과',b:'Q(Q)는 멈추지 않아요. H의 대답과 반대예요.',c:'bad'}]
+   :[{h:'H의 대답',b:'“Q에 Q를 넣으면 <b>안 멈춘다</b>.”'},{h:'Q가 하는 일',b:'Q는 규칙 (2)에 따라 <b>정지</b>해요.'},{h:'실제 결과',b:'Q(Q)는 멈췄어요. H의 대답과 반대예요.',c:'bad'}];
+  $('flow4').innerHTML=flowHTML(it);const s=$('s4q');s.className='status bad';
+  s.innerHTML=w==='h'?'H가 틀렸어요. 그럼 반대 대답은 어떨까요? 다른 버튼도 눌러 보세요.':'이번에도 H가 틀렸어요. 어느 쪽으로 답해도 틀리는 질문이 생겼어요.'}
+const N4=5,NM4=['카운트다운','짝수 행진','콜라츠','골드바흐 탐정','MIU 기계'];
+const D4=[[1,1,0,1,0],[0,0,0,1,1],[1,0,1,0,1],[0,1,1,0,0],[1,0,0,1,0]].map(r=>r.map(Boolean));
+const T4={sel:2};
+$('dt4').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b){const i=+b.dataset.i,j=+b.dataset.j;D4[i][j]=!D4[i][j];T4.sel=i;draw4();return}const r=e.target.closest('td.rn');if(r){T4.sel=+r.dataset.r;draw4()}});
+function draw4(){const Q=D4.map((r,i)=>!r[i]);
+  let h='<thead><tr><th>H의 예측</th>'+Array.from({length:N4},(_,j)=>`<th>입력 P<sub>${j+1}</sub></th>`).join('')+'</tr></thead><tbody>';
+  D4.forEach((r,i)=>{h+=`<tr class="${i===T4.sel?'sel':''}"><td class="rn" data-r="${i}">P<sub>${i+1}</sub></td>`+r.map((v,j)=>`<td class="${v?'h':'lp'} ${i===j?'dg':''}"><button data-i="${i}" data-j="${j}" aria-label="P${i+1}에 P${j+1}">${v?'멈춤':'무한'}</button></td>`).join('')+'</tr>'});
+  h+='<tr class="q"><td>Q</td>'+Q.map((v,j)=>`<td class="${j===T4.sel?'dg':''}">${v?'멈춤':'무한'}</td>`).join('')+'</tr></tbody>';
+  $('dt4').innerHTML=h;const i=T4.sel;
+  $('calc4').innerHTML=`<div class="row"><span class="lbl">P<sub>${i+1}</sub> = ${NM4[i]}</span><span class="txt">(이름은 예시)</span></div><div class="row"><span class="lbl">입력 P<sub>${i+1}</sub>에서</span>P<sub>${i+1}</sub>은 ${D4[i][i]?'멈춤':'무한'}, &nbsp;Q는 ${Q[i]?'멈춤':'무한'} &nbsp;<span class="okc">다름</span></div><div class="row sep wrap"><span class="lbl">Q의 줄</span><span class="txt">대각선 ${D4.map((r,k)=>r[k]?'멈춤':'무한').join(', ')} → 뒤집어서 ${Q.map(v=>v?'멈춤':'무한').join(', ')}</span></div>`;
+  const s=$('s4d');s.className='status good';s.innerHTML=`Q는 P<sub>${i+1}</sub>과 대각선 칸에서 달라요. 칸을 어떻게 바꿔도 Q는 P<sub>1</sub>~P<sub>${N4}</sub> 누구와도 같지 않아요.`}
+
+// ================= TAB 5 제1 불완전성 =================
+const THM={a:'공리를 유한한 기호로 적을 수 있어야 해요. 공리가 무한히 많아도, 그것을 차례로 적어 내는 규칙이 있으면 돼요. 그래야 기계가 증명을 하나씩 검사할 수 있어요. ‘참인 문장 전부를 공리로 삼는다’는 반칙은 안 된다는 뜻이에요.',
+ b:'모순이 있으면 아무 문장이나 증명돼서(6탭) ‘증명 못 하는 주장’이 있을 수 없어요. 그래서 모순이 없다고 가정해요.',
+ c:'덧셈과 곱셈을 다룰 만큼은 강해야 해요. 그래야 프로그램의 동작(테이프의 기호 조작)을 자연수 주장으로 바꿔 말할 수 있어요. 이보다 약한 체계는 완전할 수도 있어요(7탭).',
+ d:'어떤 주장 G에 대해 G의 증명도, ‘G가 아니다’의 증명도 그 공리계 안에는 없어요. 이 공리계는 G에 대해 아무 결론도 내릴 수 없어요. G가 참·거짓이 없다는 뜻은 아니에요.'};
+document.querySelectorAll('.thm button.hl').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.thm button.hl').forEach(x=>x.classList.toggle('on',x===b));const s=$('s5t');s.className='status';s.innerHTML=THM[b.dataset.k]}));
+const AL=['0','S','='];
+function nth(n){let L=1;while(n>3**L){n-=3**L;L++}let v=n-1,s='';for(let i=0;i<L;i++){s=AL[v%3]+s;v=Math.floor(v/3)}return s}
+function rank(s){let r=0;for(let l=1;l<s.length;l++)r+=3**l;let v=0;for(const c of s)v=v*3+AL.indexOf(c);return r+v+1}
+$('r5n').oninput=drawEnum;$('in5').addEventListener('input',drawEnum);
+function drawEnum(){const n=+$('r5n').value;$('l5n').textContent='['+n+']';
+  $('chips5').innerHTML=Array.from({length:39},(_,i)=>`<span class="${i+1===n?'on':''}">${nth(i+1)}<sup>${i+1}</sup></span>`).join('');
+  const raw=($('in5').value||'').toUpperCase().replace(/\s/g,''),ok=raw.length>0&&raw.length<=14&&[...raw].every(c=>AL.includes(c));
+  let h=`<div class="row"><span class="lbl">개수</span>길이 1: 3개, 길이 2: 9개, 길이 3: 27개, ⋯ 길이 L: 3<sup>L</sup>개 &nbsp;<span class="txt">길이마다 유한 개</span></div><div class="row"><span class="lbl">[${n}]번</span><span class="hi">${nth(n)}</span></div>`;
+  if(ok){const L=raw.length,before=Array.from({length:L-1},(_,i)=>3**(i+1));h+=`<div class="row sep"><span class="lbl">${raw}</span>앞선 짧은 문자열 ${before.length?before.join(' + ')+' = '+before.reduce((a,b)=>a+b,0):'0'}개, 같은 길이 안에서 ${rank(raw)-before.reduce((a,b)=>a+b,0)}번째 → <span class="hi">[${comma(rank(raw))}]</span></div>`}
+  else h+=`<div class="row sep"><span class="txt">0, S, =로만 14자 이내로 써 주세요.</span></div>`;
+  $('calc5s').innerHTML=h}
+const ST5=[
+ {h:'1 · 반대로 가정',b:'제1 정리가 틀렸다고 하자. 곧 자연수에 관한 <b>모든</b> 주장은 공리로 증명되거나 반증된다.'},
+ {h:'2 · 정지 = 자연수 주장',b:'튜링 기계는 테이프의 기호를 조작해요. 기호를 수로 바꾸면 ‘P가 멈춘다’는 ‘t단계 뒤 상태가 정지 상태인 자연수 t가 있다’는 <b>자연수 주장</b>이 돼요. 예: ‘골드바흐 탐정이 멈춘다’ = ‘두 소수의 합이 아닌 4 이상의 짝수가 있다’.'},
+ {h:'3 · 증명을 차례로 검사',b:'증명에는 번호를 붙일 수 있으니 1번, 2번, ⋯ 차례로 보며 ‘P가 멈춘다’의 증명이나 ‘P가 멈추지 않는다’의 증명을 찾아요. 1단계 가정에 따라 둘 중 하나는 반드시 있으니 <b>유한한 시간 안에</b> 끝나요.'},
+ {h:'4 · 모순',b:'3단계의 절차가 곧 <b>정지 판정 프로그램</b>이에요. 그런데 4탭에서 그런 프로그램은 존재하지 않음을 보였어요.',c:'bad'},
+ {h:'5 · 결론',b:'가정이 틀렸어요. 자연수에 관한 주장 중에 그 공리로는 <b>증명도 반증도 할 수 없는 것이 반드시 있어요</b>. 제1 불완전성 정리가 증명됐어요(170쪽).',c:'good'}];
+const T5={k:0};
+$('dots5').innerHTML=ST5.map((_,i)=>`<button data-k="${i}">${i+1}</button>`).join('');
+$('dots5').addEventListener('click',e=>{const b=e.target.closest('button');if(b){T5.k=+b.dataset.k;drawSteps5()}});
+$('b5prev').onclick=()=>{T5.k=Math.max(0,T5.k-1);drawSteps5()};$('b5next').onclick=()=>{T5.k=Math.min(4,T5.k+1);drawSteps5()};
+function drawSteps5(){$('flow5').innerHTML=flowHTML(ST5.slice(0,T5.k+1));$('dots5').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('on',i===T5.k);b.classList.toggle('done',i<T5.k)});$('b5prev').disabled=T5.k===0;$('b5next').disabled=T5.k===4}
+const SYM=[['0',1],['S',2],['=',3],['+',4],['×',5],['(',6],[')',7],['x',8],['¬',9]],CODE=Object.fromEntries(SYM),PRM=[2,3,5,7,11,13,17,19,23];
+const G5={seq:['S','0','=','S','0']};
+$('kb5').innerHTML=SYM.map(([s,c])=>`<button data-s="${s}">${s}<small>${c}</small></button>`).join('');
+$('kb5').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&G5.seq.length<9){G5.seq.push(b.dataset.s);drawG()}});
+$('bG1').onclick=()=>{G5.seq=['0','=','0'];drawG()};$('bG2').onclick=()=>{G5.seq=['S','0','=','S','0'];drawG()};$('bG3').onclick=()=>{G5.seq=['S','0','+','S','0','=','S','S','0'];drawG()};
+$('bGdel').onclick=()=>{G5.seq.pop();drawG()};
+function drawG(){const q=G5.seq;if(!q.length){$('calc5g').innerHTML='<div class="row"><span class="txt">기호를 눌러 문장을 써 보세요 (9자까지).</span></div>';return}
+  let N=1n;q.forEach((s,i)=>{N*=BigInt(PRM[i])**BigInt(CODE[s])});
+  $('calc5g').innerHTML=`<div class="row"><span class="lbl">문장</span><span class="hi">${q.join(' ')}</span></div><div class="row"><span class="lbl">기호 번호</span>${q.map(s=>CODE[s]).join(', ')}</div><div class="row wrap"><span class="lbl">소수에 싣기</span>${q.map((s,i)=>`${PRM[i]}<sup>${CODE[s]}</sup>`).join(' × ')}</div><div class="row sep wrap"><span class="lbl">괴델 수</span><span class="hi">${comma(N.toString())}</span></div><div class="row"><span class="lbl">되살리기</span><span class="txt">소인수분해해서 2, 3, 5, ⋯ 의 지수를 차례로 읽으면 ${q.map(s=>CODE[s]).join(', ')} → ${q.join(' ')}</span></div>`;
+  $('kb5').querySelectorAll('button').forEach(b=>b.disabled=q.length>=9)}
+
+// ================= TAB 6 제2 불완전성 =================
+$('in6a').addEventListener('input',draw6);$('in6b').addEventListener('input',draw6);
+function draw6(){const ra=$('in6a').value.trim(),rb=$('in6b').value.trim(),a=Number(ra),b=Number(rb),s=$('s6');
+  if(ra===''||rb===''||!isFinite(a)||!isFinite(b)){$('calc6').innerHTML='';s.className='status';s.innerHTML='두 수를 넣어 주세요.';return}
+  const d=+(a-b).toFixed(10),P=x=>x<0?`(${x})`:x;
+  $('calc6').innerHTML=`<div class="row"><span class="lbl">모순된 가정</span><span class="warn">1 = 0</span></div><div class="row"><span class="lbl">1을 곱해도 그대로</span>${P(a)} − ${P(b)} = (${P(a)} − ${P(b)}) × 1</div><div class="row"><span class="lbl">1 = 0을 대입</span>(${P(a)} − ${P(b)}) × 1 = (${P(a)} − ${P(b)}) × 0 = 0</div><div class="row"><span class="lbl">정리하면</span>${P(a)} − ${P(b)} = 0 &nbsp;<span class="txt">(실제로는 ${d})</span></div><div class="row sep"><span class="lbl">양변에 ${P(b)}를 더하면</span><span class="hi">${ra} = ${rb}</span></div>`;
+  if(a===b){s.className='status';s.innerHTML='두 수가 같으면 원래 참인 등식이에요. 서로 다른 두 수를 넣어 보세요.'}
+  else{s.className='status bad';s.innerHTML=`${ra} = ${rb}가 ‘증명’됐어요. 모순이 하나 있는 공리계에서는 어떤 두 수도 같다고 증명할 수 있어요. 이런 공리계에서는 ‘증명했다’는 말이 아무 의미가 없어요.`}}
+const LAD=[['로빈슨 산술','덧셈·곱셈의 기본 규칙만, 수학적 귀납법은 없음'],['페아노 산술','자연수의 공리 + 수학적 귀납법. 고등학교 자연수 수학 대부분'],['ZFC 집합론','현대 수학 거의 전부의 바탕'],['ZFC + 큰 기수','‘아주 큰 무한이 있다’는 공리를 더한 체계']];
+const T6={i:1};
+$('lad6').addEventListener('click',e=>{const b=e.target.closest('button');if(b){T6.i=+b.dataset.i;drawLad()}});
+function drawLad(){const i=T6.i;$('lad6').innerHTML=LAD.map((l,k)=>`<button data-i="${k}" class="${k===i?'on':k===i+1?'up':''}"><b>${l[0]}</b><small>${l[1]}</small></button>`).join('')+'<div class="top">⋮ 사다리는 위로 끝없이</div>';
+  const s=$('s6l'),me=LAD[i][0],up=i+1<LAD.length?LAD[i+1][0]:'그보다 더 큰 체계';s.className='status';
+  s.innerHTML=`<b>${me}</b>의 무모순성은 ${me} 자신으로는 증명할 수 없어요(제2 정리${i===0?'. 이 체계는 자연수 산술을 겨우 담을 만큼 약하지만 정리의 조건은 만족해요':''}). 한 칸 위 <b>${up}</b>에서는 증명할 수 있어요. 그러면 ${up}의 무모순성은? 다시 그 위가 필요해요.`}
+
+// ================= TAB 7 오해 =================
+const OX=[
+ {s:'제1 불완전성 정리에 따르면 자연수에 관한 정리는 증명할 수 없다.',a:false,e:'모든 정리를 <b>전부</b> 증명할 수는 없다는 뜻이에요. 자연수에 관한 중요한 정리는 많이 증명됐어요. 페르마의 마지막 정리도 와일즈가 테일러와 함께 증명했죠(172쪽).'},
+ {s:'‘참이지만 증명할 수 없는 명제’가 절대적인 의미로 존재한다.',a:false,e:'이 정리는 절대적인 진위가 아니라 <b>하나의 공리계 안에서</b> 판정할 수 없다는 말이에요(172쪽).'},
+ {s:'어떤 공리계에서 증명할 수 없는 주장이, 다른 공리계에서는 증명될 수 있다.',a:true,e:'맞아요. 6탭의 사다리처럼 한 칸 위 체계는 아래 체계의 무모순성을 증명해요(172쪽).'},
+ {s:'제2 불완전성 정리는 수 체계에 모순이 있다는 뜻이다.',a:false,e:'자기 공리만으로 유한한 단계에서 정합성을 증명할 수 없다는 뜻일 뿐이에요. 자연수의 공리에 모순이 있다고 정말 걱정하는 수학자는 드물어요(173쪽).'},
+ {s:'모순이 하나라도 있는 공리계에서는 어떤 등식이든 증명할 수 있다.',a:true,e:'맞아요. 1 = 0이 있으면 125 = 91도 나와요(6탭, 172쪽).'},
+ {s:'실수의 덧셈과 곱셈만 다루는 체계도 반드시 불완전하다.',a:false,e:'자연수를 담지 않는 이 체계는 모순도 없고 완전할 수 있어요. 다만 그 안에서 자연수를 부분집합으로 정의하는 순간 불완전성이 따라와요(173쪽).'},
+ {s:'괴델은 인간의 지식이 언제나 불완전하다는 것을 증명했다.',a:false,e:'불완전성 정리는 <b>자연수를 포함하는 이론</b>에 관한 한정적인 주장이에요. 인간의 지식 일반으로 넓히는 것은 대표적인 남용이에요(173쪽).'}];
+const T7=OX.map(()=>null);
+$('ox7').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;T7[+b.dataset.q]=b.dataset.v==='o';draw7()});
+function draw7(){$('ox7').innerHTML=OX.map((o,i)=>{const p=T7[i],done=p!==null,right=done&&p===o.a;return `<div class="ox ${done?'done':''}"><div class="s"><i>${i+1}</i>${o.s}</div><div class="btns"><button data-q="${i}" data-v="o" class="${p===true?'pick':''}">O</button><button data-q="${i}" data-v="x" class="${p===false?'pick':''}">X</button></div><div class="fb ${right?'good':'bad'}"><b>${right?'정답!':'다시 생각해 봐요.'}</b> 답은 ${o.a?'O':'X'}. ${o.e}</div></div>`}).join('');
+  const n=T7.filter(v=>v!==null).length,r=T7.filter((v,i)=>v!==null&&v===OX[i].a).length;$('score7').textContent=n?`${n}문항 중 ${r}문항 정답`:''}
+
+// ================= 탭 =================
+const DRAW={contra:draw1,hilbert:()=>{drawWish();drawMiu()},halt:draw3,frog:draw4,first:()=>{drawEnum();drawSteps5();drawG()},second:()=>{draw6();drawLad()},myth:draw7,summary:()=>{}};
+const GROUP={contra:['contra','hilbert'],halt:['halt','frog'],first:['first','second','myth','summary']};
+let cur='contra';
+function show(t,scroll){if(!DRAW[t])t='contra';cur=t;
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.id==='t-'+t));
+  document.querySelectorAll('#road button').forEach(b=>b.classList.toggle('on',(GROUP[b.dataset.go]||[]).includes(t)));
+  document.querySelectorAll('#tabbar button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);if(on&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'center'})});
+  if(location.hash!=='#'+t){try{history.replaceState(null,'','#'+t)}catch(_){}}
+  DRAW[t]();if(scroll)window.scrollTo({top:0,behavior:RM?'auto':'smooth'})}
+$('tabbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t,false)});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go,true)));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(cur==='halt')draw3()},80)});
+reset3();drawQ('h');$('flow4').innerHTML='';$('s4q').className='status';$('s4q').textContent='위 버튼 중 하나를 골라 보세요.';['bQh','bQl'].forEach(id=>$(id).classList.remove('primary'));
+show(location.hash.slice(1)||'contra',false);
+}
+</script>
+</body>
+</html>

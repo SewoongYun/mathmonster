@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>합성곱 신경망, 만져보며 이해하기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 홉필드 망·역전파·기계의 눈 자료와 같은 학습 노트 톤
+   IDEA: 책 옆에 펼쳐 두는 실험 노트, 이번엔 모눈종이 위의 계산
+   PICTURE: 탭마다 직접 밀고, 그리고, 누르는 격자
+   COLOUR/TYPE: 기존 자료와 동일 (보라 강조, Noto Sans/Serif KR)
+   LAYOUT: 720px 한 단, 상단 탭 */
+:root{--bg:#f7f4ee;--card:#fff;--ink:#1f2328;--muted:#5b6370;--line:#e4ded3;--on:#c4572b;--off:#2f5d9e;--pos:#6a4fb3;--neg:#c23b3b;--accent:#6a4fb3;--ok:#2f8f5b;--c:34px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;line-height:1.75;font-size:16px;word-break:keep-all;overflow-x:clip}
+header{max-width:720px;margin:0 auto;padding:24px 16px 6px}
+.eyebrow{color:var(--accent);font-weight:700;font-size:.85rem}
+h1{font-family:'Noto Serif KR',serif;font-size:1.45rem;line-height:1.4;margin:.15em 0 .2em}
+.sub{color:var(--muted);font-size:.9rem;margin:0}
+.tabs{position:sticky;top:0;z-index:5;background:rgba(247,244,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:720px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.tabs .in::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border-radius:999px;padding:6px 13px;font-size:.88rem;background:#fff}
+.tabs button .n{color:var(--accent);font-weight:700;margin-right:4px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs button.on .n{color:#cdbcf5}
+main{max-width:720px;margin:0 auto;padding:6px 16px 80px}
+.tab{display:none}.tab.on{display:block}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;margin:14px 0}
+h2{font-family:'Noto Serif KR',serif;font-size:1.22rem;line-height:1.45;margin:0 0 .5em}
+h3{font-size:1.02rem;margin:1.4em 0 .3em;color:var(--accent)}
+p{margin:.55em 0}
+ul,ol{padding-left:1.2em;margin:.35em 0}
+canvas{width:100%;display:block;border-radius:12px;background:#fbfaf7;border:1px solid var(--line);touch-action:none;margin-top:10px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#f3efe7;color:var(--ink);padding:7px 12px;border-radius:10px;cursor:pointer;min-height:40px}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,.cell:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:flex;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:6px}
+.seg button{flex:1;border:0;border-radius:0;background:#f3efe7;font-size:.85rem;padding:8px 2px;min-width:0}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:#fff}
+.seglabel{font-size:.85rem;color:var(--muted);margin:12px 0 0}
+.slider{margin:10px 0 2px}
+.slider label{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);gap:8px}
+.slider label b{color:var(--ink);font-weight:500;white-space:nowrap;font-family:'Times New Roman',serif;font-size:1.05rem}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.status{font-size:.93rem;padding:10px 12px;border-radius:10px;background:#f3efe7;margin-top:10px;line-height:1.7}
+.status.good{background:#e6f2ea;color:#1f5a38}
+.status.bad{background:#f8e5e3;color:#8e2a2a}
+.key{background:#f1ecfa;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0 4px}
+.note{background:#eef3f9;border-radius:10px;padding:8px 12px;font-size:.88rem;color:#2c4a6e;margin:10px 0}
+.m{font-family:'Times New Roman',Times,serif;font-style:italic;white-space:nowrap;font-size:1.06em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.9em;font-style:normal}
+.frac>span:first-child{border-bottom:1.3px solid currentColor;padding:0 .25em}
+.fl{font-size:1.5em;vertical-align:middle;font-style:normal;line-height:1}
+.eq{display:block;text-align:center;margin:.7em 0;font-family:'Times New Roman',Times,serif;font-size:1.15rem;overflow-x:auto;padding:2px 0}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fdfcf9}
+summary{cursor:pointer;font-weight:500;font-size:.95rem}
+details.think{border-color:#efd8ad;background:#fff8ea}
+details.think summary{color:#8a5a12}
+details.think summary b{color:#b5731b;margin-right:4px}
+.small{font-size:.86rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:6px 6px;text-align:center}
+th{background:#f3efe7;font-weight:500}
+td.l{text-align:left}
+td.r{text-align:right;font-family:'Times New Roman',serif;font-size:1rem;white-space:nowrap}
+.navrow{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
+.navrow button{background:#fff}
+.flow{display:flex;flex-direction:column;gap:6px;margin:.6em 0}
+.flow div{background:#f3efe7;border-radius:10px;padding:8px 12px;font-size:.93rem}
+.flow div b{color:var(--accent)}
+.chain{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:.8em 0}
+.chain .node{background:#fff;border:1.5px solid var(--accent);border-radius:12px;padding:8px 12px;font-size:.92rem}
+.chain .node b{color:var(--accent)}
+.chain .arr{text-align:center;color:var(--muted);font-size:.82rem;padding:3px 0;line-height:1.4}
+.calc{background:#fbfaf7;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-family:'Times New Roman',Times,serif;font-size:1.02rem;line-height:2.1;overflow-x:auto}
+.calc .row{white-space:nowrap}
+.calc .row.sep{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.calc .lbl{display:inline-block;min-width:5.6em;color:var(--muted);font-family:'Noto Sans KR',sans-serif;font-size:.8rem}
+.calc .hi{color:var(--accent);font-weight:700}
+.calc .warn{color:var(--neg);font-weight:700}
+.calc .okc{color:var(--ok);font-weight:700}
+.calc .txt{font-family:'Noto Sans KR',sans-serif;font-size:.86rem;white-space:normal}
+.story{background:#fbfaf7;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:.93rem;margin:10px 0}
+.story b{color:var(--on)}
+.timeline{border-left:3px solid #ddd2f3;margin:10px 0 4px 6px;padding-left:14px}
+.timeline div{margin:8px 0;font-size:.93rem}
+.timeline b{color:var(--accent)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{font-size:.85rem;padding:6px 10px;min-height:38px;background:#fff}
+.presets button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* 격자 */
+.gwrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 12px;margin-top:12px}
+.gbox{display:flex;flex-direction:column;align-items:center;gap:4px}
+.gcap{font-size:.8rem;color:var(--muted);text-align:center;line-height:1.35}
+.grid{display:inline-grid;gap:2px}
+.cell{width:var(--c);height:var(--c);display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--line);border-radius:5px;font-family:'Times New Roman',serif;font-size:1rem;position:relative;user-select:none}
+.cell.click{cursor:pointer}
+.cell.win{background:#efe8fb;border-color:var(--accent);border-width:2px}
+.cell.cur{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.cell.done{background:#f6f3fc}
+.cell.ker{background:#f1ecfa;border-color:#cbbbec}
+.cell.mx{background:#e6f2ea;border-color:var(--ok);border-width:2px;font-weight:700;color:#1f5a38}
+.cell.feat{background:#fbe3d8;border-color:var(--on);color:var(--on);font-weight:700}
+.cell.dim{color:#b8b1a6}
+.cell .w{position:absolute;right:2px;top:0;font-size:.6rem;color:var(--accent);line-height:1.2;font-style:italic}
+.cell .bd{position:absolute;right:1px;bottom:0;font-size:.62rem;color:#fff;background:var(--on);border-radius:6px;padding:0 3px;line-height:1.3}
+.cell .bd.z{background:#bdb5a8}
+.cell input{width:100%;height:100%;border:0;background:transparent;text-align:center;font:inherit;font-size:16px;color:inherit;padding:0;border-radius:5px;-moz-appearance:textfield}
+.cell input::-webkit-outer-spin-button,.cell input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.cell.okf{background:#e6f2ea;border-color:var(--ok)}
+.cell.badf{background:#f8e5e3;border-color:var(--neg)}
+.op{font-size:1.4rem;color:var(--muted);font-family:'Times New Roman',serif}
+.mat{display:inline-grid;grid-template-columns:repeat(3,2.1em);border-left:1.5px solid var(--ink);border-right:1.5px solid var(--ink);border-radius:6px;padding:2px 4px;font-family:'Times New Roman',serif;text-align:center;vertical-align:middle}
+.mats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin:10px 0;align-items:center}
+.mats .mc{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.82rem;color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.two .cap{font-size:.82rem;color:var(--muted);text-align:center;margin-top:2px}
+.bars{margin-top:10px}
+.bar{display:grid;grid-template-columns:1.6em minmax(0,1fr) 3.4em;gap:8px;align-items:center;font-size:.88rem;margin:3px 0}
+.bar .d{font-family:'Times New Roman',serif;font-weight:700;text-align:center}
+.bar .t{position:relative;height:18px;background:#f3efe7;border-radius:5px;overflow:hidden}
+.bar .t i{position:absolute;left:0;top:0;bottom:0;background:#cdbcf5;border-radius:5px}
+.bar.top .t i{background:var(--accent)}
+.bar .t u{position:absolute;top:0;bottom:0;width:2px;background:var(--on)}
+.bar .v{font-family:'Times New Roman',serif;text-align:right;white-space:nowrap}
+.bar.tgt .d{color:var(--on)}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;font-size:.85rem}
+.pipe span{background:#f3efe7;border-radius:8px;padding:4px 8px;white-space:nowrap}
+.pipe span.k{background:#f1ecfa;color:var(--accent);font-weight:500}
+.pipe em{color:var(--muted);font-style:normal}
+@media(max-width:420px){:root{--c:30px}.cell{font-size:.92rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">기계의 눈 · 368–381쪽</div>
+  <h1>합성곱 신경망, 만져보며 이해하기</h1>
+  <p class="sub">합성곱 계산 → 프리윗 커널 → 보폭과 크기 공식 → 수용 영역 → 최대 풀링 → 르넷 조립과 학습</p>
+</header>
+
+<nav class="tabs"><div class="in" id="tabbar">
+  <button data-t="conv"><span class="n">1</span>합성곱</button>
+  <button data-t="edge"><span class="n">2</span>프리윗 커널</button>
+  <button data-t="size"><span class="n">3</span>보폭과 크기</button>
+  <button data-t="rf"><span class="n">4</span>수용 영역</button>
+  <button data-t="pool"><span class="n">5</span>최대 풀링</button>
+  <button data-t="lenet"><span class="n">6</span>르넷</button>
+  <button data-t="summary"><span class="n">7</span>정리</button>
+</div></nav>
+
+<main>
+<!-- ============ TAB 1 ============ -->
+<div class="tab" id="t-conv">
+<section>
+  <h2>작은 이미지를 얹고, 곱하고, 더하기</h2>
+  <div class="story">1987년 토론토에서 르쿤은 동료 보투와 신경망 소프트웨어 <b>SN</b>을 만들었고, 이듬해 벨 연구소에서 미국 우편공사의 <b>손으로 쓴 우편번호 숫자</b>를 인식하는 신경망을 코딩했어요. 그 결과물이 오늘날 <b>르넷(LeNet)</b>이라 불리는 합성곱 신경망이고, 현대의 모든 CNN은 르넷의 후손이에요(368–369쪽).</div>
+  <p>그 핵심에 있는 연산이 <b>합성곱</b>이에요. 이미지에서는 5×5 이미지 위에 더 작은 2×2 이미지, 즉 <b>커널</b>(커널 필터)을 얹고 겹친 칸끼리 곱해서 모두 더해요. 그 합이 새 이미지의 픽셀 하나가 돼요(369–370쪽).</p>
+  <span class="eq">새 픽셀 = w<sub>11</sub>x<sub>11</sub> + w<sub>12</sub>x<sub>12</sub> + w<sub>21</sub>x<sub>21</sub> + w<sub>22</sub>x<sub>22</sub></span>
+  <p class="small">▶를 눌러 커널을 한 칸씩 밀어 보세요. 오른쪽 결과 칸을 누르면 그 위치로 바로 가요. 커널 숫자도 직접 고칠 수 있어요.</p>
+  <div class="gwrap">
+    <div class="gbox"><div id="img1"></div><div class="gcap">5×5 이미지 <span class="m">x</span></div></div>
+    <div class="op">⊗</div>
+    <div class="gbox"><div id="ker1"></div><div class="gcap">2×2 커널 <span class="m">w</span></div></div>
+    <div class="op">→</div>
+    <div class="gbox"><div id="out1"></div><div class="gcap">새 이미지 4×4</div></div>
+  </div>
+  <div class="controls">
+    <button id="b1first">처음</button><button id="b1prev">◀ 이전</button><button id="b1next" class="primary">다음 ▶</button><button id="b1auto">자동 재생</button>
+  </div>
+  <div class="presets" id="kp1"></div>
+  <div class="calc" id="calc1"></div>
+  <div class="status" id="s1"></div>
+  <div class="key"><b>규칙 세 줄</b>
+    <ul>
+      <li>겹친 칸끼리 곱해서 모두 더한 값 = 새 이미지의 픽셀 하나</li>
+      <li>커널을 오른쪽으로 한 칸씩 밀며 반복, 오른쪽 끝에 닿으면 왼쪽으로 돌아가 한 줄 아래로</li>
+      <li>원래 이미지의 오른쪽 아래 구석에 닿으면 끝. 5×5와 2×2에서는 4×4가 생겨요</li>
+    </ul></div>
+</section>
+
+<section>
+  <h2>빈칸을 직접 채워 보기 (371쪽)</h2>
+  <p class="small">책 커널 <span class="m">[1, 2; −1, 3]</span> 기준이에요. 책에 나온 여섯 칸은 채워 두었어요. 나머지를 계산해서 넣고 채점해 보세요.</p>
+  <div class="gwrap"><div id="fill1"></div></div>
+  <div class="controls"><button class="primary" id="chk1">채점하기</button><button id="ans1">정답 보기</button><button id="clr1">지우기</button></div>
+  <div class="status" id="sf1">셋째 줄 첫 칸부터: 커널을 왼쪽 위 [3, 1] 자리에 얹으면 1×1 + 2×3 + (−1)×2 + 3×6 = ?</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>이 계산은 수학에서 말하는 합성곱과 정말 같을까?</summary>
+    <p>조금 달라요. 수학의 합성곱 <span class="m">(f ∗ g)(x) = ∫ f(t) g(x − t) dt</span>에는 <span class="m">x − t</span>, 즉 한쪽 함수를 <b>뒤집는</b> 과정이 들어 있어요. 이미지로 치면 커널을 위아래, 좌우로 뒤집은 다음 얹어야 해요.</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">책 커널</span>[1, 2; −1, 3] → 왼쪽 위 칸 결과 3</div>
+      <div class="row"><span class="lbl">뒤집은 커널</span>[3, −1; 2, 1] → 3×2 + (−1)×1 + 2×4 + 1×1 = <span class="hi">14</span></div>
+    </div>
+    <p>신경망 라이브러리들이 실제로 하는 계산은 뒤집지 않는 쪽(교차상관)이에요. 그래도 문제없는 이유는 <b>커널 값을 학습으로 찾기</b> 때문이에요. 뒤집힌 커널이 필요하면 학습이 그냥 뒤집힌 값을 찾아요. 위의 ‘뒤집은 커널’ 버튼으로 직접 확인해 보세요.</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>고등학교 수학에서 ‘뒤집어서 밀며 곱해 더하기’를 본 적 있을까?</summary>
+    <p><b>다항식의 곱셈</b>이에요. <span class="m">(2 + 3x)(1 + 4x) = 2 + 11x + 12x²</span>에서 가운데 계수 11은</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">계수 수열</span>a = (2, 3), &nbsp;b = (1, 4)</div>
+      <div class="row"><span class="lbl">b를 뒤집기</span>(4, 1)</div>
+      <div class="row"><span class="lbl">겹쳐 곱해 더하기</span>2×4 + 3×1 = <span class="hi">11</span></div>
+    </div>
+    <p>계수 수열끼리의 합성곱이 곧 다항식의 곱이에요. 이미지 합성곱은 이것을 2차원으로 늘린 것이고요.</p>
+  </details>
+</section>
+<div class="navrow"><span></span><button data-go="edge">다음: 프리윗 커널 →</button></div>
+</div>
+
+<!-- ============ TAB 2 ============ -->
+<div class="tab" id="t-edge">
+<section>
+  <h2>프리윗 커널: 사람이 설계한 윤곽선 탐지기</h2>
+  <p>28×28 손글씨 숫자에 서로 다른 3×3 커널 두 개로 합성곱을 하면, 결과 이미지 하나는 가로선을, 다른 하나는 세로선을 두드러지게 해요(372–373쪽). 이 커널을 <b>프리윗 커널</b>이라고 불러요.</p>
+  <div class="mats">
+    <div class="mc"><div class="mat" id="mA"></div>커널 A</div>
+    <div class="mc"><div class="mat" id="mB"></div>커널 B</div>
+  </div>
+  <p class="small">숫자를 고르거나 검은 판에 직접 그려 보세요. 아래 결과 이미지의 한 점을 누르면 그 픽셀의 계산이 나와요.</p>
+  <div class="presets" id="pre2"></div>
+  <div class="seg" id="pen2"><button data-v="pen" class="on">펜</button><button data-v="erase">지우개</button></div>
+  <canvas id="c2"></canvas>
+  <div class="two">
+    <div><canvas id="o2a"></canvas><div class="cap">커널 A 결과 26×26</div></div>
+    <div><canvas id="o2b"></canvas><div class="cap">커널 B 결과 26×26</div></div>
+  </div>
+  <p class="small">회색 = 0, 밝을수록 양수, 어두울수록 음수</p>
+  <div class="calc" id="calc2"></div>
+  <div class="status" id="s2"></div>
+  <div class="note">직접 계산해 보면 <b>커널 A</b>(열이 −1, 0, 1)는 <b>세로선</b>을, <b>커널 B</b>(행이 −1, 0, 1)는 <b>가로선</b>을 강조해요. 책에서 행렬을 나열한 순서와 그림 순서가 서로 반대로 놓여 있으니 읽을 때 헷갈리지 마세요.</div>
+  <div class="key"><b>왜 A가 세로선을 찾을까?</b> A의 계산은 (오른쪽 세 칸의 합) − (왼쪽 세 칸의 합)이에요. 즉 <b>가로 방향으로 밝기가 얼마나 변하는지</b>를 재요. 밝기가 가로로 확 바뀌는 곳은 세로로 선 경계선이죠. 미분으로 말하면 A는 <span class="m"><span class="frac"><span>∂I</span><span>∂x</span></span></span>, B는 <span class="m"><span class="frac"><span>∂I</span><span>∂y</span></span></span>의 어림값이에요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>‘1’을 넣으면 커널 A 결과에 밝은 줄과 어두운 줄이 나란히 생겨요. 왜 두 줄일까?</summary>
+    <p>획에는 경계가 <b>두 개</b> 있어요. 왼쪽 경계는 어두움 → 밝음이라 (오른쪽 − 왼쪽)이 <b>양수</b>, 오른쪽 경계는 밝음 → 어두움이라 <b>음수</b>예요. 획 한가운데는 양쪽 밝기가 비슷해서 0에 가까워요. 그래서 결과가 돋을새김(부조)처럼 보여요.</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>결과가 왜 28×28이 아니라 26×26일까?</summary>
+    <p>3×3 커널은 가장자리에서 한 칸씩 밖으로 나갈 수 없어요. 한 줄에 놓을 수 있는 자리는 28 − 3 + 1 = 26곳. 다음 탭에서 일반 공식으로 정리해요.</p>
+  </details>
+  <p>중요한 것: 이 커널은 <b>사람이 손으로 설계</b>했어요. 르쿤은 신경망이 이런 커널을 스스로 <b>학습</b>하기를 원했어요(373쪽). 그 이야기가 6탭이에요.</p>
+</section>
+<div class="navrow"><button data-go="conv">← 이전</button><button data-go="size">다음: 보폭과 크기 →</button></div>
+</div>
+
+<!-- ============ TAB 3 ============ -->
+<div class="tab" id="t-size">
+<section>
+  <h2>새 이미지의 크기 공식</h2>
+  <p>커널이 한 번에 움직이는 픽셀 수를 <b>보폭</b>(stride)이라고 해요. 이미지 크기 <span class="m">i</span>, 커널 크기 <span class="m">k</span>, 보폭 <span class="m">s</span>일 때 출력 크기는(373–374쪽)</p>
+  <span class="eq" id="eq3"></span>
+  <p class="small"><span class="m">⌊4.3⌋ = 4</span>처럼 바닥 함수(가우스 기호)는 그 수보다 작거나 같은 가장 큰 정수예요. 입력은 정사각형, 가장자리에 여백 픽셀(패딩)은 덧붙이지 않는다고 가정해요.</p>
+  <div class="presets" id="pre3"></div>
+  <div class="slider"><label><span>이미지 크기 i</span><b id="l3i"></b></label><input type="range" id="r3i" min="2" max="28" step="1" value="5"></div>
+  <div class="slider"><label><span>커널 크기 k</span><b id="l3k"></b></label><input type="range" id="r3k" min="1" max="28" step="1" value="2"></div>
+  <div class="slider"><label><span>보폭 s</span><b id="l3s"></b></label><input type="range" id="r3s" min="1" max="6" step="1" value="1"></div>
+  <canvas id="c3"></canvas>
+  <div class="calc" id="calc3"></div>
+  <div class="status" id="s3"></div>
+  <div class="key"><b>나무 심기 문제와 같아요</b>. 커널의 왼쪽 끝이 놓일 수 있는 자리는 0, <span class="m">s</span>, 2<span class="m">s</span>, … 이고 마지막 자리는 <span class="m">i − k</span>를 넘으면 안 돼요. 공차가 <span class="m">s</span>인 등차수열의 항 개수를 세는 문제죠.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>항이 <span class="m">n</span>개라면 <span class="m">n</span>은 어떤 부등식을 만족할까?</summary>
+    <div class="calc">
+      <div class="row"><span class="lbl">① 마지막 항</span>(n − 1)s ≤ i − k</div>
+      <div class="row"><span class="lbl">② s로 나누기</span>n − 1 ≤ <span class="frac"><span>i − k</span><span>s</span></span></div>
+      <div class="row"><span class="lbl">③ 가장 큰 정수</span>n − 1 = <span class="fl">⌊</span><span class="frac"><span>i − k</span><span>s</span></span><span class="fl">⌋</span> &nbsp;→&nbsp; n = <span class="fl">⌊</span><span class="frac"><span>i − k</span><span>s</span></span><span class="fl">⌋</span> + 1</div>
+    </div>
+    <p>‘+1’은 맨 처음 놓은 자리, 바닥 함수는 ‘끝까지 다 못 가는 남는 칸은 버린다’는 뜻이에요. 보폭 5 같은 값으로 남는 칸을 만들어 보세요.</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>28×28 이미지를 크기를 줄이지 않고 그대로 28×28로 내보내려면?</summary>
+    <p>공식에서 <span class="m">k = 1</span>, <span class="m">s = 1</span>이면 <span class="m">i − 1 + 1 = i</span>예요. 하지만 1×1 커널은 이웃을 보지 못해요. 그래서 실제 CNN은 가장자리에 0을 덧대는 <b>패딩</b> <span class="m">p</span>를 써서 <span class="m">⌊(i + 2p − k) ÷ s⌋ + 1</span>로 크기를 맞춰요. 3×3 커널이면 <span class="m">p = 1</span>로 28 → 28.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="edge">← 이전</button><button data-go="rf">다음: 수용 영역 →</button></div>
+</div>
+
+<!-- ============ TAB 4 ============ -->
+<div class="tab" id="t-rf">
+<section>
+  <h2>커널 하나 = 신경세포 하나</h2>
+  <p>커널이 이미지 위 한 자리에 얹혀 하는 계산 <span class="m">w<sub>11</sub>x<sub>11</sub> + w<sub>12</sub>x<sub>12</sub> + w<sub>21</sub>x<sub>21</sub> + w<sub>22</sub>x<sub>22</sub></span>은 인공 신경세포의 가중합 그대로예요. 커널 원소 = <b>가중치</b>, 커널 아래 픽셀 = <b>입력</b>(374–375쪽).</p>
+  <div class="flow">
+    <div><b>5×5 입력, 2×2 커널, 보폭 1</b> → 위치 16곳 → 신경세포 16개 → 출력 4×4 (첫째 은닉 합성곱층)</div>
+    <div><b>16개 모두 같은 가중치 4개를 공유</b> → 허블과 비셀의 단순 세포처럼 각자 자기 구역에서 같은 패턴을 찾음</div>
+    <div><b>4×4에 또 다른 2×2 커널</b> → 신경세포 9개 → 출력 3×3 (둘째 은닉 합성곱층, 복합 세포에 해당)</div>
+  </div>
+  <p class="small">칸의 숫자는 픽셀값이 아니라 <b>행·열 번호</b>예요(43 = 4행 3열). 오른쪽 3×3이나 가운데 4×4의 칸을 눌러 보세요. 주황 배지는 그 픽셀에서 출발하는 <b>경로의 수</b>예요.</p>
+  <div class="gwrap">
+    <div class="gbox"><div id="g4a"></div><div class="gcap">입력 이미지</div></div>
+    <div class="gbox"><div id="g4b"></div><div class="gcap">첫째 은닉층</div></div>
+    <div class="gbox"><div id="g4c"></div><div class="gcap">둘째 은닉층</div></div>
+  </div>
+  <div class="calc" id="calc4"></div>
+  <div class="status" id="s4"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>둘째 층 신경세포는 4×4 = 16픽셀이 아니라 9픽셀에만 민감해요. 왜일까? (376쪽)</summary>
+    <p>둘째 층 세포는 첫째 층 세포 4개를 보고, 첫째 층 세포 하나는 픽셀 4개를 봐요. 4 × 4 = 16은 <b>경로의 수</b>예요. 그런데 이웃한 첫째 층 세포들의 2×2 구역이 <b>겹쳐요</b>. 배지를 더해 보면</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">경로 수</span>1 + 2 + 1 + 2 + 4 + 2 + 1 + 2 + 1 = 16</div>
+      <div class="row"><span class="lbl">서로 다른 픽셀</span>배지가 붙은 칸 = 3 × 3 = <span class="hi">9</span></div>
+    </div>
+    <p>가운데 픽셀은 네 경로로 네 번 세어졌을 뿐, 픽셀 자체는 하나예요.</p>
+  </details>
+  <h3>층을 쌓으면 수용 영역이 넓어진다</h3>
+  <p class="small">보폭 1인 <span class="m">k</span>×<span class="m">k</span> 커널을 한 층 지날 때마다 한 변이 <span class="m">k − 1</span>씩 늘어요.</p>
+  <div class="slider"><label><span>층 수 L</span><b id="l4L"></b></label><input type="range" id="r4L" min="1" max="8" step="1" value="2"></div>
+  <div class="slider"><label><span>커널 크기 k</span><b id="l4k"></b></label><input type="range" id="r4k" min="2" max="5" step="1" value="2"></div>
+  <div class="calc" id="calc4b"></div>
+  <div class="key"><b>위치 불변성</b>(377쪽): 커널이 가로 윤곽선 탐지기라면 가로선이 이미지 <b>어디에</b> 있든 첫째 층 세포 가운데 적어도 하나가 신호를 보내요. 같은 가중치를 모든 위치에 복사해 두었기 때문이에요. 위층은 그 신호에 대해 작용하면 돼요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>가중치를 공유하지 않는다면 첫째 층에 가중치가 몇 개 필요할까?</summary>
+    <div class="calc">
+      <div class="row"><span class="lbl">공유 안 함</span>신경세포 16개 × 가중치 4개 = 64개</div>
+      <div class="row"><span class="lbl">공유함</span>커널 하나 = <span class="okc">4개</span></div>
+    </div>
+    <p>28×28 이미지에 5×5 커널이면 576 × 25 = 14,400개 대 25개예요. 학습할 값이 적을수록 같은 데이터로 더 잘 배워요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="size">← 이전</button><button data-go="pool">다음: 최대 풀링 →</button></div>
+</div>
+
+<!-- ============ TAB 5 ============ -->
+<div class="tab" id="t-pool">
+<section>
+  <h2>최대 풀링: 구역에서 가장 큰 값만 남기기</h2>
+  <p>합성곱으로 만든 이미지의 한 구역에 필터를 얹고 그 아래에서 <b>가장 큰 픽셀값</b>만 뽑아요. 합성곱 커널과 달리 겹치지 않게 움직이므로 보폭이 필터 크기와 같아요. 2×2 필터면 보폭 2(378쪽).</p>
+  <div class="gwrap">
+    <div class="gbox"><div id="g5a"></div><div class="gcap">합성곱으로 얻은 4×4</div></div>
+    <div class="op">→</div>
+    <div class="gbox"><div id="g5b"></div><div class="gcap">최대 풀링 2×2</div></div>
+  </div>
+  <div class="controls">
+    <button id="b5first">처음</button><button id="b5next" class="primary">다음 ▶</button><button id="b5rand">무작위</button><button id="b5book">책 예제</button><button id="b5grad">역전파 길 보기</button>
+  </div>
+  <div class="calc" id="calc5"></div>
+  <div class="status" id="s5"></div>
+  <div class="key"><b>두 가지 큰 이득</b>(378쪽)
+    <ul>
+      <li><b>신경세포 수 감소</b>: 24×24 = 576 → 12×12 = 144, <span class="frac"><span>1</span><span>4</span></span>로 줄어요. 다음 합성곱층의 부담도 줄어요.</li>
+      <li><b>수용 영역 확대</b>: 풀링 뒤 세포 하나가 원래 이미지의 더 넓은 구역을 대표하니, 위치가 조금 달라져도 결과가 같아요(위치 불변성).</li>
+    </ul></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>최대 풀링층에는 학습할 가중치가 하나도 없어요. 그런데 역전파 때 무엇을 기억해야 할까? (380쪽)</summary>
+    <p><b>최댓값이 어디서 왔는지</b>예요. ‘역전파 길 보기’를 눌러 보세요. <span class="m">y = max(x₁, x₂, x₃, x₄)</span>를 각 입력으로 미분하면</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">최댓값 칸</span><span class="frac"><span>∂y</span><span>∂x</span></span> = 1 &nbsp;→ 위에서 내려온 기울기를 그대로 전달</div>
+      <div class="row"><span class="lbl">나머지 칸</span><span class="frac"><span>∂y</span><span>∂x</span></span> = 0 &nbsp;→ 기울기 없음 (조금 바뀌어도 최댓값이 안 변하니까)</div>
+    </div>
+    <p>연쇄 법칙으로 기울기를 거꾸로 보낼 때 최댓값 칸으로만 길이 나 있어요. 그래서 위치를 추적해 두어야 해요.</p>
+  </details>
+</section>
+
+<section>
+  <h2>조금 움직여도 결과가 그대로</h2>
+  <p>왼쪽 6×6은 합성곱층의 출력이라고 생각해요. 주황 9는 커널이 강하게 반응한 자리(예: 가로선을 찾은 곳)예요. 화살표로 옮겨 보세요.</p>
+  <div class="gwrap">
+    <div class="gbox"><div id="g5c"></div><div class="gcap">합성곱 출력 6×6</div></div>
+    <div class="op">→</div>
+    <div class="gbox"><div id="g5d"></div><div class="gcap">풀링 3×3</div></div>
+  </div>
+  <div class="controls" style="justify-content:center">
+    <button id="m5l">←</button><button id="m5u">↑</button><button id="m5d">↓</button><button id="m5r">→</button>
+  </div>
+  <div class="status" id="s5b"></div>
+</section>
+<div class="navrow"><button data-go="rf">← 이전</button><button data-go="lenet">다음: 르넷 →</button></div>
+</div>
+
+<!-- ============ TAB 6 ============ -->
+<div class="tab" id="t-lenet">
+<section>
+  <h2>모든 조각을 맞추면: 르넷</h2>
+  <p>책 380쪽 그림의 신경망이에요. 크기는 3탭 공식으로 모두 계산돼요.</p>
+  <div class="pipe">
+    <span>입력 28×28</span><em>→</em><span class="k">5×5 커널 5개</span><em>→</em><span>24×24 × 5</span><em>→</em><span class="k">최대 풀링 2×2</span><em>→</em><span>12×12 × 5</span><em>→</em><span class="k">한 줄로</span><em>→</em><span>720</span><em>→</em><span>FC1 50</span><em>→</em><span>FC2 10</span>
+  </div>
+  <div class="calc">
+    <div class="row"><span class="lbl">합성곱</span><span class="fl">⌊</span><span class="frac"><span>28 − 5</span><span>1</span></span><span class="fl">⌋</span> + 1 = 24 → 24×24 이미지 5장</div>
+    <div class="row"><span class="lbl">최대 풀링</span><span class="fl">⌊</span><span class="frac"><span>24 − 2</span><span>2</span></span><span class="fl">⌋</span> + 1 = 12 → 12×12 이미지 5장</div>
+    <div class="row"><span class="lbl">한 줄로</span>12 × 12 × 5 = <span class="hi">720</span>개 → FC1의 각 신경세포는 입력 720개</div>
+    <div class="row"><span class="lbl">FC2</span>FC1의 출력 50개를 받는 신경세포 10개 → 숫자 0 ~ 9</div>
+  </div>
+  <h3>그리고 학습시키기</h3>
+  <p class="small">숫자를 그리고 정답(라벨)을 고른 뒤 ‘학습’을 눌러 보세요. 처음에는 커널과 가중치가 무작위라 신경망이 <b>멋대로</b> 발화해요(381쪽). 학습할 때마다 역전파로 커널 125개를 포함한 <b>모든 가중치</b>가 조금씩 바뀌어 같은 입력에 대한 오차가 줄어요.</p>
+  <div class="presets" id="pre6"></div>
+  <canvas id="c6"></canvas>
+  <p class="seglabel">정답 라벨 (누군가 달아 둔 주석)</p>
+  <div class="seg" id="lab6"></div>
+  <div class="controls">
+    <button class="primary" id="t6one">학습 1번</button><button id="t6many">학습 30번</button><button id="t6reset">가중치 새로 뽑기</button>
+  </div>
+  <h3>① 커널 5개 (5×5)</h3>
+  <canvas id="k6"></canvas>
+  <h3>② 합성곱 결과 24×24 × 5</h3>
+  <canvas id="f6"></canvas>
+  <h3>③ 최대 풀링 12×12 × 5</h3>
+  <canvas id="p6"></canvas>
+  <h3>④ 한 줄로 편 720개 → FC1 50개</h3>
+  <canvas id="v6"></canvas>
+  <h3>⑤ FC2 출력 10개</h3>
+  <p class="small">보라 막대 = 출력, 주황 눈금 = 목표값(정답만 1, 나머지 0)</p>
+  <div class="bars" id="bars6"></div>
+  <div class="calc" id="calc6"></div>
+  <canvas id="e6"></canvas>
+  <div class="status" id="s6"></div>
+  <p class="note">책은 활성화 함수 이야기를 생략했어요. 여기서는 합성곱 → 최대 풀링 뒤 FC1과 FC2에 시그모이드를 쓰고, 오차는 제곱 오차로 계산했어요. 또 그림 <b>한 장</b>으로만 학습하니 이 신경망은 이 그림만 외워요. 실제로는 라벨이 달린 손글씨 수만 장(MNIST 훈련용 6만 장)을 번갈아 보여 주며 오차율이 충분히 낮아질 때까지 반복해요.</p>
+  <h3>가중치는 몇 개일까?</h3>
+  <table>
+    <thead><tr><th>층</th><th>계산</th><th>가중치 (편향 제외)</th></tr></thead>
+    <tbody>
+      <tr><td>합성곱</td><td class="r">5 × 5 × 5</td><td class="r">125</td></tr>
+      <tr><td>FC1</td><td class="r">720 × 50</td><td class="r">36,000</td></tr>
+      <tr><td>FC2</td><td class="r">50 × 10</td><td class="r">500</td></tr>
+      <tr><td><b>합계</b></td><td></td><td class="r"><b>36,625</b></td></tr>
+    </tbody>
+  </table>
+  <details class="think"><summary><b>먼저 생각해 보기</b>합성곱층을 완전 연결층으로 바꿔서 똑같이 24×24×5 = 2,880개 출력을 만들면 가중치는 몇 개?</summary>
+    <div class="calc">
+      <div class="row"><span class="lbl">완전 연결</span>입력 784 × 출력 2,880 = <span class="warn">2,257,920개</span></div>
+      <div class="row"><span class="lbl">합성곱</span><span class="okc">125개</span> &nbsp;<span class="txt">(약 18,000배 차이)</span></div>
+    </div>
+    <p>합성곱은 ‘가까운 픽셀만 본다’와 ‘같은 커널을 모든 위치에 쓴다’ 두 가정으로 가중치를 극적으로 줄여요. 이미지에서는 이 두 가정이 잘 맞아요.</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>고양이와 개 두 종류만 구별한다면 FC2에 신경세포가 몇 개면 될까?</summary>
+    <p>하나면 충분해요(381쪽). 고양이면 0, 개면 1을 출력하게 훈련하면 돼요. 숫자는 열 가지라서 10개가 필요하고, ‘입력이 0이면 0번째 신경세포가 가장 세게 발화’하도록 훈련해요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="pool">← 이전</button><button data-go="summary">다음: 정리 →</button></div>
+</div>
+
+<!-- ============ TAB 7 ============ -->
+<div class="tab" id="t-summary">
+<section>
+  <h2>개념이 이어지는 길</h2>
+  <div class="chain">
+    <div class="node"><b>합성곱</b> · 커널을 얹고 곱해서 더하기, 한 칸씩 밀기<br><span class="small">출력 크기 = ⌊(i − k) ÷ s⌋ + 1</span></div>
+    <div class="arr">↓ 커널 원소 = 가중치, 커널 아래 픽셀 = 입력</div>
+    <div class="node"><b>합성곱층</b> · 가중치를 공유하는 신경세포들<br><span class="small">어디에 있든 같은 패턴을 찾음 = 단순 세포</span></div>
+    <div class="arr">↓ 층을 쌓으면</div>
+    <div class="node"><b>수용 영역 확대</b> · 둘째 층 세포는 9픽셀을 봄<br><span class="small">한 변이 층마다 k − 1씩 늘어남</span></div>
+    <div class="arr">↓ 구역마다 최댓값만</div>
+    <div class="node"><b>최대 풀링</b> · 크기 <span class="frac"><span>1</span><span>4</span></span>, 위치 불변성 ↑<br><span class="small">가중치 없음, 최댓값 위치만 기억 = 복합 세포</span></div>
+    <div class="arr">↓ 한 줄로 펴서</div>
+    <div class="node"><b>완전 연결층 → 출력 10개</b><br><span class="small">라벨과 비교해 오차 → 역전파 → 커널까지 모든 가중치 갱신</span></div>
+  </div>
+  <h3>한 줄씩 정리</h3>
+  <div class="flow">
+    <div><b>1.</b> 합성곱은 커널을 미끄러뜨리며 곱하고 더하는 연산이다. 결과 크기는 바닥 함수 공식이 정한다.</div>
+    <div><b>2.</b> 프리윗 커널처럼 커널 값에 따라 세로선, 가로선 같은 속성이 드러난다.</div>
+    <div><b>3.</b> 커널 한 자리 = 신경세포 하나. 모든 위치가 같은 가중치를 공유한다.</div>
+    <div><b>4.</b> 층을 쌓으면 위층 세포가 원래 이미지의 더 넓은 영역에 민감해진다.</div>
+    <div><b>5.</b> 최대 풀링은 크기를 줄이고 작은 위치 변화를 지운다. 학습할 가중치는 없다.</div>
+    <div><b>6.</b> 커널을 사람이 설계하지 않고 역전파로 학습하는 것, 그것이 르쿤의 통찰이다(378쪽).</div>
+  </div>
+  <h3>허블·비셀 이야기와 짝짓기</h3>
+  <table>
+    <thead><tr><th>허블·비셀 (앞 자료)</th><th>합성곱 신경망 (이번 자료)</th></tr></thead>
+    <tbody>
+      <tr><td>단순 세포 (특정 위치, 특정 방향)</td><td>합성곱층의 신경세포 하나</td></tr>
+      <tr><td>위치마다 같은 단순 세포</td><td>가중치 공유</td></tr>
+      <tr><td>복합 세포 (하나라도 켜지면)</td><td>최대 풀링</td></tr>
+      <tr><td>사람이 정한 가중치 (1, −2 …)</td><td>역전파로 학습한 커널</td></tr>
+    </tbody>
+  </table>
+  <h3>이 장의 이야기</h3>
+  <div class="timeline">
+    <div><b>1980</b> · 후쿠시마 구니히코의 네오코그니트론.</div>
+    <div><b>1987</b> · 르쿤과 보투의 신경망 소프트웨어 SN. 나중에 루시(Lush)가 됨.</div>
+    <div><b>1988~89</b> · 르쿤, 벨 연구소에서 우편번호 손글씨 숫자를 인식하는 합성곱 신경망. 『신경계산』 논문.</div>
+    <div><b>오늘날</b> · 파이토치, 텐서플로로 100줄 미만의 코드면 콘브넷을 만든다(368쪽).</div>
+  </div>
+  <h3>생각해 볼 질문</h3>
+  <details class="think"><summary><b>Q1</b>28×28 이미지에 3×3 커널, 보폭 1로 합성곱한 뒤 2×2 최대 풀링을 하면 최종 크기는?</summary>
+    <div class="calc">
+      <div class="row"><span class="lbl">합성곱</span><span class="fl">⌊</span><span class="frac"><span>28 − 3</span><span>1</span></span><span class="fl">⌋</span> + 1 = 26</div>
+      <div class="row"><span class="lbl">풀링</span><span class="fl">⌊</span><span class="frac"><span>26 − 2</span><span>2</span></span><span class="fl">⌋</span> + 1 = <span class="hi">13</span></div>
+    </div>
+  </details>
+  <details class="think"><summary><b>Q2</b>커널을 학습한다면 첫 층 커널은 어떤 모양이 될까?</summary>
+    <p>실제로 학습된 CNN의 첫 층 커널을 그려 보면 방향별 윤곽선 탐지기, 즉 프리윗 커널이나 허블·비셀의 단순 세포와 아주 닮은 모양이 나와요. 사람이 설계하던 것을 데이터가 다시 찾아낸 셈이에요. 6탭에서 그림 한 장으로 학습한 커널은 아직 그만큼 정돈되지 않아요. 데이터가 많아야 해요.</p>
+  </details>
+  <details class="think"><summary><b>Q3</b>고등학교 수학과 어디서 만날까?</summary>
+    <p>바닥 함수(가우스 기호)와 등차수열의 항 개수(크기 공식), 다항식 곱셈의 계수(합성곱), 벡터의 내적(커널 · 구역), 최댓값 함수와 그 미분(풀링의 역전파), 경우의 수(경로 16개, 픽셀 9개). 3탭의 크기 공식 유도는 그대로 수업 문항이 돼요.</p>
+  </details>
+  <details class="think"><summary><b>Q4</b>최대 풀링 대신 평균을 내면 무엇이 달라질까?</summary>
+    <p>평균 풀링은 네 값을 모두 반영하니 기울기가 네 칸에 고르게 <span class="frac"><span>1</span><span>4</span></span>씩 나뉘어 가요. 최대 풀링은 ‘이 구역에 그 속성이 있느냐’만 남기니 속성 탐지에 더 날카롭고, 평균 풀링은 더 부드럽게 정보를 요약해요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="lenet">← 이전</button><span></span></div>
+</div>
+</main>
+
+<script>
+(function(){
+const DPR=Math.min(window.devicePixelRatio||1,2), PAD=14;
+const $=id=>document.getElementById(id);
+const ON='#c4572b', POS='#6a4fb3', NEG='#c23b3b', INK='#1f2328', OK='#2f8f5b', MUT='#5b6370';
+function fit(cv,ratio){ const w=cv.clientWidth||600, h=Math.round(w*ratio); cv.style.height=h+'px'; cv.width=Math.round(w*DPR); cv.height=Math.round(h*DPR); const ctx=cv.getContext('2d'); ctx.setTransform(DPR,0,0,DPR,0,0); return {ctx,W:w,H:h}; }
+const f=(v,d=2)=>{ if(Math.abs(v)<0.5*Math.pow(10,-d)) v=0; return v.toFixed(d).replace('-','−'); };
+const sn=v=>v<0?'−'+(-v):String(v);
+const pn=v=>v<0?'('+sn(v)+')':String(v);
+const FR=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const FL=x=>`<span class="fl">⌊</span>${x}<span class="fl">⌋</span>`;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function txt(ctx,x,y,s,col,font,align){ ctx.font=font||'12px Noto Sans KR'; ctx.fillStyle=col; ctx.textAlign=align||'left'; ctx.textBaseline='middle'; ctx.fillText(s,x,y); ctx.textAlign='left'; ctx.textBaseline='alphabetic'; }
+function segBind(id,fn){ $(id).addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!$(id).contains(b)) return; $(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); fn(b.dataset.v); }); }
+function grid(n,cells){ return `<div class="grid" style="grid-template-columns:repeat(${n},var(--c))">${cells.join('')}</div>`; }
+function cell(t,cls,extra,attr){ return `<div class="cell ${cls||''}" ${attr||''}>${t}${extra||''}</div>`; }
+function rng(seed){ let a=seed>>>0; return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
+function conv(img,k,s){ s=s||1; const n=img.length,m=k.length,o=Math.floor((n-m)/s)+1,out=[]; for(let r=0;r<o;r++){ const row=[]; for(let c=0;c<o;c++){ let z=0; for(let a=0;a<m;a++) for(let b=0;b<m;b++) z+=k[a][b]*img[r*s+a][c*s+b]; row.push(z);} out.push(row);} return out; }
+
+// ================= TAB 1 =================
+const IMG1=[[2,1,3,1,4],[4,1,0,1,3],[1,3,1,1,1],[2,6,1,1,1],[3,3,1,0,4]];
+const BOOKK=[[1,2],[-1,3]];
+const KP1=[['책 커널',[[1,2],[-1,3]]],['뒤집은 커널',[[3,-1],[2,1]]],['가로 경계',[[1,1],[-1,-1]]],['세로 경계',[[1,-1],[1,-1]]]];
+let K1=BOOKK.map(r=>r.slice()), pos1=0, auto1=null;
+$('ker1').innerHTML=grid(2,[0,1,2,3].map(i=>cell(`<input type="number" inputmode="numeric" step="1" data-i="${i}" value="${K1[i>>1][i&1]}" aria-label="커널 원소">`,'ker')));
+$('ker1').addEventListener('input',e=>{ const t=e.target; if(!t.dataset.i) return; const v=parseFloat(t.value); K1[t.dataset.i>>1][t.dataset.i&1]=isFinite(v)?v:0; markKP(); draw1(); });
+$('kp1').innerHTML=KP1.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+function markKP(){ $('kp1').querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',JSON.stringify(KP1[i][1])===JSON.stringify(K1))); }
+$('kp1').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; K1=KP1[+b.dataset.i][1].map(r=>r.slice()); $('ker1').querySelectorAll('input').forEach((el,i)=>el.value=K1[i>>1][i&1]); markKP(); draw1(); });
+function draw1(){
+  const out=conv(IMG1,K1), r=pos1>>2, c=pos1&3;
+  const cells=[]; for(let a=0;a<5;a++) for(let b=0;b<5;b++){ const inW=a>=r&&a<r+2&&b>=c&&b<c+2; cells.push(cell(IMG1[a][b],inW?'win':'',inW?`<span class="w">×${sn(K1[a-r][b-c])}</span>`:'')); }
+  $('img1').innerHTML=grid(5,cells);
+  const oc=[]; for(let i=0;i<16;i++){ const v=out[i>>2][i&3]; oc.push(cell(i<=pos1?sn(v):'',i===pos1?'cur click':(i<pos1?'done click':'click'),'',`data-i="${i}" role="button" tabindex="0" aria-label="${(i>>2)+1}행 ${(i&3)+1}열"`)); }
+  $('out1').innerHTML=grid(4,oc);
+  const xs=[IMG1[r][c],IMG1[r][c+1],IMG1[r+1][c],IMG1[r+1][c+1]], ws=[K1[0][0],K1[0][1],K1[1][0],K1[1][1]], pr=xs.map((x,i)=>x*ws[i]), z=out[r][c];
+  $('calc1').innerHTML=
+    `<div class="row"><span class="lbl">위치</span>[${r+1}, ${c+1}] &nbsp;<span class="txt">(커널의 왼쪽 위가 ${r+1}행 ${c+1}열)</span></div>`+
+    `<div class="row"><span class="lbl">① 겹쳐 곱하기</span>${ws.map((w,i)=>pn(w)+'×'+xs[i]).join(' + ')}</div>`+
+    `<div class="row"><span class="lbl">② 곱</span>${pr.map(pn).join(' + ')}</div>`+
+    `<div class="row"><span class="lbl">③ 더하기</span>= <span class="hi">${sn(z)}</span> → 새 이미지 [${r+1}, ${c+1}]</div>`;
+  const st=$('s1'); st.className='status';
+  if(pos1===15){ st.className='status good'; st.innerHTML='<b>4×4 완성.</b> 가로로 4자리 × 세로로 4자리 = 16번 계산했어요. 왜 4인지는 3탭의 공식으로 이어져요.'; }
+  else if(c===3){ st.innerHTML='커널이 오른쪽 끝에 닿았어요. 다음은 <b>왼쪽으로 돌아가 한 줄 아래</b>로 내려가요.'; }
+  else if(pos1===0){ st.innerHTML='왼쪽 위 구석에서 시작해요. 겹치는 픽셀 네 개를 커널 원소와 짝지어 곱하고 모두 더해요.'; }
+  else { st.innerHTML=`오른쪽으로 한 칸 밀었어요. 이번에도 겹치는 픽셀은 네 개예요. ${r===0&&c===1?'커널을 미는 정확한 양(보폭)은 달라질 수 있지만, 한 픽셀이어도 일반성은 잃지 않아요.':''}`; }
+}
+function step1(d){ pos1=clamp(pos1+d,0,15); draw1(); }
+$('b1first').onclick=()=>{ stopAuto1(); pos1=0; draw1(); };
+$('b1prev').onclick=()=>{ stopAuto1(); step1(-1); };
+$('b1next').onclick=()=>{ stopAuto1(); step1(1); };
+function stopAuto1(){ if(auto1){ clearInterval(auto1); auto1=null; $('b1auto').textContent='자동 재생'; } }
+$('b1auto').onclick=()=>{ if(auto1){ stopAuto1(); return; } if(pos1===15) pos1=-1; $('b1auto').textContent='멈춤'; auto1=setInterval(()=>{ if(pos1>=15){ stopAuto1(); return; } step1(1); },750); };
+$('out1').addEventListener('click',e=>{ const t=e.target.closest('[data-i]'); if(!t) return; stopAuto1(); pos1=+t.dataset.i; draw1(); });
+$('out1').addEventListener('keydown',e=>{ if(e.key!=='Enter'&&e.key!==' ') return; const t=e.target.closest('[data-i]'); if(!t) return; e.preventDefault(); stopAuto1(); pos1=+t.dataset.i; draw1(); });
+markKP();
+// 빈칸 채우기
+const ANS1=conv(IMG1,BOOKK).flat();
+$('fill1').innerHTML=grid(4,ANS1.map((v,i)=>i<6?cell(v,'done'):cell(`<input type="number" inputmode="numeric" data-i="${i}" aria-label="${(i>>2)+1}행 ${(i&3)+1}열">`,'')));
+$('chk1').onclick=()=>{ let ok=0,blank=0; $('fill1').querySelectorAll('input').forEach(el=>{ const c=el.parentElement, i=+el.dataset.i; c.classList.remove('okf','badf'); if(el.value===''){ blank++; return; } const good=parseFloat(el.value)===ANS1[i]; c.classList.add(good?'okf':'badf'); if(good) ok++; });
+  const st=$('sf1'); if(ok===10){ st.className='status good'; st.innerHTML='<b>열 칸 모두 정답!</b> 4×4 새 이미지를 손으로 완성했어요.'; } else { st.className='status'; st.innerHTML=`맞은 칸 ${ok}개, 빈칸 ${blank}개. 빨간 칸은 위 1탭에서 그 결과 칸을 눌러 계산을 확인해 보세요.`; } };
+$('ans1').onclick=()=>{ $('fill1').querySelectorAll('input').forEach(el=>{ el.value=ANS1[+el.dataset.i]; el.parentElement.classList.remove('okf','badf'); }); $('sf1').className='status'; $('sf1').innerHTML='정답을 채웠어요. 셋째 줄 첫 칸 23과 넷째 줄 첫 칸 20이 큰 이유는 아래 행의 큰 값(6)에 가중치 3이 곱해지기 때문이에요.'; };
+$('clr1').onclick=()=>{ $('fill1').querySelectorAll('input').forEach(el=>{ el.value=''; el.parentElement.classList.remove('okf','badf'); }); };
+
+// ================= 그리기 판 (TAB 2, 6 공용) =================
+function segDist(px,py,ax,ay,bx,by){ const vx=bx-ax,vy=by-ay,L2=vx*vx+vy*vy; let t=L2?((px-ax)*vx+(py-ay)*vy)/L2:0; t=clamp(t,0,1); return Math.hypot(px-ax-t*vx,py-ay-t*vy); }
+function Pad(cv,N,cb){ this.cv=cv; this.N=N; this.v=new Float32Array(N*N); this.cb=cb; this.erase=false; this.box=null;
+  let down=false,last=null; const pt=e=>{ const r=cv.getBoundingClientRect(), cs=r.width/N; return [(e.clientX-r.left)/cs,(e.clientY-r.top)/cs]; };
+  cv.addEventListener('pointerdown',e=>{ down=true; try{cv.setPointerCapture(e.pointerId);}catch(_){ } last=pt(e); this.stroke(last,last); this.cb(); });
+  cv.addEventListener('pointermove',e=>{ if(!down) return; const p=pt(e); this.stroke(last,p); last=p; this.cb(); });
+  ['pointerup','pointercancel'].forEach(k=>cv.addEventListener(k,()=>{ down=false; })); }
+Pad.prototype.stroke=function(p,q){ const N=this.N, x0=Math.floor(Math.min(p[0],q[0])-2), x1=Math.ceil(Math.max(p[0],q[0])+2), y0=Math.floor(Math.min(p[1],q[1])-2), y1=Math.ceil(Math.max(p[1],q[1])+2);
+  for(let r=Math.max(0,y0);r<=Math.min(N-1,y1);r++) for(let c=Math.max(0,x0);c<=Math.min(N-1,x1);c++){ const d=segDist(c+0.5,r+0.5,p[0],p[1],q[0],q[1]), i=r*N+c;
+    if(this.erase){ if(d<1.5) this.v[i]=0; } else { const val=clamp((1.7-d)/0.9,0,1); if(val>this.v[i]) this.v[i]=val; } } };
+Pad.prototype.set=function(lines){ this.v.fill(0); const e=this.erase; this.erase=false; lines.forEach(L=>{ for(let k=0;k<L.length-1;k++) this.stroke(L[k],L[k+1]); if(L.length===1) this.stroke(L[0],L[0]); }); this.erase=e; };
+Pad.prototype.draw=function(){ const N=this.N, {ctx,W}=fit(this.cv,1), cs=W/N; ctx.fillStyle='#1f2328'; ctx.fillRect(0,0,W,W);
+  for(let i=0;i<N*N;i++){ const v=this.v[i]; if(v>0.01){ const g=Math.round(40+v*215); ctx.fillStyle=`rgb(${g},${g},${g})`; ctx.fillRect((i%N)*cs,Math.floor(i/N)*cs,cs+0.5,cs+0.5); } }
+  ctx.strokeStyle='rgba(255,255,255,.05)'; ctx.lineWidth=1; for(let k=0;k<=N;k++){ ctx.beginPath(); ctx.moveTo(k*cs,0); ctx.lineTo(k*cs,W); ctx.moveTo(0,k*cs); ctx.lineTo(W,k*cs); ctx.stroke(); }
+  if(this.box){ const [r,c,s]=this.box; ctx.strokeStyle='#e7a33e'; ctx.lineWidth=2.5; ctx.strokeRect(c*cs,r*cs,s*cs,s*cs); } };
+Pad.prototype.mat=function(){ const N=this.N,m=[]; for(let r=0;r<N;r++) m.push(Array.from(this.v.slice(r*N,r*N+N))); return m; };
+function ell(cx,cy,rx,ry,n){ const L=[]; for(let k=0;k<=n;k++){ const t=k/n*Math.PI*2; L.push([cx+rx*Math.sin(t),cy-ry*Math.cos(t)]); } return L; }
+const DIG={
+ '4':[[[16,4],[6,17],[21,17]],[[16,9],[16,24]]],
+ '1':[[[15,4],[13,24]]],
+ '7':[[[7,6],[21,6],[12,24]]],
+ '0':[ell(14,14,6,9.5,28)],
+ '8':[ell(14,8.6,4.4,4.4,20),ell(14,18.6,5.4,5.6,22)],
+ '2':[[[8,9],[10,5.5],[14,4.5],[18,6],[19,10],[16,15],[8,23],[21,23]]]};
+function drawMap(cv,M,scale,sel){ const n=M.length,{ctx,W}=fit(cv,1),cs=W/n; for(let r=0;r<n;r++) for(let c=0;c<n;c++){ const g=Math.round(clamp(128+M[r][c]/scale*127,0,255)); ctx.fillStyle=`rgb(${g},${g},${g})`; ctx.fillRect(c*cs,r*cs,cs+0.5,cs+0.5); }
+  if(sel){ ctx.strokeStyle='#e7a33e'; ctx.lineWidth=2.5; ctx.strokeRect(sel[1]*cs,sel[0]*cs,cs,cs); } cv._n=n; }
+
+// ================= TAB 2 =================
+const PA=[[-1,0,1],[-1,0,1],[-1,0,1]], PB=[[-1,-1,-1],[0,0,0],[1,1,1]];
+$('mA').innerHTML=PA.flat().map(sn).map(v=>`<span>${v}</span>`).join('');
+$('mB').innerHTML=PB.flat().map(sn).map(v=>`<span>${v}</span>`).join('');
+const T2={sel:[10,10],which:'A',preset:'4'};
+const pad2=new Pad($('c2'),28,()=>{ T2.preset=null; markPre2(); draw2(); });
+$('pre2').innerHTML=['4','1','7','0','2'].map(d=>`<button data-d="${d}">숫자 ${d}</button>`).join('')+'<button data-d="clr">모두 지우기</button>';
+function markPre2(){ $('pre2').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.d===T2.preset)); }
+$('pre2').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const d=b.dataset.d; if(d==='clr'){ pad2.v.fill(0); T2.preset=null; } else { pad2.set(DIG[d]); T2.preset=d; } markPre2(); draw2(); });
+segBind('pen2',v=>{ pad2.erase=v==='erase'; });
+function pick2(cv,which){ cv.addEventListener('pointerdown',e=>{ const r=cv.getBoundingClientRect(), cs=r.width/26; T2.sel=[clamp(Math.floor((e.clientY-r.top)/cs),0,25),clamp(Math.floor((e.clientX-r.left)/cs),0,25)]; T2.which=which; draw2(); }); }
+pick2($('o2a'),'A'); pick2($('o2b'),'B');
+function draw2(){
+  const X=pad2.mat(), A=conv(X,PA), B=conv(X,PB), [r,c]=T2.sel;
+  pad2.box=[r,c,3]; pad2.draw();
+  drawMap($('o2a'),A,3,T2.which==='A'?T2.sel:null); drawMap($('o2b'),B,3,T2.which==='B'?T2.sel:null);
+  const K=T2.which==='A'?PA:PB, z=(T2.which==='A'?A:B)[r][c];
+  const rows=[0,1,2].map(a=>[0,1,2].map(b=>pn(K[a][b])+'·'+f(X[r+a][c+b])).join(' + '));
+  $('calc2').innerHTML=`<div class="row"><span class="lbl">커널 ${T2.which}, 위치</span>[${r+1}, ${c+1}] &nbsp;<span class="txt">(왼쪽 판의 노란 3×3)</span></div>`+
+    rows.map((s,i)=>`<div class="row"><span class="lbl">${i+1}행</span>${s}</div>`).join('')+
+    `<div class="row sep"><span class="lbl">합</span>= <span class="hi">${f(z)}</span> &nbsp;<span class="txt">${Math.abs(z)<0.3?'(거의 0: 회색)':z>0?'(양수: 밝게)':'(음수: 어둡게)'}</span></div>`;
+  let sa=0,sb=0; A.forEach(row=>row.forEach(v=>sa+=Math.abs(v))); B.forEach(row=>row.forEach(v=>sb+=Math.abs(v)));
+  const st=$('s2'); st.className='status';
+  if(sa+sb<0.5){ st.innerHTML='판이 비어 있어요. 숫자를 고르거나 직접 그려 보세요.'; }
+  else st.innerHTML=`반응의 총량(절댓값의 합): 커널 A <b>${f(sa,1)}</b>, 커널 B <b>${f(sb,1)}</b>. ${sa>1.5*sb?'세로 획이 많아 <b>A가 훨씬 강하게</b> 반응해요.':sb>1.5*sa?'가로 획이 많아 <b>B가 훨씬 강하게</b> 반응해요.':'가로 획과 세로 획이 섞여 둘 다 반응해요.'}`;
+}
+pad2.set(DIG['4']); markPre2();
+
+// ================= TAB 3 =================
+const T3={i:5,k:2,s:1};
+$('eq3').innerHTML=`출력 크기 = ${FL(FR('i − k','s'))} + 1`;
+const PRE3=[['책 예 5, 2, 1',5,2,1],['프리윗 28, 3, 1',28,3,1],['르넷 28, 5, 1',28,5,1],['풀링 4, 2, 2',4,2,2],['풀링 24, 2, 2',24,2,2],['남는 칸 5, 2, 2',5,2,2]];
+$('pre3').innerHTML=PRE3.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+$('pre3').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const p=PRE3[+b.dataset.i]; Object.assign(T3,{i:p[1],k:p[2],s:p[3]}); draw3(); });
+function draw3(){
+  T3.k=Math.min(T3.k,T3.i);
+  $('r3i').value=T3.i; $('r3k').max=T3.i; $('r3k').value=T3.k; $('r3s').value=T3.s;
+  $('l3i').textContent=T3.i; $('l3k').textContent=T3.k; $('l3s').textContent=T3.s;
+  $('pre3').querySelectorAll('button').forEach((b,j)=>{ const p=PRE3[j]; b.classList.toggle('on',p[1]===T3.i&&p[2]===T3.k&&p[3]===T3.s); });
+  const {i,k,s}=T3, n=Math.floor((i-k)/s)+1, used=(n-1)*s+k, left=i-used, m=Math.min(n,7);
+  const cv=$('c3'), W0=cv.clientWidth||600, cs=Math.min(30,(W0-2*PAD)/i), rowh=Math.max(9,Math.min(16,cs*0.55)), H=PAD+cs+12+m*(rowh+4)+18;
+  const {ctx,W}=fit(cv,H/W0), x0=(W-cs*i)/2, y0=PAD;
+  for(let c=0;c<i;c++){ const lf=c>=used; ctx.fillStyle=lf?'#ece6dc':'#fff'; ctx.fillRect(x0+c*cs+1,y0+1,cs-2,cs-2); ctx.strokeStyle=lf?'#cfc6b8':'#d7d0c4'; ctx.lineWidth=1; ctx.strokeRect(x0+c*cs+1,y0+1,cs-2,cs-2);
+    if(cs>=16) txt(ctx,x0+c*cs+cs/2,y0+cs/2,String(c+1),lf?'#a9a196':MUT,(cs>=24?12:10)+'px Times New Roman','center'); }
+  for(let j=0;j<n;j++){ const row=j%m, y=y0+cs+12+row*(rowh+4), xa=x0+j*s*cs+2, xb=x0+(j*s+k)*cs-2;
+    ctx.fillStyle=j===0?'rgba(106,79,179,.85)':(j===n-1?'rgba(196,87,43,.8)':'rgba(106,79,179,.35)'); ctx.beginPath(); ctx.roundRect?ctx.roundRect(xa,y,xb-xa,rowh,4):ctx.rect(xa,y,xb-xa,rowh); ctx.fill();
+    if(xb-xa>18&&rowh>=11) txt(ctx,(xa+xb)/2,y+rowh/2,String(j+1),'#fff','600 10px Noto Sans KR','center'); }
+  txt(ctx,x0,H-9,`커널 자리 ${n}곳${n>m?' (막대는 '+m+'줄로 접어 그림)':''}`,MUT,'11px Noto Sans KR');
+  if(left>0) txt(ctx,x0+cs*i,H-9,`남는 칸 ${left}개`,'#8a5a12','600 11px Noto Sans KR','right');
+  const q=(i-k)/s;
+  $('calc3').innerHTML=
+    `<div class="row"><span class="lbl">① 여유 칸</span>i − k = ${i} − ${k} = ${i-k} &nbsp;<span class="txt">(첫 자리에서 더 밀 수 있는 칸 수)</span></div>`+
+    `<div class="row"><span class="lbl">② 이동 횟수</span>${FR(i-k,s)} = ${Number.isInteger(q)?q:f(q,2)} &nbsp;<span class="txt">(한 번에 ${s}칸씩)</span></div>`+
+    `<div class="row"><span class="lbl">③ 바닥 함수</span>${FL(FR(i-k,s))} = ${Math.floor(q)}</div>`+
+    `<div class="row"><span class="lbl">④ 처음 자리 +1</span>${Math.floor(q)} + 1 = <span class="hi">${n}</span> &nbsp;→ 출력 ${n}×${n}</div>`;
+  const st=$('s3');
+  if(left>0){ st.className='status bad'; st.innerHTML=`${s}칸씩 ${n-1}번 밀면 커널 오른쪽 끝이 ${used}번 칸에 닿아요. 한 번 더 밀면 이미지 밖이라 <b>마지막 ${left}칸은 한 번도 계산에 쓰이지 않아요</b>. 바닥 함수가 버리는 부분이에요.`; }
+  else { st.className='status good'; st.innerHTML=`딱 맞아떨어져요. 마지막 자리(주황)의 오른쪽 끝이 정확히 ${i}번 칸이에요. 2차원이면 가로 ${n}곳 × 세로 ${n}곳 = 신경세포 <b>${n*n}개</b>.`; }
+}
+$('r3i').oninput=function(){ T3.i=+this.value; draw3(); };
+$('r3k').oninput=function(){ T3.k=+this.value; draw3(); };
+$('r3s').oninput=function(){ T3.s=+this.value; draw3(); };
+
+// ================= TAB 4 =================
+const T4={L:2,r:0,c:0,layers:2,k:2};
+function draw4(){
+  const l1=new Set(), cnt=new Array(25).fill(0);
+  if(T4.L===2){ for(let a=0;a<2;a++) for(let b=0;b<2;b++) l1.add((T4.r+a)*4+T4.c+b); } else l1.add(T4.r*4+T4.c);
+  l1.forEach(j=>{ const r=j>>2,c=j&3; for(let a=0;a<2;a++) for(let b=0;b<2;b++) cnt[(r+a)*5+c+b]++; });
+  const lab=(r,c)=>`${r+1}${c+1}`;
+  $('g4a').innerHTML=grid(5,cnt.map((v,i)=>cell(lab(i/5|0,i%5),v?'win':'dim',v&&T4.L===2?`<span class="bd">${v}</span>`:'')));
+  $('g4b').innerHTML=grid(4,Array.from({length:16},(_,i)=>cell(lab(i>>2,i&3),(T4.L===1&&i===T4.r*4+T4.c)?'cur click':(l1.has(i)?'win click':'click'),'',`data-l="1" data-i="${i}" role="button" tabindex="0"`)));
+  $('g4c').innerHTML=grid(3,Array.from({length:9},(_,i)=>cell(lab(i/3|0,i%3),(T4.L===2&&i===T4.r*3+T4.c)?'cur click':'click','',`data-l="2" data-i="${i}" role="button" tabindex="0"`)));
+  const inp=cnt.map((v,i)=>v?lab(i/5|0,i%5):null).filter(Boolean), paths=cnt.reduce((a,b)=>a+b,0);
+  if(T4.L===2){
+    $('calc4').innerHTML=`<div class="row"><span class="lbl">둘째 층 ${lab(T4.r,T4.c)}</span>← 첫째 층 ${[...l1].map(j=>lab(j>>2,j&3)).join(', ')} &nbsp;<span class="txt">(4개)</span></div>`+
+      `<div class="row"><span class="lbl">입력 픽셀</span>${inp.join(', ')} &nbsp;<span class="txt">(<b>${inp.length}개</b>)</span></div>`+
+      `<div class="row"><span class="lbl">경로 수</span>${cnt.filter(v=>v).join(' + ')} = ${paths} = 4 × 4</div>`;
+    $('s4').className='status good'; $('s4').innerHTML=`둘째 층 세포 하나는 사실상 입력 이미지의 <b>3×3 = 9픽셀</b>에 민감해요. 첫째 층(4픽셀)보다 수용 영역이 넓어졌어요.`;
+  } else {
+    $('calc4').innerHTML=`<div class="row"><span class="lbl">첫째 층 ${lab(T4.r,T4.c)}</span>← 입력 ${inp.join(', ')} &nbsp;<span class="txt">(${inp.length}개)</span></div>`+
+      `<div class="row"><span class="lbl">계산</span>w₁₁x<sub>${inp[0]}</sub> + w₁₂x<sub>${inp[1]}</sub> + w₂₁x<sub>${inp[2]}</sub> + w₂₂x<sub>${inp[3]}</sub></div>`;
+    $('s4').className='status'; $('s4').innerHTML='첫째 층 세포는 2×2 = 4픽셀만 봐요. 다른 첫째 층 세포를 눌러 봐도 가중치 w는 똑같고 보는 자리만 달라요.';
+  }
+  $('l4L').textContent=T4.layers; $('l4k').textContent=T4.k;
+  const rf=1+T4.layers*(T4.k-1);
+  $('calc4b').innerHTML=`<div class="row"><span class="lbl">한 변</span>1 + L(k − 1) = 1 + ${T4.layers} × ${T4.k-1} = <span class="hi">${rf}</span> → ${rf}×${rf} = ${rf*rf}픽셀</div>`+
+    `<div class="row"><span class="lbl">층별</span>${Array.from({length:T4.layers},(_,j)=>{ const v=1+(j+1)*(T4.k-1); return (j+1)+'층 '+v+'×'+v; }).join(', ')}</div>`;
+}
+function pick4(e){ const t=e.target.closest('[data-l]'); if(!t) return; T4.L=+t.dataset.l; const i=+t.dataset.i, n=T4.L===2?3:4; T4.r=Math.floor(i/n); T4.c=i%n; draw4(); }
+['g4b','g4c'].forEach(id=>{ $(id).addEventListener('click',pick4); $(id).addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pick4(e); } }); });
+$('r4L').oninput=function(){ T4.layers=+this.value; draw4(); };
+$('r4k').oninput=function(){ T4.k=+this.value; draw4(); };
+
+// ================= TAB 5 =================
+const BOOKP=[[1,3,1,4],[3,2,1,0],[3,4,1,2],[5,1,0,7]];
+const T5={M:BOOKP.map(r=>r.slice()),pos:0,grad:false,book:true};
+function pool(M){ const n=M.length/2, out=[], arg=[]; for(let r=0;r<n;r++){ const ro=[],ra=[]; for(let c=0;c<n;c++){ let best=-1e9,bi=0; for(let a=0;a<2;a++) for(let b=0;b<2;b++){ const v=M[2*r+a][2*c+b]; if(v>best){ best=v; bi=(2*r+a)*M.length+2*c+b; } } ro.push(best); ra.push(bi); } out.push(ro); arg.push(ra); } return {out,arg}; }
+function draw5(){
+  const {out,arg}=pool(T5.M), r=T5.pos>>1, c=T5.pos&1, am=new Set(arg.flat());
+  const cells=[]; for(let a=0;a<4;a++) for(let b=0;b<4;b++){ const inW=a>>1===r&&b>>1===c, isMax=am.has(a*4+b);
+    let cls=inW?'win':''; if(T5.grad) cls=isMax?'mx':'dim'; else if(inW&&isMax) cls='mx';
+    cells.push(cell(T5.M[a][b],cls,T5.grad?`<span class="bd ${isMax?'':'z'}">${isMax?1:0}</span>`:'')); }
+  $('g5a').innerHTML=grid(4,cells);
+  $('g5b').innerHTML=grid(2,[0,1,2,3].map(i=>cell(T5.grad||i<=T5.pos?out[i>>1][i&1]:'',i===T5.pos&&!T5.grad?'cur':(T5.grad||i<T5.pos?'done':''))));
+  const w=[T5.M[2*r][2*c],T5.M[2*r][2*c+1],T5.M[2*r+1][2*c],T5.M[2*r+1][2*c+1]], ai=arg[r][c], ar=Math.floor(ai/4), ac=ai%4;
+  $('calc5').innerHTML=`<div class="row"><span class="lbl">구역 ${T5.pos+1}</span>max(${w.join(', ')}) = <span class="hi">${out[r][c]}</span> &nbsp;<span class="txt">(${ar+1}행 ${ac+1}열에서 옴)</span></div>`+
+    `<div class="row"><span class="lbl">크기</span>${FL(FR('4 − 2','2'))} + 1 = 2 → 4×4가 2×2로</div>`;
+  const st=$('s5'); st.className='status';
+  if(T5.grad){ st.className='status good'; st.innerHTML='초록 칸(배지 1)만 기울기를 받아요. 회색 칸(배지 0)은 값이 조금 변해도 최댓값이 그대로라 출력에 영향을 못 줘요. 16칸 중 <b>4칸</b>으로만 길이 나 있어요.'; }
+  else if(T5.pos===3) st.innerHTML=`완성. ${T5.book?'책과 같이 [3, 4; 5, 7]이 나왔어요.':'구역마다 최댓값 하나씩, 겹치는 칸 없이 네 구역을 덮었어요.'}`;
+  else st.innerHTML='필터를 두 칸씩(보폭 2) 옮겨요. 겹치는 픽셀이 없도록 움직이니 16칸이 네 구역으로 정확히 나뉘어요.';
+  $('b5grad').textContent=T5.grad?'역전파 길 숨기기':'역전파 길 보기';
+}
+$('b5first').onclick=()=>{ T5.pos=0; T5.grad=false; draw5(); };
+$('b5next').onclick=()=>{ T5.grad=false; T5.pos=(T5.pos+1)%4; draw5(); };
+$('b5rand').onclick=()=>{ const R=rng(Date.now()); T5.M=T5.M.map(r=>r.map(()=>Math.floor(R()*10))); T5.book=false; T5.pos=0; draw5(); };
+$('b5book').onclick=()=>{ T5.M=BOOKP.map(r=>r.slice()); T5.book=true; T5.pos=0; draw5(); };
+$('b5grad').onclick=()=>{ T5.grad=!T5.grad; draw5(); };
+// 이동 실험
+const BASE5=(()=>{ const R=rng(7); return Array.from({length:6},()=>Array.from({length:6},()=>Math.floor(R()*3))); })();
+const T5b={r:1,c:1,prev:null,moved:''};
+function mat5b(){ return BASE5.map((row,r)=>row.map((v,c)=>r===T5b.r&&c===T5b.c?9:v)); }
+function draw5b(){
+  const M=mat5b(), {out}=pool(M), pr=T5b.r>>1, pc=T5b.c>>1;
+  $('g5c').innerHTML=grid(6,M.flat().map((v,i)=>{ const r=i/6|0,c=i%6, blk=(r>>1)===pr&&(c>>1)===pc; return cell(v,r===T5b.r&&c===T5b.c?'feat':(blk?'win':'')); }));
+  $('g5d').innerHTML=grid(3,out.flat().map((v,i)=>cell(v,i===pr*3+pc?'feat':'')));
+  const st=$('s5b'), key=out.flat().join(',');
+  if(T5b.prev===null){ st.className='status'; st.innerHTML='9가 들어 있는 2×2 구역(보라 테두리)이 풀링 결과의 한 칸이 돼요. 9를 한 칸씩 옮겨 보세요.'; }
+  else if(T5b.prev===key){ st.className='status good'; st.innerHTML=`9를 ${T5b.moved} 옮겼지만 <b>같은 2×2 구역 안</b>이라 풀링 결과가 <b>똑같아요</b>. 작은 위치 변화가 지워졌어요.`; }
+  else { st.className='status'; st.innerHTML=`9가 ${T5b.moved} 옮겨 옆 구역으로 넘어갔어요. 풀링 결과에서도 9가 한 칸 움직였지만, 3×3 지도에서의 한 칸은 원래 이미지에서 두 칸만큼이에요. 위치 정보가 <b>거칠어진</b> 거예요.`; }
+  T5b.prev=key;
+}
+function move5(dr,dc,w){ const r=clamp(T5b.r+dr,0,5), c=clamp(T5b.c+dc,0,5); if(r===T5b.r&&c===T5b.c) return; T5b.r=r; T5b.c=c; T5b.moved=w; draw5b(); }
+$('m5l').onclick=()=>move5(0,-1,'왼쪽으로'); $('m5r').onclick=()=>move5(0,1,'오른쪽으로'); $('m5u').onclick=()=>move5(-1,0,'위로'); $('m5d').onclick=()=>move5(1,0,'아래로');
+
+// ================= TAB 6: 르넷 =================
+const NF=5, KS=5, CS=24, PS=12, NH=720, N1=50, N2=10, LR=0.5;
+const NET={};
+function initNet(seed){ const R=rng(seed), U=a=>(R()*2-1)*a;
+  NET.K=Array.from({length:NF},()=>Float64Array.from({length:KS*KS},()=>U(0.35))); NET.bk=new Float64Array(NF);
+  NET.W1=Float64Array.from({length:N1*NH},()=>U(Math.sqrt(3/NH))); NET.b1=new Float64Array(N1);
+  NET.W2=Float64Array.from({length:N2*N1},()=>U(Math.sqrt(3/N1))); NET.b2=new Float64Array(N2); }
+const sig=z=>1/(1+Math.exp(-z));
+function forward(x){ const C=[],P=new Float64Array(NH),A=new Int32Array(NH);
+  for(let fi=0;fi<NF;fi++){ const K=NET.K[fi], m=new Float64Array(CS*CS);
+    for(let r=0;r<CS;r++) for(let c=0;c<CS;c++){ let z=NET.bk[fi]; for(let a=0;a<KS;a++){ const row=(r+a)*28+c; for(let b=0;b<KS;b++) z+=K[a*KS+b]*x[row+b]; } m[r*CS+c]=z; }
+    C.push(m);
+    for(let r=0;r<PS;r++) for(let c=0;c<PS;c++){ let best=-1e9,bi=0; for(let a=0;a<2;a++) for(let b=0;b<2;b++){ const j=(2*r+a)*CS+2*c+b; if(m[j]>best){ best=m[j]; bi=j; } } const k=fi*PS*PS+r*PS+c; P[k]=best; A[k]=bi; } }
+  const h=new Float64Array(N1); for(let j=0;j<N1;j++){ let z=NET.b1[j]; const o=j*NH; for(let i=0;i<NH;i++) z+=NET.W1[o+i]*P[i]; h[j]=sig(z); }
+  const y=new Float64Array(N2); for(let k=0;k<N2;k++){ let z=NET.b2[k]; for(let j=0;j<N1;j++) z+=NET.W2[k*N1+j]*h[j]; y[k]=sig(z); }
+  return {C,P,A,h,y}; }
+function errOf(y,t){ let e=0; for(let k=0;k<N2;k++){ const d=y[k]-(k===t?1:0); e+=d*d; } return e/2; }
+function trainStep(x,t){ const F=forward(x), {P,A,h,y}=F;
+  const d2=new Float64Array(N2); for(let k=0;k<N2;k++) d2[k]=(y[k]-(k===t?1:0))*y[k]*(1-y[k]);
+  const d1=new Float64Array(N1); for(let j=0;j<N1;j++){ let s=0; for(let k=0;k<N2;k++) s+=NET.W2[k*N1+j]*d2[k]; d1[j]=s*h[j]*(1-h[j]); }
+  const dP=new Float64Array(NH); for(let j=0;j<N1;j++){ const o=j*NH, dj=d1[j]; if(dj===0) continue; for(let i=0;i<NH;i++) dP[i]+=NET.W1[o+i]*dj; }
+  for(let k=0;k<N2;k++){ for(let j=0;j<N1;j++) NET.W2[k*N1+j]-=LR*d2[k]*h[j]; NET.b2[k]-=LR*d2[k]; }
+  for(let j=0;j<N1;j++){ const o=j*NH, dj=LR*d1[j]; for(let i=0;i<NH;i++) NET.W1[o+i]-=dj*P[i]; NET.b1[j]-=dj; }
+  for(let fi=0;fi<NF;fi++){ const g=new Float64Array(KS*KS); let gb=0;
+    for(let q=0;q<PS*PS;q++){ const k=fi*PS*PS+q, d=dP[k]; if(d===0) continue; const j=A[k], r=Math.floor(j/CS), c=j%CS; gb+=d; for(let a=0;a<KS;a++) for(let b=0;b<KS;b++) g[a*KS+b]+=d*x[(r+a)*28+c+b]; }
+    for(let i=0;i<KS*KS;i++) NET.K[fi][i]-=LR*0.2*g[i]; NET.bk[fi]-=LR*0.2*gb; }
+  return errOf(y,t); }
+const T6={t:8,hist:[],seed:4,anim:0,preset:'8'};
+const pad6=new Pad($('c6'),28,()=>{ T6.hist=[]; T6.preset=null; markPre6(); draw6(); });
+$('pre6').innerHTML=['8','4','1','7','0','2'].map(d=>`<button data-d="${d}">숫자 ${d}</button>`).join('')+'<button data-d="clr">지우기</button>';
+function markPre6(){ $('pre6').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.d===T6.preset)); }
+$('pre6').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const d=b.dataset.d; if(d==='clr'){ pad6.v.fill(0); T6.preset=null; } else { pad6.set(DIG[d]); T6.preset=d; T6.t=+d; markLab6(); } T6.hist=[]; markPre6(); draw6(); });
+$('lab6').innerHTML=Array.from({length:10},(_,k)=>`<button data-v="${k}">${k}</button>`).join('');
+function markLab6(){ $('lab6').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===T6.t)); }
+segBind('lab6',v=>{ T6.t=+v; T6.hist=[]; draw6(); });
+function drawMaps(cv,maps,n,scale,labels){ const W0=cv.clientWidth||600, gap=6, mw=(W0-gap*(maps.length-1))/maps.length, H=mw+(labels?18:0), {ctx}=fit(cv,H/W0), cs=mw/n;
+  maps.forEach((m,fi)=>{ const x0=fi*(mw+gap); for(let r=0;r<n;r++) for(let c=0;c<n;c++){ const v=clamp(m[r*n+c]/scale,-1,1); ctx.fillStyle=v>=0?`rgba(106,79,179,${v})`:`rgba(194,59,59,${-v})`; ctx.fillRect(x0+c*cs,r*cs,cs+0.4,cs+0.4); }
+    ctx.strokeStyle='#d7d0c4'; ctx.lineWidth=1; ctx.strokeRect(x0+0.5,0.5,mw-1,mw-1);
+    if(labels) txt(ctx,x0+mw/2,mw+10,labels[fi],MUT,'11px Noto Sans KR','center'); }); }
+const amax=arrs=>{ let m=1e-9; arrs.forEach(a=>{ for(let i=0;i<a.length;i++){ const v=Math.abs(a[i]); if(v>m) m=v; } }); return m; };
+function draw6(){
+  markLab6(); pad6.draw();
+  const x=pad6.v, F=forward(x), E=errOf(F.y,T6.t);
+  if(!T6.hist.length) T6.hist.push(E);
+  const fl=Array.from({length:NF},(_,i)=>'필터 '+(i+1));
+  drawMaps($('k6'),NET.K,KS,amax(NET.K),fl);
+  const sc=amax(F.C); drawMaps($('f6'),F.C,CS,sc,null);
+  const pm=Array.from({length:NF},(_,fi)=>F.P.slice(fi*PS*PS,(fi+1)*PS*PS)); drawMaps($('p6'),pm,PS,sc,null);
+  { const W0=$('v6').clientWidth||600, H=118, {ctx,W}=fit($('v6'),H/W0), L=4, cw=(W-2*L)/144, rh=8;
+    for(let fi=0;fi<NF;fi++) for(let q=0;q<144;q++){ const v=clamp(F.P[fi*144+q]/sc,-1,1); ctx.fillStyle=v>=0?`rgba(106,79,179,${v})`:`rgba(194,59,59,${-v})`; ctx.fillRect(L+q*cw,6+fi*(rh+2),cw+0.3,rh); }
+    txt(ctx,L,6+NF*(rh+2)+8,'720개 = 필터 5장 × 144',MUT,'11px Noto Sans KR');
+    const y1=6+NF*(rh+2)+26, cw2=(W-2*L)/N1;
+    for(let j=0;j<N1;j++){ const v=F.h[j]; ctx.fillStyle=`rgba(106,79,179,${v})`; ctx.fillRect(L+j*cw2+0.5,y1,cw2-1,22); ctx.strokeStyle='#e4ded3'; ctx.strokeRect(L+j*cw2+0.5,y1,cw2-1,22); }
+    txt(ctx,L,y1+34,'FC1 신경세포 50개의 출력 (진할수록 1에 가까움)',MUT,'11px Noto Sans KR'); }
+  let top=0; for(let k=1;k<N2;k++) if(F.y[k]>F.y[top]) top=k;
+  $('bars6').innerHTML=Array.from(F.y).map((v,k)=>`<div class="bar${k===top?' top':''}${k===T6.t?' tgt':''}"><span class="d">${k}</span><span class="t"><i style="width:${(v*100).toFixed(1)}%"></i><u style="left:calc(${k===T6.t?100:0}% - ${k===T6.t?2:0}px)"></u></span><span class="v">${f(v,3)}</span></div>`).join('');
+  $('calc6').innerHTML=
+    `<div class="row"><span class="lbl">목표</span>t<sub>${T6.t}</sub> = 1, 나머지 t = 0</div>`+
+    `<div class="row"><span class="lbl">오차</span>E = ${FR(1,2)} Σ (y<sub>k</sub> − t<sub>k</sub>)² = <span class="hi">${f(E,4)}</span></div>`+
+    `<div class="row"><span class="lbl">정답 칸</span>y<sub>${T6.t}</sub> = ${f(F.y[T6.t],3)} &nbsp;<span class="txt">(1에 가까울수록 좋음)</span></div>`+
+    `<div class="row"><span class="lbl">예측</span>가장 센 신경세포 = <span class="${top===T6.t?'okc':'warn'}">${top}</span> &nbsp;<span class="txt">학습 ${T6.hist.length-1}번</span></div>`;
+  { const W0=$('e6').clientWidth||600, {ctx,W,H}=fit($('e6'),0.3), L=PAD+30, Rr=W-PAD, T=PAD, B=H-PAD-12, hs=T6.hist, n=Math.max(hs.length,10), em=Math.max(...hs,0.01);
+    ctx.strokeStyle='rgba(31,35,40,.3)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(L,T); ctx.lineTo(L,B); ctx.lineTo(Rr,B); ctx.stroke();
+    txt(ctx,L-6,T+4,f(em,2),MUT,'11px Times New Roman','right'); txt(ctx,L-6,B,'0',MUT,'11px Times New Roman','right');
+    txt(ctx,(L+Rr)/2,H-7,'학습 횟수 →',MUT,'11px Noto Sans KR','center'); txt(ctx,L+6,T+4,'오차 E',INK,'600 11px Noto Sans KR');
+    ctx.strokeStyle=ON; ctx.lineWidth=2.2; ctx.beginPath(); hs.forEach((e,i)=>{ const X=L+i/(n-1)*(Rr-L), Y=B-e/em*(B-T); if(!i) ctx.moveTo(X,Y); else ctx.lineTo(X,Y); }); ctx.stroke();
+    hs.length&&(()=>{ const i=hs.length-1, X=L+i/(n-1)*(Rr-L), Y=B-hs[i]/em*(B-T); ctx.fillStyle=ON; ctx.beginPath(); ctx.arc(X,Y,4,0,7); ctx.fill(); })(); }
+  const st=$('s6'), s=x.reduce((a,b)=>a+b,0);
+  if(s<1){ st.className='status'; st.innerHTML='판이 비어 있어요. 숫자를 고르거나 그려 보세요.'; }
+  else if(T6.hist.length<=1){ st.className='status bad'; st.innerHTML=`훈련받지 않은 신경망이라 출력이 멋대로예요. 지금 가장 세게 발화한 건 <b>${top}번</b>. 정답은 ${T6.t}번이니 ‘학습’을 눌러 보세요.`; }
+  else if(top===T6.t){ st.className='status good'; st.innerHTML=`<b>${T6.t}번 신경세포가 가장 세게 발화!</b> 오차가 ${f(T6.hist[0],3)}에서 ${f(E,3)}로 줄었어요. 커널(①)도 조금씩 달라졌어요. 그림을 살짝 바꿔서 여전히 맞히는지 확인해 보세요.`; }
+  else { st.className='status'; st.innerHTML=`오차가 ${f(T6.hist[0],3)} → ${f(E,3)}로 줄고 있어요. 아직 ${top}번이 더 세요. 더 학습해 보세요.`; }
+}
+function train6(n){ if(T6.anim) return; let k=0; const go=()=>{ const E=trainStep(pad6.v,T6.t); T6.hist.push(errOf(forward(pad6.v).y,T6.t)); k++; draw6(); if(k<n&&T6.anim){ requestAnimationFrame(go); } else T6.anim=0; }; T6.anim=1; requestAnimationFrame(go); }
+$('t6one').onclick=()=>train6(1);
+$('t6many').onclick=()=>train6(30);
+$('t6reset').onclick=()=>{ T6.anim=0; T6.seed++; initNet(T6.seed); T6.hist=[]; draw6(); };
+initNet(T6.seed); pad6.set(DIG['8']); markPre6();
+
+// ================= 탭 =================
+const DRAW={conv:draw1,edge:draw2,size:draw3,rf:draw4,pool:()=>{ draw5(); draw5b(); },lenet:draw6,summary:()=>{}};
+let cur='conv';
+function show(t,scroll){
+  if(!DRAW[t]) t='conv';
+  if(t!=='conv') stopAuto1(); if(t!=='lenet') T6.anim=0;
+  cur=t;
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.id==='t-'+t));
+  document.querySelectorAll('#tabbar button').forEach(b=>{ const on=b.dataset.t===t; b.classList.toggle('on',on); if(on&&b.scrollIntoView) b.scrollIntoView({block:'nearest',inline:'center'}); });
+  if(location.hash!=='#'+t){ try{ history.replaceState(null,'','#'+t); }catch(_){ } }
+  DRAW[t]();
+  if(scroll) window.scrollTo({top:0,behavior:'smooth'});
+}
+$('tabbar').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) show(b.dataset.t,false); });
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go,true)));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
+let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>DRAW[cur](),80); });
+show(location.hash.slice(1)||'conv',false);
+})();
+</script>
+</body>
+</html>

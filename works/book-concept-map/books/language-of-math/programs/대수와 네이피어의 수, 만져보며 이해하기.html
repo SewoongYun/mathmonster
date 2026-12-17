@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대수와 네이피어의 수, 만져보며 이해하기</title>
+<meta name="claude:search" content="책의 대수(로그) 단원을 탭으로 나눠 따라가는 인터랙티브 학습 노트. 시행착오로 10의 거듭제곱의 지수 찾기, 거듭제곱을 지수의 곱셈으로 바꾸는 계산, 역함수로서의 로그 그래프, 직접 밀어 보는 계산자와 케플러 제3법칙, 복리에서 네이피어의 수 e가 나오는 과정, 밑에 따른 로그의 성질과 자연로그의 근사, 돈이 2배가 되는 기간과 72의 법칙, 결혼 상대를 고르는 최적 멈춤 문제(비서 문제)를 다룬다. 크림색 바탕에 보라색 강조, 분수를 위아래로 쌓아 쓰는 수업 자료.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 도박꾼의 파산·연분수 자료와 같은 학습 노트 톤
+   IDEA: 책 옆에 펼쳐 두는 실험 노트, 이번엔 눈금이 로그로 박힌 계산자
+   PICTURE: 좁혀 가는 구간, 지수 축 위의 같은 보폭, 거울에 비친 두 곡선, 밀어 쓰는 계산자, 복리 계단, 72의 곡선
+   COLOUR/TYPE: 기존 자료와 동일 (크림 바탕, 보라 강조, Noto Sans/Serif KR)
+   LAYOUT: 720px 한 단, 상단 탭 */
+:root{color-scheme:light;--bg:#f7f4ee;--card:#fff;--ink:#1f2328;--muted:#5b6370;--line:#e4ded3;--on:#c4572b;--off:#2f5d9e;--accent:#6a4fb3;--neg:#c23b3b;--ok:#2f8f5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;line-height:1.75;font-size:16px;word-break:keep-all;overflow-x:clip}
+header{max-width:720px;margin:0 auto;padding:24px 16px 6px}
+.eyebrow{color:var(--accent);font-weight:700;font-size:.85rem}
+h1{font-family:'Noto Serif KR',serif;font-size:1.45rem;line-height:1.4;margin:.15em 0 .2em}
+.sub{color:var(--muted);font-size:.9rem;margin:0}
+.tabs{position:sticky;top:0;z-index:5;background:rgba(247,244,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:720px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.tabs .in::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border-radius:999px;padding:6px 13px;font-size:.88rem;background:#fff}
+.tabs button .n{color:var(--accent);font-weight:700;margin-right:4px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs button.on .n{color:#cdbcf5}
+main{max-width:720px;margin:0 auto;padding:6px 16px 80px}
+.tab{display:none}.tab.on{display:block}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;margin:14px 0}
+h2{font-family:'Noto Serif KR',serif;font-size:1.22rem;line-height:1.45;margin:0 0 .5em}
+h3{font-size:1.02rem;margin:1.4em 0 .3em;color:var(--accent)}
+p{margin:.55em 0}
+ul,ol{padding-left:1.2em;margin:.35em 0}
+canvas{width:100%;display:block;border-radius:12px;background:#fbfaf7;border:1px solid var(--line);touch-action:none;margin-top:10px}
+canvas.sq{max-width:460px;margin-left:auto;margin-right:auto}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#f3efe7;color:var(--ink);padding:7px 12px;border-radius:10px;cursor:pointer;min-height:40px}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.slider{margin:10px 0 2px}
+.slider label{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);gap:8px}
+.slider label b{color:var(--ink);font-weight:500;white-space:nowrap;font-family:'Times New Roman',serif;font-size:1.05rem}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.inrow{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0 4px}
+.inrow label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:2px}
+.inrow input{width:120px;font:1.05rem 'Times New Roman',serif;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:42px}
+.status{font-size:.93rem;padding:10px 12px;border-radius:10px;background:#f3efe7;margin-top:10px;line-height:1.7}
+.status.good{background:#e6f2ea;color:#1f5a38}
+.status.bad{background:#f8e5e3;color:#8e2a2a}
+.key{background:#f1ecfa;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0 4px}
+.note{background:#eef3f9;border-radius:10px;padding:8px 12px;font-size:.88rem;color:#2c4a6e;margin:10px 0}
+.m{font-family:'Times New Roman',Times,serif;font-style:italic;white-space:nowrap;font-size:1.06em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.9em;font-style:normal;font-family:'Times New Roman',Times,serif}
+.frac>span{display:block;white-space:nowrap;padding:0 .25em}
+.frac>span:first-child{border-bottom:1.3px solid currentColor}
+.eq{display:block;white-space:nowrap;text-align:center;margin:.7em 0;font-family:'Times New Roman',Times,serif;font-size:1.15rem;overflow-x:auto;padding:4px 0}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fdfcf9}
+summary{cursor:pointer;font-weight:500;font-size:.95rem}
+details.think{border-color:#efd8ad;background:#fff8ea}
+details.think summary{color:#8a5a12}
+details.think summary b{color:#b5731b;margin-right:4px}
+.small{font-size:.86rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:6px 6px;text-align:center;vertical-align:middle}
+th{background:#f3efe7;font-weight:500}
+td.l{text-align:left}
+tr.cur td{background:#f1ecfa}
+.tw{overflow-x:auto}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.navrow button{background:#fff}
+.navrow button.primary{background:var(--ink)}
+.flow{display:flex;flex-direction:column;gap:6px;margin:.6em 0}
+.flow div{background:#f3efe7;border-radius:10px;padding:8px 12px;font-size:.93rem}
+.flow div b{color:var(--accent)}
+.chain{display:flex;flex-direction:column;margin:.8em 0}
+.chain .node{background:#fff;border:1.5px solid var(--accent);border-radius:12px;padding:8px 12px;font-size:.92rem}
+.chain .node b{color:var(--accent)}
+.chain .arr{text-align:center;color:var(--muted);font-size:.82rem;padding:3px 0;line-height:1.4}
+.calc{background:#fbfaf7;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-family:'Times New Roman',Times,serif;font-size:1.02rem;line-height:2.1;overflow-x:auto}
+.calc .row{white-space:nowrap;line-height:1.9;margin:5px 0}
+.calc .row.sep{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.calc .lbl{display:inline-block;min-width:5.6em;color:var(--muted);font-family:'Noto Sans KR',sans-serif;font-size:.8rem}
+.calc .hi{color:var(--accent);font-weight:700}
+.calc .warn{color:var(--neg);font-weight:700}
+.calc .okc{color:var(--ok);font-weight:700}
+.calc .txt{font-family:'Noto Sans KR',sans-serif;font-size:.86rem;white-space:normal}
+.story{background:#fbfaf7;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:.93rem;margin:10px 0}
+.story b{color:var(--on)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{font-size:.85rem;padding:6px 10px;min-height:38px;background:#fff}
+.presets button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.legend i.d{border-top-style:dashed}
+.legend i.box{width:14px;height:10px;border:0;border-radius:3px}
+.ask{background:#fff8ea;border:1px solid #efd8ad;border-radius:10px;padding:8px 12px;font-size:.93rem;color:#6e4610;margin:8px 0}
+.ask b{color:#b5731b;margin-right:4px}
+.terms{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:.92rem;margin:.6em 0;align-items:baseline}
+.terms dt{font-family:'Times New Roman',serif;font-style:italic;white-space:nowrap;color:var(--accent);font-weight:700}
+.terms dd{margin:0}
+.bars{margin:10px 0}.bar{display:grid;grid-template-columns:4.6em minmax(0,1fr) 6.2em;gap:10px;align-items:center;margin:6px 0;font-size:.88rem;cursor:pointer}
+.bar .t{height:16px;background:#f3efe7;border-radius:6px;overflow:hidden;position:relative}.bar .t i{display:block;height:100%;border-radius:6px;background:var(--accent);opacity:.45}
+.bar .t u{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--on)}
+.bar span:last-child{text-align:right;white-space:nowrap;font-family:'Times New Roman',serif}
+.bar.cur span:first-child{font-weight:700;color:var(--accent)}.bar.cur .t i{opacity:1}
+.mach{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0;font-family:'Times New Roman',serif;font-size:1.1rem}
+.mach .v{background:#fff;border:1.5px solid var(--ink);border-radius:10px;padding:4px 12px;min-width:3.2em;text-align:center}
+.mach .f{font-family:'Noto Sans KR',sans-serif;font-size:.8rem;color:#fff;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.mach .a{color:var(--muted)}
+.sdots{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.sdots button{width:40px;height:40px;padding:0;border-radius:50%;background:#fff;font-family:'Times New Roman',serif;font-size:1rem}
+.sdots button.done{background:#f1ecfa;border-color:#cdbcf5}
+.sdots button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stp{display:none}.stp.on{display:block}.stp h3{margin-top:.9em}
+.pg4{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin-top:10px}
+.pg4 div{border:1px solid var(--line);border-radius:8px;padding:5px 0;text-align:center;font:1.02rem 'Times New Roman',serif;letter-spacing:.18em;background:#f3efe7;color:var(--muted)}
+.pg4 div.best{background:#e6f2ea;border-color:#9fd0b4;color:#1f5a38}
+.pg4 div.other{background:#f8e5e3;border-color:#e8b4ae;color:#8e2a2a}
+.pg4 b{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.pg4 i{font-style:normal;opacity:.45}
+.tl{list-style:none;padding:0;margin:.6em 0;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:4px 0 8px 16px;font-size:.93rem}
+.tl li::before{content:'';position:absolute;left:-6px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.tl li b{font-family:'Times New Roman',serif;color:var(--accent);margin-right:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">제3장 큰 수도 무섭지 않다 · 90–100쪽</div>
+  <h1>대수와 네이피어의 수, 만져보며 이해하기</h1>
+  <p class="sub">시행착오로 지수 찾기 → 곱셈이 덧셈으로 → 역함수 log → 계산자와 천문학자 → 복리와 e → 자연대수 → 72의 법칙 → 결혼 상대 고르기</p>
+</header>
+
+<nav class="tabs"><div class="in" id="tabbar">
+  <button data-t="find"><span class="n">1</span>지수 찾기</button>
+  <button data-t="power"><span class="n">2</span>곱셈이 덧셈으로</button>
+  <button data-t="inv"><span class="n">3</span>역함수 log</button>
+  <button data-t="rule"><span class="n">4</span>천문학자의 수명</button>
+  <button data-t="e"><span class="n">5</span>복리와 e</button>
+  <button data-t="base"><span class="n">6</span>밑과 자연대수</button>
+  <button data-t="double"><span class="n">7</span>72의 법칙</button>
+  <button data-t="match"><span class="n">8</span>결혼 상대</button>
+  <button data-t="summary"><span class="n">9</span>정리</button>
+</div></nav>
+
+<main>
+<!-- ============ TAB 1 ============ -->
+<div class="tab" id="t-find">
+<section>
+  <h2>5.2는 10의 몇 제곱일까</h2>
+  <div class="story">일본의 실질 GDP는 약 <b>5.2 × 10¹⁴엔</b>이에요. 이걸 10의 거듭제곱 <b>하나</b>로 쓰려면 5.2 = 10<sup>x</sup>인 x를 찾아야 해요. 저자는 범위를 반씩 좁혀 가는 <b>시행착오</b>로 x ≈ 0.72를 구했어요(90쪽).</div>
+  <div class="ask"><b>먼저 생각해 보기</b>10⁰ = 1, 10¹ = 10이에요. 5.2는 그 사이이니 x는 어디쯤일까? 5.2가 1과 10의 한가운데쯤이니 x도 0.5쯤일까?</div>
+  <div class="inrow"><label>찾을 수 (1과 10 사이)<input id="in1" type="number" inputmode="decimal" min="1.01" max="9.99" step="0.01" value="5.2"></label></div>
+  <div class="presets" id="pre1"></div>
+  <canvas id="c1"></canvas>
+  <div class="legend"><span><i class="box" style="background:rgba(106,79,179,.3)"></i>x가 있을 수 있는 구간</span><span><i class="box" style="background:#8a8378"></i>시험해 본 가운데 점</span><span>위 눈금: 10<sup>x</sup>의 값 · 아래 눈금: x</span></div>
+  <div class="controls"><button class="primary" id="b1step">반으로 좁히기</button><button id="b1ten">10번 한꺼번에</button><button id="b1reset">처음부터</button></div>
+  <div class="tw"><table><thead><tr><th>번</th><th>구간</th><th>가운데 x</th><th>10<sup>x</sup></th><th>찾는 수와 비교</th></tr></thead><tbody id="tb1"></tbody></table></div>
+  <div class="calc" id="calc1"></div>
+  <div class="status" id="s1"></div>
+  <div class="slider"><label><span>10의 몇 제곱을 곱할까 (5.2 × 10<sup>k</sup>의 k)</span><b id="l1k"></b></label><input type="range" id="r1k" min="0" max="20" value="14"></div>
+  <div class="calc" id="calc1b"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>10<sup>0.75</sup> 같은 값은 계산기 없이 어떻게 구했을까?</summary>
+    <p>가운데 점의 값은 <b>양 끝 값을 곱해 제곱근을 씌운 것</b>이에요. 지수법칙으로 보면 바로 나와요.</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">지수법칙</span>10<sup>(a + b) ÷ 2</sup> = √(10<sup>a + b</sup>) = √(10<sup>a</sup> × 10<sup>b</sup>)</div>
+      <div class="row"><span class="lbl">첫 번째</span>10<sup>0.5</sup> = √(1 × 10) = √10 ≈ 3.162 &nbsp;<span class="txt">책 90쪽의 계산</span></div>
+      <div class="row"><span class="lbl">두 번째</span>10<sup>0.75</sup> = √(3.162 × 10) ≈ 5.623</div>
+    </div>
+    <p>곱셈과 제곱근만 있으면 손으로도 끝까지 갈 수 있어요. 대신 아주 오래 걸리죠. 그래서 표로 미리 만들어 둔 것이 ‘대수표’예요.</p>
+  </details>
+  <div class="key"><b>다음 탭으로</b>: 이 시행착오를 한 번에 해 주는 도구가 바로 대수(로그)예요. 그 전에, 10의 거듭제곱으로 바꿔 두면 왜 편한지부터 봐요.</div>
+</section>
+<div class="navrow"><span></span><button data-go="power">다음: 곱셈이 덧셈으로 →</button></div>
+</div>
+
+<!-- ============ TAB 2 ============ -->
+<div class="tab" id="t-power">
+<section>
+  <h2>1.13을 100번 곱하지 않는 방법</h2>
+  <div class="story">제1장의 도박: 앞면 확률 <b>p = 0.47</b>, 뒷면 <b>q = 0.53</b>인 동전으로 50원을 가지고 1원씩 걸어 100원을 만들 확률이에요(90쪽).</div>
+  <span class="eq">P(50, 100) = <span class="frac"><span>1 − (q ÷ p)<sup>50</sup></span><span>1 − (q ÷ p)<sup>100</sup></span></span></span>
+  <p>q ÷ p ≈ 1.13을 100번 곱한다면 날이 저물 거예요. 저자는 먼저 <span class="m">1.13 ≈ 10<sup>0.053</sup></span>으로 바꿔 두었어요. 그러면 1.13을 한 번 곱할 때마다 <b>지수에 0.053이 더해질 뿐</b>이에요.</p>
+  <div class="slider"><label><span>1.13을 곱하는 횟수 n</span><b id="l2n"></b></label><input type="range" id="r2n" min="1" max="100" value="100"></div>
+  <div class="presets" id="pre2"></div>
+  <canvas id="c2"></canvas>
+  <div class="legend"><span><i class="box" style="background:#c4572b"></i>1.13을 한 번 곱함 = 지수 축에서 0.053만큼 한 걸음</span><span>위 눈금: 실제 크기</span></div>
+  <div class="calc" id="calc2"></div>
+  <div class="status" id="s2"></div>
+  <h3>이길 확률 계산하기</h3>
+  <div class="calc" id="calc2b"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>0.053은 반올림한 값인데, 100번 곱하면 오차가 커지지 않을까?</summary>
+    <div class="calc" id="calc2c"></div>
+    <p>지수의 작은 오차는 거듭제곱하면 <b>n배</b>로 불어나요. 그래도 지수에서 0.008 차이는 실제 값에서 2% 정도라, 확률을 어림하기엔 충분해요.</p>
+  </details>
+  <div class="key"><b>지수법칙 한 줄</b>: 10<sup>a</sup> × 10<sup>b</sup> = 10<sup>a + b</sup>, &nbsp;(10<sup>a</sup>)<sup>n</sup> = 10<sup>a × n</sup>. 10의 거듭제곱으로 바꿔 두면 곱셈은 덧셈, 나눗셈은 뺄셈, 거듭제곱은 곱셈 한 번이 돼요(91쪽).</div>
+</section>
+<div class="navrow"><button data-go="find">← 이전</button><button data-go="inv">다음: 역함수 log →</button></div>
+</div>
+
+<!-- ============ TAB 3 ============ -->
+<div class="tab" id="t-inv">
+<section>
+  <h2>엎질러진 물을 그릇으로 되돌리는 함수</h2>
+  <p>수에 수를 대응시키는 것이 <b>함수</b>, 그 조작을 원래대로 되돌리는 것이 <b>역함수</b>예요. 연필 글씨와 지우개, 망치와 못뽑이처럼요(91–92쪽).</p>
+  <div class="slider"><label><span>넣는 수 x</span><b id="l3a"></b></label><input type="range" id="r3a" min="-5" max="5" value="1"></div>
+  <div class="mach" id="m3a"></div>
+  <h3>x → 10<sup>x</sup>를 되돌리면 log</h3>
+  <p>10의 거듭제곱 <span class="m">x → 10<sup>x</sup></span>도 함수예요. 그 역함수를 <b>대수함수</b>라 하고 log라고 써요. 10<sup>x</sup>에서 지수 x를 되찾아 와요(92쪽).</p>
+  <div class="slider"><label><span>넣는 수 x</span><b id="l3b"></b></label><input type="range" id="r3b" min="-100" max="200" value="5"></div>
+  <div class="mach" id="m3b"></div>
+  <dl class="terms">
+    <dt>log</dt><dd>대수를 뜻하는 영어 logarithm의 첫 세 글자</dd>
+    <dt>log₁₀</dt><dd>아래 첨자 10은 ‘10의 거듭제곱의 지수’를 구한다는 표시예요</dd>
+  </dl>
+  <h3>두 그래프는 거울에 비친 모양</h3>
+  <p>점 P가 y = 10<sup>x</sup> 위에서 움직이면, x와 y를 바꾼 점 Q는 y = log₁₀ x 위를 움직여요.</p>
+  <div class="slider"><label><span>10<sup>x</sup>의 값 y</span><b id="l3y"></b></label><input type="range" id="r3y" min="-1300" max="550" value="53"></div>
+  <div class="presets" id="pre3"></div>
+  <canvas id="c3" class="sq"></canvas>
+  <div class="legend"><span><i style="border-color:#c4572b"></i>y = 10<sup>x</sup></span><span><i style="border-color:#2f5d9e"></i>y = log₁₀ x</span><span><i class="d" style="border-color:#8a8378"></i>y = x (거울)</span></div>
+  <div class="calc" id="calc3"></div>
+  <div class="status" id="s3"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>log₁₀ 0이나 log₁₀(−1)은 왜 없을까?</summary>
+    <p>10<sup>x</sup>는 x가 무엇이든 언제나 양수예요. 그래프에서 주황 곡선은 x축 아래로 내려가지 않아요. 거울에 비친 파란 곡선은 그래서 y축 왼쪽에 없어요. log는 <b>양수에만</b> 쓸 수 있어요.</p>
+  </details>
+  <div class="note">저자가 어릴 때는 계산자로 log₁₀ 1.13 = 0.053을 구했고, 고등학교 때는 전자계산기를 썼어요. 지금은 검색창에 ‘log1.13’을 치면 0.05307844348이 나와요(93쪽).</div>
+</section>
+<div class="navrow"><button data-go="power">← 이전</button><button data-go="rule">다음: 천문학자의 수명 →</button></div>
+</div>
+
+<!-- ============ TAB 4 ============ -->
+<div class="tab" id="t-rule">
+<section>
+  <h2>천문학자의 수명을 2배로 늘린 비밀병기</h2>
+  <p>저자가 어릴 때 썼다는 <b>계산자</b>를 직접 밀어 봐요. 눈금이 log 간격으로 새겨진 자 두 개예요. 1에서 a까지의 길이가 log a이니, 두 자를 이어 붙여 <b>길이를 더하면 곱셈</b>이 돼요.</p>
+  <div class="slider"><label><span>아래 자에서 a</span><b id="l4a"></b></label><input type="range" id="r4a" min="0" max="1000" value="301"></div>
+  <div class="slider"><label><span>위 자에서 b</span><b id="l4b"></b></label><input type="range" id="r4b" min="0" max="1000" value="477"></div>
+  <div class="presets" id="pre4"></div>
+  <canvas id="c4"></canvas>
+  <div class="legend"><span>위: 미는 자(1~10) · 아래: 고정된 자(1~100)</span><span><i style="border-color:#c4572b"></i>읽는 곳</span></div>
+  <div class="calc" id="calc4"></div>
+  <div class="status" id="s4"></div>
+
+  <h3>대수가 태어난 이야기</h3>
+  <ul class="tl">
+    <li><b>15세기</b>대항해 시대. 바다에서 자기 위치를 재려면 정밀한 천체 관측과 10자릿수 이상의 계산이 필요해졌어요.</li>
+    <li><b>16세기</b>덴마크의 천문학자 티코 브라헤가 삼각함수의 가법정리로 큰 수의 곱셈·나눗셈을 덧셈·뺄셈으로 바꿔 계산했어요.</li>
+    <li><b>그 뒤</b>이 소문을 들은 스코틀랜드의 존 네이피어가 더 간단한 방법, 대수를 개발했어요. 이름은 비율을 뜻하는 logos와 수를 뜻하는 arithmos에서 왔어요.</li>
+    <li><b>1601</b>브라헤가 죽고, 요하네스 케플러가 막대한 관측 데이터를 물려받았어요.</li>
+    <li><b>1609</b>케플러가 행성 운동의 제1·2법칙을 발표했어요.</li>
+    <li><b>1616</b>케플러가 대수를 알게 됐어요. 공전주기와 궤도 크기를 잇는 제3법칙을 찾는 데 10년이 더 걸렸고, 여기에 이 함수가 필요했어요(93–94쪽).</li>
+  </ul>
+  <details class="think"><summary><b>먼저 생각해 보기</b>브라헤는 삼각함수로 어떻게 곱셈을 덧셈으로 바꿨을까?</summary>
+    <span class="eq">cos A × cos B = <span class="frac"><span>1</span><span>2</span></span>{cos(A − B) + cos(A + B)}</span>
+    <p>곱하고 싶은 두 수를 cos A, cos B로 놓으면, 각을 더하고 빼서 코사인 표를 두 번 찾고 더한 뒤 반으로 나누면 곱이 나와요. 가법정리는 제8장에서 다뤄요. 네이피어의 대수는 표를 한 번만 찾고 더하기만 하면 되니 훨씬 간단했어요.</p>
+  </details>
+
+  <h3>케플러의 제3법칙을 log 눈금으로 보면 (책 밖 이야기)</h3>
+  <p>행성의 궤도 크기 a(천문단위)와 공전주기 T(년)를 두 축 모두 log 눈금에 찍으면 <b>한 직선</b> 위에 놓여요. 곡선 관계가 직선으로 펴지는 것, 대수가 천문학에 준 선물이에요.</p>
+  <canvas id="c4k"></canvas>
+  <div class="calc" id="calc4k"></div>
+  <div class="note">케플러의 법칙은 책 뒤에서 다시 이야기한다고 했어요(94쪽). 행성 값은 널리 알려진 근삿값이에요.</div>
+</section>
+<div class="navrow"><button data-go="inv">← 이전</button><button data-go="e">다음: 복리와 e →</button></div>
+</div>
+
+<!-- ============ TAB 5 ============ -->
+<div class="tab" id="t-e">
+<section>
+  <h2>잘게 쪼개 맡기면 은행B를 이길까</h2>
+  <div class="story">은행A는 연리 <b>100%</b>, 만 원이 1년에 2만 원이 돼요. 옆 은행B는 연리 <b>200%</b>, 1년에 3만 원이에요. 은행A에서 “반년마다 다시 맡기면 어떨까요?”라고 했어요(94–95쪽).</div>
+  <div class="ask"><b>먼저 생각해 보기</b>반년마다 50%씩, 한 달마다 약 8.3%씩 붙이면? 1초마다 쪼개면 언젠가 3배를 넘을까?</div>
+  <p>1년에 n번 나눠 맡기면 한 번의 이율은 <span class="frac"><span>100</span><span>n</span></span>%, 한 번에 <span class="m">(1 + <span class="frac"><span>1</span><span>n</span></span>)</span>배가 되고 이것이 n번 반복돼요.</p>
+  <div class="slider"><label><span>1년에 나누는 횟수 n</span><b id="l5n"></b></label><input type="range" id="r5s" min="0" max="750" value="108"></div>
+  <div class="presets" id="pre5"></div>
+  <canvas id="c5"></canvas>
+  <div class="legend"><span><i style="border-color:#c4572b"></i>통장 잔액 (배)</span><span><i class="d" style="border-color:#6a4fb3"></i>끝없이 쪼갤 때의 한계</span><span><i class="d" style="border-color:#c23b3b"></i>은행B 3배</span></div>
+  <div class="calc" id="calc5"></div>
+  <div class="status" id="s5"></div>
+  <p class="small">거치기간별 1년 뒤 (막대를 누르면 위 그림이 바뀌어요. 주황 선이 e)</p>
+  <div class="bars" id="bars5"></div>
+  <span class="eq">e = <span class="m">lim</span><sub style="font-size:.7em">n→∞</sub>(1 + <span class="frac"><span>1</span><span>n</span></span>)<sup>n</sup> = 2.718281828⋯</span>
+  <div class="note">이 수를 <b>네이피어의 수</b>라고 해요. 대수에 대한 책의 부록에 표로 실려 있어서 붙은 이름이에요. 최대 한계가 있다는 것을 분명히 확인한 사람은 17세기의 야코프 베르누이, 기호 e를 쓴 사람은 오일러예요(95–96쪽). e는 소수의 개수(제4장), 원주율과도 이어지고, 대표가 <span class="m">e<sup>πi</sup> + 1 = 0</span>이에요(제8장).</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>왜 아무리 쪼개도 e를 넘지 못할까?</summary>
+    <div class="calc">
+      <div class="row"><span class="lbl">자연대수 취하기</span>log<sub>e</sub>(1 + <span class="frac"><span>1</span><span>n</span></span>)<sup>n</sup> = n × log<sub>e</sub>(1 + <span class="frac"><span>1</span><span>n</span></span>)</div>
+      <div class="row"><span class="lbl">6탭의 성질</span>log<sub>e</sub>(1 + ε) &lt; ε &nbsp;→&nbsp; n × log<sub>e</sub>(1 + <span class="frac"><span>1</span><span>n</span></span>) &lt; n × <span class="frac"><span>1</span><span>n</span></span> = 1</div>
+      <div class="row sep"><span class="lbl">그래서</span>(1 + <span class="frac"><span>1</span><span>n</span></span>)<sup>n</sup> &lt; e<sup>1</sup> = e</div>
+    </div>
+    <p>n이 커질수록 ε = <span class="frac"><span>1</span><span>n</span></span>이 작아져 부등호의 차이가 0에 가까워지니, 한없이 e에 다가가요. 6탭을 보고 다시 오세요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="rule">← 이전</button><button data-go="base">다음: 밑과 자연대수 →</button></div>
+</div>
+
+<!-- ============ TAB 6 ============ -->
+<div class="tab" id="t-base">
+<section>
+  <h2>10 말고 다른 수의 거듭제곱</h2>
+  <p>밑이 무엇이든 대수는 ‘그 수의 거듭제곱에서 지수를 찾는 함수’예요(96–97쪽).</p>
+  <div class="tw"><table>
+    <thead><tr><th>밑</th><th>쓰는 법</th><th>주로 쓰는 곳</th></tr></thead>
+    <tbody>
+      <tr><td>10</td><td>log₁₀(10<sup>x</sup>) = x</td><td class="l">큰 수의 계산 (상용대수)</td></tr>
+      <tr><td>2</td><td>log₂(2<sup>x</sup>) = x</td><td class="l">컴퓨터: 데이터가 0과 1의 조합</td></tr>
+      <tr><td>e</td><td>log<sub>e</sub>(e<sup>x</sup>) = x</td><td class="l">과학: 자연대수</td></tr>
+    </tbody>
+  </table></div>
+  <p>밑을 골라 두면 아래 두 실험에 함께 적용돼요.</p>
+  <div class="presets" id="pre6"></div>
+
+  <h3>성질 ① n제곱의 대수는 대수의 n배</h3>
+  <span class="eq">log y<sup>n</sup> = n × log y</span>
+  <div class="calc">
+    <div class="row"><span class="lbl">지수법칙</span>(10<sup>x</sup>)<sup>n</sup> = 10<sup>x × n</sup></div>
+    <div class="row"><span class="lbl">양변에 log₁₀</span>log₁₀(10<sup>x</sup>)<sup>n</sup> = log₁₀ 10<sup>x × n</sup> = n × x</div>
+    <div class="row"><span class="lbl">y = 10<sup>x</sup>로 두면</span>x = log₁₀ y 이므로 &nbsp;<span class="hi">log₁₀ y<sup>n</sup> = n × log₁₀ y</span></div>
+  </div>
+  <div class="slider"><label><span>y</span><b id="l6y"></b></label><input type="range" id="r6y" min="-100" max="100" value="5"></div>
+  <div class="slider"><label><span>n</span><b id="l6n"></b></label><input type="range" id="r6n" min="1" max="100" value="100"></div>
+  <div class="calc" id="calc6a"></div>
+
+  <h3>성질 ② 작은 수 ε에 대해 log<sub>e</sub>(1 + ε) ≈ ε</h3>
+  <p>과학에서 자연대수를 즐겨 쓰는 이유가 이 근사예요(97쪽). 그래프를 확대해 보세요. 밑이 e일 때만 곡선이 직선 y = x에 붙어요.</p>
+  <div class="presets" id="pre6z"></div>
+  <div class="slider"><label><span>ε</span><b id="l6e"></b></label><input type="range" id="r6e" min="2" max="100" value="60"></div>
+  <canvas id="c6" class="sq"></canvas>
+  <div class="legend"><span><i style="border-color:#c4572b"></i>y = log(1 + x)</span><span><i class="d" style="border-color:#8a8378"></i>y = x</span></div>
+  <div class="calc" id="calc6b"></div>
+  <div class="status" id="s6"></div>
+  <div class="key"><b>자연대수가 ‘자연’스러운 이유</b>: 0 근처에서 log<sub>b</sub>(1 + ε) ≈ <span class="frac"><span>1</span><span>log<sub>e</sub> b</span></span> × ε 예요. 앞의 수가 정확히 1이 되는 밑은 e 하나뿐이에요. 5탭에서 (1 + <span class="frac"><span>1</span><span>n</span></span>)<sup>n</sup>이 e로 가는 것과 같은 사실을 두 방향에서 본 거예요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>(책 밖 이야기) 미분으로 보면 무슨 뜻일까?</summary>
+    <p>log<sub>e</sub>(1 + ε) ≈ ε는 y = log<sub>e</sub> x의 x = 1에서의 접선 기울기가 1이라는 뜻이에요. (log<sub>e</sub> x)′ = <span class="frac"><span>1</span><span>x</span></span>에 x = 1을 넣은 값이죠. 오차는 대략 <span class="frac"><span>ε²</span><span>2</span></span>이라, ε가 10분의 1이 되면 오차는 100분의 1이 돼요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="e">← 이전</button><button data-go="double">다음: 72의 법칙 →</button></div>
+</div>
+
+<!-- ============ TAB 7 ============ -->
+<div class="tab" id="t-double">
+<section>
+  <h2>예금이 2배가 되려면 몇 년이나 맡겨야 할까</h2>
+  <div class="story">2014년 일본 대형은행 정기예금 이자는 <b>0.025%</b> 정도였어요. 1년 맡겨도 (1 + 0.00025)배예요. 계산하면 2배가 되는 데 <b>약 2800년</b>이에요. 고대 페니키아인이 북아프리카의 카르타고를 세운 해에 맡겼다면 이제 겨우 2배가 된다는 계산이에요(98쪽).</div>
+  <div class="calc">
+    <div class="row"><span class="lbl">세우기</span>(1 + 0.00025)<sup>n</sup> = 2</div>
+    <div class="row"><span class="lbl">양변에 log<sub>e</sub></span>n × log<sub>e</sub>(1 + 0.00025) = log<sub>e</sub> 2 &nbsp;<span class="txt">성질 ①</span></div>
+    <div class="row"><span class="lbl">근사</span>n × 0.00025 ≈ 0.69315 &nbsp;<span class="txt">성질 ②, ε = 0.00025</span></div>
+    <div class="row sep"><span class="lbl">답</span>n ≈ <span class="frac"><span>0.69315</span><span>0.00025</span></span> = <span class="hi">2772.6</span>년</div>
+  </div>
+  <p>금리가 R%면 같은 방법으로 아래 공식이 나와요. 금융 자문가들이 말하는 <b>72의 법칙(연수 × 금리 = 72)</b>과 비교해 봐요(99쪽).</p>
+  <span class="eq">n × <span class="frac"><span>R</span><span>100</span></span> ≈ log<sub>e</sub> 2 ≈ 0.69315 &nbsp;→&nbsp; n ≈ <span class="frac"><span>69.315</span><span>R</span></span></span>
+  <div class="slider"><label><span>금리 R</span><b id="l7r"></b></label><input type="range" id="r7s" min="-2000" max="2000" value="-1602"></div>
+  <div class="presets" id="pre7"></div>
+  <div class="calc" id="calc7"></div>
+  <canvas id="c7"></canvas>
+  <div class="legend"><span><i style="border-color:#c4572b"></i>정확한 연수 × 금리</span><span><i class="d" style="border-color:#6a4fb3"></i>69.315</span><span><i class="d" style="border-color:#2f8f5b"></i>72</span></div>
+  <div class="status" id="s7"></div>
+  <div class="tw"><table><thead><tr><th>금리</th><th>연수</th><th>연수 × 금리</th></tr></thead><tbody id="tb7"></tbody></table></div>
+  <p class="small">책 99쪽의 표를 다시 계산했어요. 책은 끝자리를 버리거나 반올림해서 조금 다를 수 있어요.</p>
+  <details class="think"><summary><b>먼저 생각해 보기</b>정확한 값은 69.3인데 왜 굳이 72를 쓸까?</summary>
+    <p>금리가 작을수록 연수 × 금리는 69.315에 가까워지지만, 실제로 자주 따지는 금리는 수 % 근처예요. 거기서는 그래프가 72에 가까워요(8% 근처에서 거의 딱 맞아요). 또 72 = 2³ × 3²라 1, 2, 3, 4, 6, 8, 9, 12로 모두 나누어떨어져 암산이 쉬워요(99쪽).</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>3배가 되는 데는 몇 년이 걸릴까?</summary>
+    <div class="calc">
+      <div class="row"><span class="lbl">같은 방법</span>n × <span class="frac"><span>R</span><span>100</span></span> ≈ log<sub>e</sub> 3 ≈ 1.0986 &nbsp;→&nbsp; n ≈ <span class="frac"><span>109.86</span><span>R</span></span></div>
+    </div>
+    <p>그래서 ‘110의 법칙’이라고 부르기도 해요. 10%면 약 11년이에요.</p>
+  </details>
+  <div class="note">98쪽의 “log<sub>e</sub>2 ≈ 0.69351”은 오타예요. 0.69315가 맞고, 바로 뒤 식에는 0.69315로 적혀 있어요.</div>
+</section>
+<div class="navrow"><button data-go="base">← 이전</button><button data-go="match">다음: 결혼 상대 →</button></div>
+</div>
+
+<!-- ============ TAB 8 결혼 ============ -->
+<div class="tab" id="t-match">
+<section>
+  <h2>결혼 상대는 몇 번째부터 고를까</h2>
+  <p>네이피어의 수 e는 복리 계산만이 아니라 여러 곳에 나타나요. 책이 든 예가 <b>결혼 상대를 고르는 문제</b>예요(100쪽).</p>
+  <div class="flow">
+    <div><b>상황</b> 후보 N명을 한 사람씩 순서대로 만나요. 거절한 사람에게는 다시 돌아갈 수 없어요.</div>
+    <div><b>전략</b> 처음 (m − 1)명은 만나 보기만 하고 모두 거절해요. m번째부터는 <b>이제까지 만난 누구보다</b> 마음에 드는 사람이 오면 그 사람을 선택해요.</div>
+    <div><b>목표</b> 후보 가운데 가장 좋아하는 사람(1등)을 고르는 것. 2등을 골라도 실패로 쳐요.</div>
+  </div>
+  <div class="story">책은 설명을 웹사이트로 미루고 답만 적었어요. 정답은 <b>m = <span class="frac"><span>N</span><span>e</span></span> ≈ 0.368 × N</b>, 이때 성공할 확률도 <b><span class="frac"><span>1</span><span>e</span></span></b>예요. 케플러는 재혼 상대를 고를 때 이 전략을 썼다고 해요(100쪽).</div>
+  <div class="ask"><b>먼저 생각해 보기</b>너무 적게 보내면 기준이 낮아 서둘러 고르고, 너무 많이 보내면 1등을 이미 보내 버려요. 100명이면 몇 명쯤 보내는 게 좋을까?</div>
+  <div class="slider"><label><span>후보 수 N</span><b id="lMN"></b></label><input type="range" id="rMN" min="2" max="100" value="20"></div>
+  <div class="slider"><label><span>본격적으로 고르기 시작하는 m번째</span><b id="lMm"></b></label><input type="range" id="rMm" min="1" max="20" value="8"></div>
+  <div class="presets" id="preM"></div>
+  <canvas id="cM1"></canvas>
+  <div class="legend"><span><i class="box" style="background:#bdb5a8"></i>그냥 보낸 후보</span><span><i class="d" style="border-color:#1f2328"></i>기준 (보낸 후보 중 최고)</span><span><i class="box" style="background:#c4572b"></i>선택한 사람</span><span>막대가 높을수록 마음에 드는 사람</span></div>
+  <div class="controls"><button class="primary" id="bMone">한 번 만나 보기</button><button id="bMmany">1000번 해 보기</button><button id="bMclr">기록 지우기</button></div>
+  <div class="calc" id="calcM"></div>
+  <div class="status" id="sM"></div>
+  <h3>m에 따라 성공 확률이 어떻게 변할까</h3>
+  <canvas id="cM2"></canvas>
+  <div class="legend"><span><i class="box" style="background:#c4572b"></i>지금 고른 m</span><span><i class="box" style="background:#2f8f5b"></i>가장 좋은 m</span><span><i class="d" style="border-color:#6a4fb3"></i>근사 곡선 −x log<sub>e</sub> x</span><span><i class="d" style="border-color:#8a8378"></i>1 ÷ e</span></div>
+
+  <h3>4명으로 전부 세어 보기</h3>
+  <p>4명이 오는 순서는 4! = 24가지이고, 모두 똑같이 일어날 수 있어요. 숫자가 클수록 마음에 드는 사람(4가 1등)이에요. 밑줄이 선택한 사람이에요.</p>
+  <div class="presets" id="preM4"></div>
+  <div class="pg4" id="gM4"></div>
+  <div class="legend"><span><i class="box" style="background:#e6f2ea;border:1px solid #9fd0b4"></i>1등 선택</span><span><i class="box" style="background:#f8e5e3;border:1px solid #e8b4ae"></i>다른 사람 선택</span><span><i class="box" style="background:#f3efe7;border:1px solid #e4ded3"></i>끝까지 못 고름</span></div>
+  <div class="calc" id="calcM4"></div>
+
+  <h3>왜 N ÷ e일까 · 한 단계씩</h3>
+  <p>처음엔 숫자 하나로 따라가요. <b>후보 100명, 처음 37명은 그냥 보내고 38번째부터 고르는</b> 경우예요(m = 38). 37은 100 ÷ e ≈ 36.8에 가장 가까운 정수예요.</p>
+  <div class="sdots" id="sdM"></div>
+  <div class="stp" data-s="1">
+    <h3>1단계 · 1등을 고르려면 두 가지가 필요해요</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>전략은 ‘1~37번째는 무조건 거절, 38번째부터는 지금까지 만난 누구보다 좋은 사람이 오면 선택’이에요. 1등을 고르려면 무엇이 맞아떨어져야 할까?</div>
+    <div class="flow">
+      <div><b>조건 ①</b> 1등이 38번째 이후에 와야 해요. 1~37번째에 있으면 그냥 보내 버려요.</div>
+      <div><b>조건 ②</b> 1등을 만나기 <b>전까지</b> 만난 사람 중 가장 좋은 사람이 처음 37명 안에 있어야 해요.</div>
+    </div>
+    <p>조건 ②가 왜 필요한지는 작은 예로 보면 바로 보여요. 4명 중 처음 1명만 보내는 경우(숫자가 클수록 좋은 사람)예요.</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">성공</span>3 1 4 2 &nbsp;<span class="txt">3을 보냄 → 기준 3 → 1은 못 넘음 → <b>4</b> 선택 <span class="okc">1등 ✓</span></span></div>
+      <div class="row"><span class="lbl">실패</span>1 3 4 2 &nbsp;<span class="txt">1을 보냄 → 기준 1 → <b>3</b>이 넘어서 선택 <span class="warn">1등 4를 놓침</span></span></div>
+    </div>
+    <p>실패한 쪽은 4 앞의 두 명 중 최고(3)가 보낸 구간 <b>밖</b>에 있었어요. 그 사람이 1등보다 먼저 기준을 넘어 버린 거예요. 앞사람 중 최고가 보낸 구간 안에 있으면 그 사람은 기준 역할만 하고, 1등이 올 때까지 아무도 기준을 넘지 못해요.</p>
+  </div>
+  <div class="stp" data-s="2">
+    <h3>2단계 · 1등이 50번째에 있다면</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>1등이 50번째라면 그 앞에 49명이 있어요. 이 49명 중 가장 좋은 사람은 49자리 중 어디에 있을까?</div>
+    <p>후보는 무작위 순서로 오니까, 49명 중 최고가 앉는 자리는 1~49번째 <b>어디든 똑같은 확률</b>이에요. 가능한 자리는 49개, 성공하는 자리(조건 ②)는 처음 37개예요.</p>
+    <div class="slider"><label><span>1등의 자리 k</span><b id="lMk"></b></label><input type="range" id="rMk" min="1" max="100" value="50"></div>
+    <canvas id="cMk" class="sq"></canvas>
+    <div class="legend"><span><i class="box" style="background:#6a4fb3"></i>앞사람 중 최고가 여기 있으면 성공</span><span><i class="box" style="background:#e8a89c"></i>여기 있으면 실패</span><span><i class="box" style="background:#c4572b"></i>1등</span><span><i class="box" style="background:#efe9dc"></i>상관없음</span></div>
+    <div class="calc" id="calcMk"></div>
+  </div>
+  <div class="stp" data-s="3">
+    <h3>3단계 · 1등의 자리를 바꿔 가며 일반화</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>1등이 38번째면? 100번째면? 2단계의 분수가 어떻게 바뀔까?</div>
+    <div class="tw"><table>
+      <thead><tr><th>1등의 자리 k</th><th>앞사람 수 k − 1</th><th>그중 최고가 처음 37명 안에 있을 확률</th></tr></thead>
+      <tbody>
+        <tr><td>1~37번째</td><td>—</td><td>0 &nbsp;<span class="small">1등을 보내 버림</span></td></tr>
+        <tr><td>38번째</td><td>37</td><td><span class="frac"><span>37</span><span>37</span></span> = 1 &nbsp;<span class="small">앞사람이 모두 보낸 사람</span></td></tr>
+        <tr><td>39번째</td><td>38</td><td><span class="frac"><span>37</span><span>38</span></span></td></tr>
+        <tr><td>50번째</td><td>49</td><td><span class="frac"><span>37</span><span>49</span></span> ≈ 0.755</td></tr>
+        <tr><td>100번째</td><td>99</td><td><span class="frac"><span>37</span><span>99</span></span> ≈ 0.374</td></tr>
+      </tbody>
+    </table></div>
+    <p>보내는 사람 수를 r(여기선 37, 책의 기호로는 m − 1)이라 하면, 1등이 k번째일 때 실제로 1등을 고를 확률은</p>
+    <span class="eq"><span class="frac"><span>r</span><span>k − 1</span></span> &nbsp;&nbsp;(k ≥ r + 1)</span>
+    <p>1등이 뒤에 있을수록 앞사람이 많아져서, 그중 최고가 보낸 구간 안에 있을 확률이 줄어요.</p>
+  </div>
+  <div class="stp" data-s="4">
+    <h3>4단계 · 모든 경우를 더하기</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>1등은 1~100번째 중 어디에 있을까? 각 자리일 확률은?</div>
+    <p>1등이 k번째에 있을 확률은 어느 자리든 <span class="frac"><span>1</span><span>100</span></span>이에요. ‘1등이 38번째’, ‘39번째’, ⋯는 동시에 일어날 수 없는 사건(배반사건)이니 각 경우의 확률을 더하면 돼요.</p>
+    <div class="tw"><table>
+      <thead><tr><th>곱하는 두 확률</th><th>뜻</th></tr></thead>
+      <tbody>
+        <tr><td><span class="frac"><span>1</span><span>N</span></span> = <span class="frac"><span>1</span><span>100</span></span></td><td class="l">1등이 k번째에 올 확률</td></tr>
+        <tr><td><span class="frac"><span>r</span><span>k − 1</span></span> = <span class="frac"><span>37</span><span>k − 1</span></span></td><td class="l">그때 실제로 1등을 고를 확률 (2·3단계)</td></tr>
+      </tbody>
+    </table></div>
+    <div class="calc">
+      <div class="row"><span class="lbl">하나씩</span>P = <span class="frac"><span>1</span><span>100</span></span> × <span class="frac"><span>37</span><span>37</span></span> + <span class="frac"><span>1</span><span>100</span></span> × <span class="frac"><span>37</span><span>38</span></span></div><div class="row"><span class="lbl"></span>&nbsp;&nbsp;&nbsp;+ <span class="frac"><span>1</span><span>100</span></span> × <span class="frac"><span>37</span><span>39</span></span> + ⋯ + <span class="frac"><span>1</span><span>100</span></span> × <span class="frac"><span>37</span><span>99</span></span></div>
+      <div class="row"><span class="lbl"><span class="frac"><span>37</span><span>100</span></span>로 묶기</span>P = <span class="frac"><span>37</span><span>100</span></span>(<span class="frac"><span>1</span><span>37</span></span> + <span class="frac"><span>1</span><span>38</span></span> + <span class="frac"><span>1</span><span>39</span></span> + ⋯ + <span class="frac"><span>1</span><span>99</span></span>)</div>
+      <div class="row sep"><span class="lbl">계산하면</span><span class="hi" id="mSum"></span></div>
+    </div>
+    <p>그림으로 보면, 아래 막대 하나하나가 ‘1등이 k번째일 때 성공할 확률’이에요. 100개 자리가 똑같이 일어나니, 전체 성공 확률은 <b>막대 높이의 평균</b>이에요.</p>
+    <canvas id="cMs"></canvas>
+    <div class="legend"><span><i class="box" style="background:rgba(106,79,179,.45)"></i>1등이 k번째일 때 성공 확률 <span class="frac"><span>37</span><span>k − 1</span></span></span><span><i class="d" style="border-color:#c4572b"></i>평균 = 전체 성공 확률</span></div>
+    <p>일반적으로 쓰면 이렇게 돼요.</p>
+    <span class="eq">P = <span class="frac"><span>r</span><span>N</span></span>(<span class="frac"><span>1</span><span>r</span></span> + <span class="frac"><span>1</span><span>r + 1</span></span> + ⋯ + <span class="frac"><span>1</span><span>N − 1</span></span>)</span>
+    <div class="calc">
+      <div class="row"><span class="lbl">검산</span>N = 4, r = 1: <span class="frac"><span>1</span><span>4</span></span>(1 + <span class="frac"><span>1</span><span>2</span></span> + <span class="frac"><span>1</span><span>3</span></span>) = <span class="frac"><span>1</span><span>4</span></span> × <span class="frac"><span>11</span><span>6</span></span> = <span class="hi"><span class="frac"><span>11</span><span>24</span></span></span> &nbsp;<span class="txt">위에서 24가지를 직접 센 값과 같아요 <span class="okc">✓</span></span></div>
+    </div>
+    <details class="think"><summary><b>이해도 확인</b>100명 중 처음 20명을 보냈어요. 1등이 60번째라면 1등을 고를 확률은?</summary>
+      <div class="calc">
+        <div class="row"><span class="lbl">앞사람</span>60 − 1 = 59명, 그중 최고가 처음 20명 안에 있어야 함</div>
+        <div class="row"><span class="lbl">답</span><span class="hi"><span class="frac"><span>20</span><span>59</span></span> ≈ 0.339</span></div>
+        <div class="row sep"><span class="lbl">전체 확률</span>P = <span class="frac"><span>20</span><span>100</span></span>(<span class="frac"><span>1</span><span>20</span></span> + ⋯ + <span class="frac"><span>1</span><span>99</span></span>) ≈ <span id="mQ20"></span> &nbsp;<span class="txt">37명 보낼 때보다 낮아요</span></div>
+      </div>
+    </details>
+  </div>
+  <div class="stp" data-s="5">
+    <h3>5단계 · 분수의 합을 대수로</h3>
+    <div class="ask"><b>먼저 생각해 보기</b><span class="frac"><span>1</span><span>j</span></span>를 잔뜩 더한 값은 어떤 넓이와 비슷할까?</div>
+    <p><span class="frac"><span>1</span><span>j</span></span>을 폭 1인 막대로 세우면 곡선 y = <span class="frac"><span>1</span><span>t</span></span> 아래 넓이와 거의 같아요. 그 넓이가 바로 자연대수예요.</p>
+    <span class="eq"><span class="frac"><span>1</span><span>m − 1</span></span> + ⋯ + <span class="frac"><span>1</span><span>N − 1</span></span> ≈ log<sub>e</sub> N − log<sub>e</sub>(m − 1) = log<sub>e</sub> <span class="frac"><span>N</span><span>m − 1</span></span></span>
+    <p>그냥 보내는 사람의 비율을 x = <span class="frac"><span>r</span><span>N</span></span>로 두면 (r = m − 1)</p>
+    <span class="eq">P ≈ x × log<sub>e</sub> <span class="frac"><span>1</span><span>x</span></span> = −x log<sub>e</sub> x</span>
+    <div class="calc" id="mEx"></div>
+  </div>
+  <div class="stp" data-s="6">
+    <h3>6단계 · 가장 큰 곳 찾기</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>f(x) = −x log<sub>e</sub> x는 어디서 가장 클까?</div>
+    <div class="calc">
+      <div class="row"><span class="lbl">미분</span>f′(x) = −log<sub>e</sub> x − x × <span class="frac"><span>1</span><span>x</span></span> = −log<sub>e</sub> x − 1</div>
+      <div class="row"><span class="lbl">f′(x) = 0</span>log<sub>e</sub> x = −1 &nbsp;→&nbsp; <span class="hi">x = <span class="frac"><span>1</span><span>e</span></span> ≈ 0.368</span></div>
+      <div class="row sep"><span class="lbl">그때 확률</span>f(<span class="frac"><span>1</span><span>e</span></span>) = −<span class="frac"><span>1</span><span>e</span></span> × (−1) = <span class="hi"><span class="frac"><span>1</span><span>e</span></span> ≈ 0.368</span></div>
+    </div>
+    <p>보내는 사람의 비율도 <span class="frac"><span>1</span><span>e</span></span>, 성공 확률도 <span class="frac"><span>1</span><span>e</span></span>. 같은 수가 두 번 나와요. 책의 m = <span class="frac"><span>N</span><span>e</span></span>은 ‘처음 약 <span class="frac"><span>N</span><span>e</span></span>명을 보낸다’는 뜻으로 읽으면 돼요. N이 크면 한 명 차이는 거의 상관없어요.</p>
+  </div>
+  <div class="navrow"><button id="bMprev">← 이전 단계</button><span class="small" id="scM"></span><button class="primary" id="bMnext">다음 단계 →</button></div>
+
+  <details class="think"><summary><b>먼저 생각해 보기</b>이 전략으로 끝까지 아무도 못 고를 확률은?</summary>
+    <p>1등이 그냥 보낸 처음 m − 1명 안에 있으면 아무도 기준을 넘지 못해요. 그 확률은 <span class="frac"><span>m − 1</span><span>N</span></span> ≈ <span class="frac"><span>1</span><span>e</span></span> ≈ 37%예요. 1등을 고를 확률과 거의 같아요. 위 시뮬레이션의 회색 결과가 그 경우예요.</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>후보가 1만 명이면 성공 확률은 0에 가까워질까?</summary>
+    <p>아니에요. 무작정 한 명을 고르면 <span class="frac"><span>1</span><span>N</span></span>이라 0으로 가지만, 이 전략은 N이 아무리 커도 약 37%를 지켜요. 위 그래프에서 N을 늘려 보세요. 가장 높은 막대가 늘 0.37 근처예요.</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>(책 밖 이야기) 케플러는 정말 이렇게 골랐을까?</summary>
+    <p>케플러는 첫 부인과 사별한 뒤 여러 후보를 만나 보고 재혼했다는 편지를 남겼어요. 11명을 만난 뒤 5번째 후보와 결혼했다고 전해져서, 사실 이 전략과 딱 맞지는 않아요. 이 문제가 수학으로 정리된 것은 20세기의 일이에요. 책의 말은 ‘이 전략을 이용했다고 한다’는 전해지는 이야기로 읽으면 좋아요.</p>
+  </details>
+  <div class="key"><b>여기서도 대수와 e</b>: 분수를 잔뜩 더하면 자연대수가 되고(3단계), 자연대수가 −1이 되는 곳이 <span class="frac"><span>1</span><span>e</span></span>이에요(4단계). 복리와 전혀 다른 문제인데 같은 수가 나와요.</div>
+</section>
+<div class="navrow"><button data-go="double">← 이전</button><button data-go="summary">다음: 정리 →</button></div>
+</div>
+
+<!-- ============ TAB 8 ============ -->
+<div class="tab" id="t-summary">
+<section>
+  <h2>개념이 이어지는 길</h2>
+  <div class="chain">
+    <div class="node"><b>10의 거듭제곱 하나로</b> · 5.2 × 10¹⁴ = 10<sup>14.72</sup><br><span class="small">지수는 시행착오로 범위를 좁혀 찾는다</span></div>
+    <div class="arr">↓ 지수법칙을 쓰면</div>
+    <div class="node"><b>곱셈이 덧셈으로</b> · 1.13<sup>100</sup> ≈ 10<sup>0.053 × 100</sup><br><span class="small">곱셈은 덧셈, 나눗셈은 뺄셈, 거듭제곱은 곱셈 한 번</span></div>
+    <div class="arr">↓ 지수를 찾는 함수에 이름을 붙이면</div>
+    <div class="node"><b>대수함수 log</b> · x → 10<sup>x</sup>의 역함수<br><span class="small">계산자, 천문학자의 수명 2배, 케플러 제3법칙</span></div>
+    <div class="arr">↓ 복리를 한없이 쪼개면</div>
+    <div class="node"><b>네이피어의 수 e</b> · (1 + 1 ÷ n)<sup>n</sup> → 2.71828⋯<br><span class="small">밑이 e인 자연대수에서 log<sub>e</sub>(1 + ε) ≈ ε</span></div>
+    <div class="arr">↓ 예금에 쓰면</div>
+    <div class="node"><b>2배가 되는 연수</b> · n × R ≈ 69.315<br><span class="small">금융 자문가의 72의 법칙</span></div>
+    <div class="arr">↓ 복리 밖에서도</div>
+    <div class="node"><b>결혼 상대 고르기</b> · 처음 약 N ÷ e명은 보내기<br><span class="small">성공 확률도 1 ÷ e ≈ 0.368</span></div>
+  </div>
+  <h3>고등학교 수학과 만나는 곳</h3>
+  <div class="tw"><table>
+    <thead><tr><th>이 단원의 개념</th><th>고등학교 수학</th></tr></thead>
+    <tbody>
+      <tr><td class="l">10의 거듭제곱, 지수법칙</td><td class="l">지수 (수학Ⅰ)</td></tr>
+      <tr><td class="l">범위를 반씩 좁혀 지수 찾기</td><td class="l">사잇값 정리 (수학Ⅱ)</td></tr>
+      <tr><td class="l">log는 10<sup>x</sup>의 역함수, 그래프의 대칭</td><td class="l">역함수 (수학), 로그함수 (수학Ⅰ)</td></tr>
+      <tr><td class="l">계산자, 대수표</td><td class="l">상용로그 (수학Ⅰ)</td></tr>
+      <tr><td class="l">반년·한 달마다 다시 맡기기</td><td class="l">복리, 원리합계 (경제수학)</td></tr>
+      <tr><td class="l">(1 + 1 ÷ n)<sup>n</sup> → e</td><td class="l">수열의 극한, e의 정의 (미적분)</td></tr>
+      <tr><td class="l">log<sub>e</sub>(1 + ε) ≈ ε</td><td class="l">지수·로그함수의 극한과 미분 (미적분)</td></tr>
+      <tr><td class="l">72의 법칙</td><td class="l">복리와 근사 (경제수학)</td></tr>
+      <tr><td class="l">24가지 순서를 모두 세기</td><td class="l">순열, 수학적 확률 (확률과 통계)</td></tr>
+      <tr><td class="l">1 + 1 ÷ 2 + ⋯ ≈ log<sub>e</sub></td><td class="l">정적분과 넓이 (미적분)</td></tr>
+      <tr><td class="l">−x log<sub>e</sub> x가 가장 큰 곳</td><td class="l">로그함수의 미분, 최댓값 (미적분)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>생각해 볼 질문</h3>
+  <details class="think"><summary><b>Q1</b>2<sup>10</sup> = 1024 ≈ 10³을 이용하면 log₁₀ 2는 대략 얼마일까?</summary>
+    <div class="calc"><div class="row"><span class="lbl">양변에 log₁₀</span>10 × log₁₀ 2 ≈ 3 &nbsp;→&nbsp; log₁₀ 2 ≈ <span class="hi">0.3</span> &nbsp;<span class="txt">(실제 0.30103)</span></div></div>
+    <p>컴퓨터에서 1024바이트를 ‘킬로’라 부르는 것도 같은 근사예요.</p>
+  </details>
+  <details class="think"><summary><b>Q2</b>1.13<sup>100</sup>은 몇 자리 정수일까?</summary>
+    <div class="calc"><div class="row"><span class="lbl">지수</span>log₁₀ 1.13<sup>100</sup> = 100 × 0.05308 ≈ 5.308 &nbsp;→&nbsp; 10<sup>5</sup>과 10<sup>6</sup> 사이</div>
+    <div class="row"><span class="lbl">실제</span><span id="q2v"></span> &nbsp;<span class="okc">6자리</span></div></div>
+  </details>
+  <details class="think"><summary><b>Q3</b>연리 100%를 1초마다 복리로 해도 e배를 넘지 못하는 이유를 log로 설명하면?</summary>
+    <p>n × log<sub>e</sub>(1 + <span class="frac"><span>1</span><span>n</span></span>) &lt; n × <span class="frac"><span>1</span><span>n</span></span> = 1이므로 (1 + <span class="frac"><span>1</span><span>n</span></span>)<sup>n</sup> &lt; e예요. 5탭과 6탭이 한 문장으로 이어져요.</p>
+  </details>
+  <details class="think"><summary><b>Q4</b>물가가 해마다 3%씩 오르면 돈의 가치가 반이 되는 데 몇 년일까?</summary>
+    <div class="calc"><div class="row"><span class="lbl">72의 법칙</span><span class="frac"><span>72</span><span>3</span></span> = 24년 &nbsp;<span class="txt">정확한 값 log<sub>e</sub> 2 ÷ log<sub>e</sub> 1.03 ≈ 23.4년</span></div></div>
+  </details>
+  <div class="note">책에서 짚을 점: 98쪽 log<sub>e</sub> 2 ≈ 0.69351은 0.69315의 오타. 91쪽 10<sup>2.7</sup>은 0.053 × 50 = 2.65를 반올림한 값. 90쪽의 P(50, 100)은 100원을 만들(이길) 확률이고, 99.75%는 그 반대인 파산 확률이에요.</div>
+</section>
+<div class="navrow"><button data-go="match">← 이전</button><button data-go="find">처음으로 ↺</button></div>
+</div>
+</main>
+
+<script>
+{
+const DPR=Math.min(window.devicePixelRatio||1,2),PAD=14;
+const $=id=>document.getElementById(id);
+const ON='#c4572b',POS='#6a4fb3',OFF='#2f5d9e',INK='#1f2328',OK='#2f8f5b',MUT='#5b6370',NEG='#c23b3b';
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fit(cv,ratio){const w=cv.clientWidth||600,h=Math.round(w*ratio);cv.style.height=h+'px';cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const ctx=cv.getContext('2d');ctx.setTransform(DPR,0,0,DPR,0,0);return{ctx,W:w,H:h}}
+function frame(ctx,W,H,xr,yr,o){o=o||{};const L=o.L??PAD,R=W-(o.R??PAD),T=o.T??PAD,B=H-(o.B??PAD);
+  const X=x=>L+(x-xr[0])/(xr[1]-xr[0])*(R-L),Y=y=>B-(y-yr[0])/(yr[1]-yr[0])*(B-T);
+  if(!o.noaxis){ctx.strokeStyle='rgba(31,35,40,.3)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(L,T);ctx.lineTo(L,B);ctx.lineTo(R,B);ctx.stroke()}
+  return{X,Y,L,R,T,B}}
+function txt(ctx,x,y,s,col,font,align){ctx.font=font||'12px Noto Sans KR';ctx.fillStyle=col;ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(s,x,y);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+function dot(ctx,x,y,r,fill,stroke){ctx.beginPath();ctx.arc(x,y,r,0,7);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.6;ctx.stroke()}}
+function line(ctx,x0,y0,x1,y1,col,lw,dash){ctx.strokeStyle=col;ctx.lineWidth=lw||1;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.setLineDash([])}
+function curve(ctx,F,fn,a,b,col,lw,dash){ctx.strokeStyle=col;ctx.lineWidth=lw||2;ctx.setLineDash(dash||[]);ctx.beginPath();let pen=false;for(let i=0;i<=300;i++){const x=a+(b-a)*i/300,y=fn(x);if(!isFinite(y)){pen=false;continue}const X=F.X(x),Y=F.Y(y);pen?ctx.lineTo(X,Y):ctx.moveTo(X,Y);pen=true}ctx.stroke();ctx.setLineDash([])}
+const FR=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const nf=(v,d)=>v.toFixed(d).replace('-','−');
+const cm=v=>Math.round(v).toLocaleString('ko-KR');
+const SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+const supS=n=>String(n).split('').map(c=>SUP[c]).join('');
+function sci(v,d){if(v===0)return '0';const k=Math.floor(Math.log10(Math.abs(v))+1e-12),m=v/10**k;if(k>=-2&&k<=4)return nf(v,Math.max(0,(d??3)-k));return `${nf(m,d??2)} × 10<sup>${String(k).replace('-','−')}</sup>`}
+function presetBind(id,list,label,apply,isOn){$(id).innerHTML=list.map((q,i)=>`<button data-i="${i}">${label(q)}</button>`).join('');
+  $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)apply(list[+b.dataset.i])});
+  return()=>$(id).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',isOn(list[i])))}
+const gcd=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};
+function dy(x){for(let s=0;s<=4;s++){const den=2**s,num=Math.round(x*den);if(Math.abs(num/den-x)<1e-12){if(s===0)return String(num);const g=gcd(num,den);return FR(num/g,den/g)}}return nf(x,5)}
+
+// ================= TAB 1 =================
+const T1={y:5.2,lo:0,hi:1,st:[],k:14};
+const on1=presetBind('pre1',[5.2,2,3,1.13,7,9.9],v=>String(v),v=>{T1.y=v;$('in1').value=v;reset1();draw1()},v=>v===T1.y);
+function reset1(){T1.lo=0;T1.hi=1;T1.st=[]}
+function step1(){if(T1.st.length>=20)return;const{lo,hi,y}=T1,mid=(lo+hi)/2,A=10**lo,B=10**hi,v=Math.sqrt(A*B);T1.st.push({lo,hi,mid,A,B,v,small:v<y});if(v<y)T1.lo=mid;else T1.hi=mid}
+$('in1').addEventListener('input',()=>{const v=+$('in1').value;if(v>1&&v<10){T1.y=v;reset1();draw1()}});
+$('b1step').onclick=()=>{step1();draw1()};
+$('b1ten').onclick=()=>{for(let i=0;i<10;i++)step1();draw1()};
+$('b1reset').onclick=()=>{reset1();draw1()};
+$('r1k').oninput=function(){T1.k=+this.value;draw1b()};
+function draw1(){
+  on1();const{y,lo,hi,st}=T1,n=st.length,lg=Math.log10(y);
+  const{ctx,W,H}=fit($('c1'),0.3),L=20,R=W-20,X=x=>L+x*(R-L),ay=H*0.55;
+  ctx.fillStyle='rgba(106,79,179,.28)';ctx.fillRect(X(lo),ay-14,X(hi)-X(lo),28);
+  line(ctx,L,ay,R,ay,INK,1.5);
+  for(let k=1;k<=10;k++){const x=X(Math.log10(k));line(ctx,x,ay-8,x,ay,INK,1);if(W>420||k<=3||k===5||k===10)txt(ctx,x,ay-22,String(k),MUT,'12px Times New Roman','center')}
+  [0,.25,.5,.75,1].forEach(v=>{const x=X(v);line(ctx,x,ay,x,ay+8,INK,1);txt(ctx,x,ay+20,String(v),MUT,'12px Times New Roman','center')});
+  txt(ctx,L,12,'10ˣ의 값',MUT,'11px Noto Sans KR');txt(ctx,L,H-10,'x',MUT,'italic 12px Times New Roman');
+  st.forEach((s,i)=>dot(ctx,X(s.mid),ay,i===n-1?5:3.2,i===n-1?INK:'#8a8378','#fff'));
+  const tx=X(lg);ctx.fillStyle=ON;ctx.beginPath();ctx.moveTo(tx,ay-30);ctx.lineTo(tx-6,ay-42);ctx.lineTo(tx+6,ay-42);ctx.closePath();ctx.fill();
+  txt(ctx,tx,ay-50,String(y),ON,'700 12px Times New Roman','center');
+  $('tb1').innerHTML=n?st.map((s,i)=>`<tr class="${i===n-1?'cur':''}"><td>${i+1}</td><td>${dy(s.lo)} &lt; x &lt; ${dy(s.hi)}</td><td>${dy(s.mid)}</td><td>${nf(s.v,4)}</td><td>${s.small?'작다 → 오른쪽':'크다 → 왼쪽'}</td></tr>`).join(''):`<tr><td colspan="5" class="small">아직 시작 전이에요. 0 &lt; x &lt; 1</td></tr>`;
+  const est=(lo+hi)/2;
+  $('calc1').innerHTML=`<div class="row"><span class="lbl">지금 구간</span>${dy(lo)} &lt; x &lt; ${dy(hi)} &nbsp;<span class="txt">폭 ${n<=4?FR(1,2**n):nf(hi-lo,6)}</span></div>`+
+    (n?`<div class="row"><span class="lbl">마지막 계산</span>10<sup>${nf(st[n-1].mid,5)}</sup> = √(${nf(st[n-1].A,4)} × ${nf(st[n-1].B,4)}) ≈ ${nf(st[n-1].v,4)} &nbsp;<span class="txt">양 끝 값의 곱의 제곱근</span></div>`:'')+
+    `<div class="row"><span class="lbl">어림값</span>x ≈ <span class="hi">${nf(est,n>6?4:3)}</span> &nbsp;<span class="txt">구간의 가운데</span></div>`+
+    `<div class="row"><span class="lbl">대수로 바로</span>log₁₀ ${y} = ${nf(lg,6)}</div>`;
+  const s1=$('s1');
+  if(!n){s1.className='status';s1.innerHTML=`5.2가 1과 10의 가운데쯤이어도 x는 0.5가 아니에요. 위 눈금을 보면 5는 오른쪽에 치우쳐 있어요. ‘반으로 좁히기’를 눌러 보세요.`}
+  else if(hi-lo<0.005){s1.className='status good';s1.innerHTML=`${n}번 만에 소수 둘째 자리까지 확정됐어요: x ≈ <b>${nf(est,2)}</b>. 한 번 좁힐 때마다 폭이 절반이 되니, 폭을 0.01보다 작게 하려면 7번(128분의 1), 0.005보다 작게 하려면 8번이면 돼요.`}
+  else{s1.className='status';s1.innerHTML=`${n}번 좁혔어요. 구간 폭은 ${n<=4?FR(1,2**n):nf(hi-lo,4)}이에요. 위 눈금이 왼쪽에 촘촘하고 오른쪽에 성긴 것이 보이나요? 이 간격이 바로 대수의 눈금이에요.`}
+  draw1b();
+}
+function draw1b(){const{y,lo,hi,k}=T1,x=T1.st.length?(lo+hi)/2:Math.log10(y);$('l1k').textContent='k = '+k;
+  $('calc1b').innerHTML=`<div class="row"><span class="lbl">하나로 묶기</span>${y} × 10<sup>${k}</sup> = 10<sup>${nf(x,2)}</sup> × 10<sup>${k}</sup> = 10<sup>${nf(x,2)} + ${k}</sup> = <span class="hi">10<sup>${nf(x+k,2)}</sup></span></div>`+
+  (y===5.2&&k===14?`<div class="row"><span class="txt">책 90쪽: 일본의 실질 GDP 5.2 × 10¹⁴엔 = 10<sup>14.72</sup>엔</span></div>`:'')}
+
+// ================= TAB 2 =================
+const T2={n:100},LG113=Math.log10(1.13),RX=0.53/0.47;
+const on2=presetBind('pre2',[2,10,50,100],n=>n+'번',n=>{T2.n=n;$('r2n').value=n;draw2()},n=>n===T2.n);
+$('r2n').oninput=function(){T2.n=+this.value;draw2()};
+function draw2(){
+  on2();const n=T2.n,E=0.053*n,ip=Math.floor(E+1e-9),fp=E-ip,m=10**fp,real=1.13**n;
+  $('l2n').textContent=n+'번';
+  const{ctx,W,H}=fit($('c2'),0.34),L=22,R=W-22,X=x=>L+x/5.6*(R-L),ay=H*0.62;
+  line(ctx,L,ay,R,ay,INK,1.5);
+  const PW=['1','10','10²','10³','10⁴','10⁵'];
+  for(let k=0;k<=5;k++){const x=X(k);line(ctx,x,ay-9,x,ay+6,INK,1.2);txt(ctx,x,ay-20,PW[k],INK,'600 12px Times New Roman','center');txt(ctx,x,ay+18,String(k),MUT,'12px Times New Roman','center');
+    if(k<5)for(let j=2;j<=9;j++){const xx=X(k+Math.log10(j));line(ctx,xx,ay-4,xx,ay,'#bdb5a8',1)}}
+  txt(ctx,R,ay+18,'지수',MUT,'11px Noto Sans KR','right');
+  const hw=X(0.053)-X(0);
+  for(let i=0;i<n;i++){const x0=X(0.053*i),x1=x0+hw;ctx.strokeStyle=i===n-1?ON:'rgba(196,87,43,.55)';ctx.lineWidth=i===n-1?2:1.2;ctx.beginPath();ctx.moveTo(x0,ay);ctx.quadraticCurveTo((x0+x1)/2,ay-Math.max(10,hw*1.2),x1,ay);ctx.stroke()}
+  dot(ctx,X(E),ay,5,ON,'#fff');
+  txt(ctx,clamp(X(E),L+40,R-40),H-10,`지수 ${nf(E,3)}`,ON,'700 12px Noto Sans KR','center');
+  $('calc2').innerHTML=`<div class="row"><span class="lbl">한 번</span>1.13 ≈ 10<sup>0.053</sup> &nbsp;<span class="txt">(log₁₀ 1.13 = ${nf(LG113,6)})</span></div>`+
+    `<div class="row"><span class="lbl">${n}번</span>1.13<sup>${n}</sup> ≈ (10<sup>0.053</sup>)<sup>${n}</sup> = 10<sup>0.053 × ${n}</sup> = 10<sup>${nf(E,3)}</sup></div>`+
+    `<div class="row"><span class="lbl">나눠 읽기</span>10<sup>${nf(E,3)}</sup> = 10<sup>${nf(fp,3)}</sup> × 10<sup>${ip}</sup> ≈ <span class="hi">${nf(m,2)} × 10<sup>${ip}</sup></span></div>`+
+    `<div class="row sep"><span class="lbl">실제로 곱하면</span>1.13<sup>${n}</sup> = ${real<1e5?nf(real,2):cm(real)}</div>`;
+  $('s2').className='status good';
+  $('s2').innerHTML=`곱셈 ${n-1}번 대신 <b>곱셈 한 번</b>(0.053 × ${n})으로 끝났어요. 남은 일은 10<sup>${nf(fp,3)}</sup> ≈ ${nf(m,2)}를 대수표나 계산자에서 거꾸로 찾는 것뿐이에요. 같은 보폭으로 걸으니 위 눈금의 실제 크기는 걸음마다 1.13배씩 커져요.`;
+}
+{const a50=RX**50,a100=RX**100;
+ $('calc2b').innerHTML=`<div class="row"><span class="lbl">책 91쪽</span>1.13<sup>50</sup> ≈ 10<sup>2.7</sup> ≈ 5.0 × 10², &nbsp;1.13<sup>100</sup> ≈ 10<sup>5.3</sup> ≈ 2.0 × 10<sup>5</sup></div>`+
+  `<div class="row"><span class="lbl">대입</span>P(50, 100) ≈ ${FR('1 − 500','1 − 200000')} ≈ <span class="hi">0.0025</span> &nbsp;<span class="txt">이기고 돌아갈 확률 0.25%</span></div>`+
+  `<div class="row sep"><span class="lbl">정확히</span>q ÷ p = ${FR('0.53','0.47')} = ${nf(RX,5)}, &nbsp;P = ${FR('1 − '+nf(a50,1),'1 − '+cm(a100))} ≈ ${nf((1-a50)/(1-a100),5)}</div>`+
+  `<div class="row"><span class="lbl">파산</span>1 − 0.0025 = <span class="warn">0.9975</span> &nbsp;<span class="txt">99.75%로 파산</span></div>`;
+ $('calc2c').innerHTML=`<div class="row"><span class="lbl">반올림 오차</span>0.053 − ${nf(LG113,6)} ≈ −0.00008</div>`+
+  `<div class="row"><span class="lbl">100배</span>지수 오차 ≈ −0.008 &nbsp;→&nbsp; 10<sup>−0.008</sup> ≈ 0.98</div>`+
+  `<div class="row"><span class="lbl">비교</span>10<sup>5.3</sup> ≈ ${cm(10**5.3)}, &nbsp;1.13<sup>100</sup> ≈ ${cm(1.13**100)}</div>`;
+ $('q2v').textContent='1.13¹⁰⁰ ≈ '+cm(1.13**100);}
+
+// ================= TAB 3 =================
+const T3={a:1,b:0.05,y:10**0.053};
+$('r3a').oninput=function(){T3.a=+this.value;draw3m()};
+$('r3b').oninput=function(){T3.b=+this.value/100;draw3m()};
+$('r3y').oninput=function(){T3.y=10**(+this.value/1000);draw3()};
+const on3=presetBind('pre3',[{v:0.1,l:'0.1'},{v:1,l:'1'},{v:1.13,l:'1.13'},{v:2,l:'2'},{v:Math.sqrt(10),l:'√10'}],o=>o.l,o=>{T3.y=o.v;$('r3y').value=Math.round(Math.log10(o.v)*1000);draw3()},o=>Math.abs(o.v-T3.y)<1e-3);
+function draw3m(){const{a,b}=T3;$('l3a').textContent=String(a).replace('-','−');$('l3b').textContent=nf(b,2);
+  const V=v=>`<span class="v">${v}</span>`,Fn=(s,c)=>`<span class="f" style="background:${c}">${s}</span>`,A='<span class="a">→</span>';
+  $('m3a').innerHTML=V(String(a).replace('-','−'))+A+Fn('3을 더하기',ON)+A+V(String(a+3).replace('-','−'))+A+Fn('3을 빼기 (역함수)',OFF)+A+V(String(a).replace('-','−'));
+  const p=10**b;$('m3b').innerHTML=V(nf(b,2))+A+Fn('10의 거듭제곱',ON)+A+V(p<1000?nf(p,4):cm(p))+A+Fn('log₁₀ (역함수)',OFF)+A+V(nf(b,2))}
+function draw3(){
+  on3();const y=T3.y,a=Math.log10(y);$('l3y').textContent=nf(y,4);
+  const{ctx,W,H}=fit($('c3'),1),r=[-1.6,3.6],F=frame(ctx,W,H,r,r,{L:16,R:16,T:16,B:16,noaxis:true});
+  for(let v=-1;v<=3;v++){line(ctx,F.X(v),F.T,F.X(v),F.B,'#efe9dc',1);line(ctx,F.L,F.Y(v),F.R,F.Y(v),'#efe9dc',1)}
+  line(ctx,F.X(0),F.T,F.X(0),F.B,'rgba(31,35,40,.45)',1.2);line(ctx,F.L,F.Y(0),F.R,F.Y(0),'rgba(31,35,40,.45)',1.2);
+  for(let v=1;v<=3;v++){txt(ctx,F.X(v),F.Y(0)+12,String(v),MUT,'11px Times New Roman','center');txt(ctx,F.X(0)-8,F.Y(v),String(v),MUT,'11px Times New Roman','right')}
+  txt(ctx,F.X(-1),F.Y(0)+12,'−1',MUT,'11px Times New Roman','center');
+  curve(ctx,F,x=>x,-1.6,3.6,'#8a8378',1.3,[5,4]);
+  ctx.save();ctx.beginPath();ctx.rect(F.L,F.T,F.R-F.L,F.B-F.T);ctx.clip();
+  curve(ctx,F,x=>10**x,-1.6,Math.log10(3.6),ON,2.4);curve(ctx,F,x=>Math.log10(x),0.024,3.6,OFF,2.4);ctx.restore();
+  const P=[F.X(a),F.Y(y)],Q=[F.X(y),F.Y(a)];
+  line(ctx,P[0],P[1],Q[0],Q[1],POS,1.4,[3,3]);
+  line(ctx,P[0],P[1],P[0],F.Y(0),'rgba(196,87,43,.4)',1,[2,3]);line(ctx,Q[0],Q[1],Q[0],F.Y(0),'rgba(47,93,158,.4)',1,[2,3]);
+  dot(ctx,P[0],P[1],6,ON,'#fff');dot(ctx,Q[0],Q[1],6,OFF,'#fff');
+  txt(ctx,P[0]-9,P[1]-12,'P',ON,'700 14px Times New Roman','right');txt(ctx,Q[0]+9,Q[1]+12,'Q',OFF,'700 14px Times New Roman');
+  txt(ctx,F.X(0.25),F.Y(3.3),'y = 10ˣ',ON,'italic 700 13px Times New Roman');txt(ctx,F.X(2.5),F.Y(0.6),'y = log₁₀ x',OFF,'italic 700 13px Times New Roman');
+  $('calc3').innerHTML=`<div class="row"><span class="lbl">P (10<sup>x</sup> 위)</span>(${nf(a,4)}, ${nf(y,4)}) &nbsp;<span class="txt">10<sup>${nf(a,4)}</sup> = ${nf(y,4)}</span></div>`+
+    `<div class="row"><span class="lbl">Q (log 위)</span>(${nf(y,4)}, ${nf(a,4)}) &nbsp;<span class="txt">log₁₀ ${nf(y,4)} = ${nf(a,4)}</span></div>`;
+  const s=$('s3');s.className='status';
+  s.innerHTML=Math.abs(y-1)<1e-3?'10⁰ = 1이라 log₁₀ 1 = 0이에요. 두 곡선이 각각 축과 만나는 점 (0, 1)과 (1, 0)이 거울에 비친 짝이에요.':
+    y<1?`1보다 작은 수의 대수는 음수예요. ${nf(y,4)} = 10<sup>${nf(a,3)}</sup>이니까요.`:
+    Math.abs(y-Math.sqrt(10))<1e-3?'√10 = 10<sup>0.5</sup>, 1탭에서 처음 시험해 본 가운데 점이에요. log₁₀ √10 = 0.5.':
+    `P와 Q는 x와 y가 서로 바뀐 점이라 점선 y = x에 대해 대칭이에요. 역함수의 그래프는 언제나 이렇게 y = x에 비친 모양이에요.`;
+}
+
+// ================= TAB 4 =================
+const T4={a:2,b:3};
+const on4=presetBind('pre4',[[2,3],[2.5,4],[Math.sqrt(10),Math.sqrt(10)],[7,8],[1.13,1.13]],o=>`${o[0]===Math.sqrt(10)?'√10':o[0]} × ${o[1]===Math.sqrt(10)?'√10':o[1]}`,o=>{T4.a=o[0];T4.b=o[1];$('r4a').value=Math.round(Math.log10(o[0])*1000);$('r4b').value=Math.round(Math.log10(o[1])*1000);draw4()},o=>Math.abs(o[0]-T4.a)<1e-3&&Math.abs(o[1]-T4.b)<1e-3);
+$('r4a').oninput=function(){T4.a=10**(+this.value/1000);draw4()};
+$('r4b').oninput=function(){T4.b=10**(+this.value/1000);draw4()};
+const sig=v=>v>=10?nf(v,v>=100?0:1):nf(v,v<1.5?3:2);
+function draw4(){
+  on4();const{a,b}=T4,la=Math.log10(a),lb=Math.log10(b),p=a*b;$('l4a').textContent=sig(a);$('l4b').textContent=sig(b);
+  const{ctx,W,H}=fit($('c4'),0.36),L=16,R=W-16,D=(R-L)/2,h=Math.min(46,H*0.3),y0=H*0.18,y1=y0+h,y2=y1+h,off=L+la*D,sm=W<480;
+  ctx.fillStyle='#fff8ea';ctx.fillRect(off,y0,D,h);ctx.strokeStyle='#b5731b';ctx.lineWidth=1.4;ctx.strokeRect(off,y0,D,h);
+  ctx.fillStyle='#f3efe7';ctx.fillRect(L,y1,R-L,h);ctx.strokeStyle=INK;ctx.strokeRect(L,y1,R-L,h);
+  for(let k=1;k<=10;k++){const x=off+Math.log10(k)*D;line(ctx,x,y1-12,x,y1,INK,1.1);if(!sm||[1,2,3,5,10].includes(k))txt(ctx,x,y1-20,String(k),'#8a5a12','12px Times New Roman','center');if(k<10){const xh=off+Math.log10(k+.5)*D;line(ctx,xh,y1-6,xh,y1,'#8a8378',1)}}
+  for(let d=0;d<2;d++)for(let k=1;k<=9;k++){const x=L+(d+Math.log10(k))*D,v=k*10**d;line(ctx,x,y1,x,y1+12,INK,1.1);if(!sm||[1,2,5].includes(k))txt(ctx,x,y1+22,String(v),MUT,'12px Times New Roman','center');const xh=L+(d+Math.log10(k+.5))*D;line(ctx,xh,y1,xh,y1+6,'#8a8378',1)}
+  line(ctx,R,y1,R,y1+12,INK,1.1);txt(ctx,R-2,y1+22,'100',MUT,'12px Times New Roman','right');
+  ctx.strokeStyle=POS;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(L,y2+8);ctx.lineTo(off,y2+8);ctx.stroke();
+  ctx.strokeStyle='#b5731b';ctx.beginPath();ctx.moveTo(off,y0-6);ctx.lineTo(off+lb*D,y0-6);ctx.stroke();
+  const cx=L+(la+lb)*D;line(ctx,cx,y0-12,cx,y2+14,ON,2.2);
+  txt(ctx,(L+off)/2,y2+20,'log a',POS,'italic 12px Times New Roman','center');txt(ctx,off+lb*D/2,y0-16,'log b',"#8a5a12",'italic 12px Times New Roman','center');
+  txt(ctx,clamp(cx,L+30,R-30),H-8,'a × b ≈ '+sig(p),ON,'700 13px Times New Roman','center');
+  $('calc4').innerHTML=`<div class="row"><span class="lbl">길이 더하기</span>log₁₀ ${sig(a)} + log₁₀ ${sig(b)} = ${nf(la,4)} + ${nf(lb,4)} = ${nf(la+lb,4)}</div>`+
+    `<div class="row"><span class="lbl">눈금 읽기</span>10<sup>${nf(la+lb,4)}</sup> = <span class="hi">${sig(p)}</span></div>`+
+    `<div class="row"><span class="lbl">직접 곱하면</span>${sig(a)} × ${sig(b)} = ${nf(p,4)}</div>`;
+  $('s4').className='status good';
+  $('s4').innerHTML=`위 자의 1을 아래 자의 ${sig(a)}에 맞추고, 위 자의 ${sig(b)} 바로 아래를 읽으면 곱 ${sig(p)}예요. 자 두 개로 <b>길이를 더했을 뿐</b>인데 곱셈이 됐어요. 눈으로 읽으니 세 자리 정도까지 정확해요.`;
+}
+const PL=[['수성',0.387,0.241],['금성',0.723,0.615],['지구',1,1],['화성',1.524,1.881],['목성',5.203,11.86],['토성',9.537,29.46]];
+function draw4k(){
+  const{ctx,W,H}=fit($('c4k'),0.6),F=frame(ctx,W,H,[-0.55,1.15],[-0.8,1.6],{L:40,B:28,R:18});
+  [0.5,1,2,5,10].forEach(v=>{const x=F.X(Math.log10(v));line(ctx,x,F.T,x,F.B,'#efe9dc',1);txt(ctx,x,F.B+12,String(v),MUT,'11px Times New Roman','center')});
+  [0.2,0.5,1,2,5,10,20].forEach(v=>{const y=F.Y(Math.log10(v));line(ctx,F.L,y,F.R,y,'#efe9dc',1);txt(ctx,F.L-6,y,String(v),MUT,'11px Times New Roman','right')});
+  curve(ctx,F,x=>1.5*x,-0.55,1.1,POS,1.8,[6,4]);
+  PL.forEach(([n,a,T])=>{const x=F.X(Math.log10(a)),y=F.Y(Math.log10(T));dot(ctx,x,y,5,ON,'#fff');txt(ctx,x-8,y-10,n,INK,'600 12px Noto Sans KR','right')});
+  txt(ctx,F.R,F.B-10,'궤도 크기 a (천문단위) →',MUT,'11px Noto Sans KR','right');txt(ctx,F.L+6,F.T+6,'↑ 공전주기 T (년)',MUT,'11px Noto Sans KR');
+  const s=(Math.log10(29.46)-Math.log10(0.241))/(Math.log10(9.537)-Math.log10(0.387));
+  $('calc4k').innerHTML=`<div class="row"><span class="lbl">기울기</span>${FR('log 29.46 − log 0.241','log 9.537 − log 0.387')} ≈ <span class="hi">${nf(s,3)}</span> &nbsp;<span class="txt">수성과 토성으로</span></div>`+
+    `<div class="row"><span class="lbl">직선의 식</span>log T = ${FR(3,2)} × log a &nbsp;→&nbsp; <span class="hi">T² = a³</span> &nbsp;<span class="txt">성질 ① (6탭)</span></div>`;
+}
+
+// ================= TAB 5 =================
+const P5=[{n:1,l:'1년'},{n:2,l:'반년'},{n:12,l:'한 달'},{n:365,l:'1일'},{n:8760,l:'1시간'},{n:525600,l:'1분'},{n:31536000,l:'1초'}];
+const T5={n:12};
+const ce=n=>Math.exp(n*Math.log1p(1/n));
+const on5=presetBind('pre5',P5,o=>o.l,o=>set5(o.n),o=>o.n===T5.n);
+function set5(n){T5.n=n;$('r5s').value=Math.round(Math.log10(n)*100);draw5()}
+$('r5s').oninput=function(){T5.n=Math.max(1,Math.round(10**(+this.value/100)));draw5()};
+$('bars5').addEventListener('click',e=>{const b=e.target.closest('.bar');if(b)set5(+b.dataset.n)});
+function draw5(){
+  on5();const n=T5.n,v=ce(n),nm=P5.find(o=>o.n===n);
+  $('l5n').textContent=cm(n)+'번'+(nm?` (${nm.l}마다)`:'');
+  const{ctx,W,H}=fit($('c5'),0.55),F=frame(ctx,W,H,[0,1],[0.9,3.2],{L:34,B:26,R:56});
+  [1,2,3].forEach(y=>txt(ctx,F.L-6,F.Y(y),String(y),MUT,'11px Times New Roman','right'));
+  [[0,'0'],[0.5,'반년'],[1,'1년']].forEach(([x,s])=>txt(ctx,F.X(x),F.B+12,s,MUT,'11px Noto Sans KR','center'));
+  line(ctx,F.L,F.Y(3),F.R,F.Y(3),NEG,1.3,[5,4]);txt(ctx,F.R+4,F.Y(3),'은행B',NEG,'600 11px Noto Sans KR');
+  line(ctx,F.L,F.Y(Math.E),F.R,F.Y(Math.E),POS,1,[2,3]);txt(ctx,F.L+6,F.Y(Math.E)-9,'e = 2.71828⋯',POS,'italic 700 12px Times New Roman');
+  curve(ctx,F,t=>Math.exp(t),0,1,POS,1.6,[6,4]);
+  ctx.strokeStyle=ON;ctx.lineWidth=2.4;ctx.beginPath();
+  if(n<=1500){let y=1;ctx.moveTo(F.X(0),F.Y(1));for(let k=1;k<=n;k++){ctx.lineTo(F.X(k/n),F.Y(y));y*=1+1/n;ctx.lineTo(F.X(k/n),F.Y(y))}}
+  else{for(let i=0;i<=200;i++){const t=i/200,Y=F.Y(Math.exp(t*n*Math.log1p(1/n)));i?ctx.lineTo(F.X(t),Y):ctx.moveTo(F.X(t),Y)}}
+  ctx.stroke();dot(ctx,F.X(1),F.Y(v),5,ON,'#fff');txt(ctx,F.X(1)+8,F.Y(v)+2,nf(v,4),ON,'700 12px Times New Roman');
+  const rate=100/n;
+  $('calc5').innerHTML=`<div class="row"><span class="lbl">한 번 이율</span>${FR(100,cm(n))}% ≈ ${rate>=0.01?nf(rate,4):sci(rate,2)}%</div>`+
+    `<div class="row"><span class="lbl">한 번에</span>1 + ${FR(1,cm(n))}배</div>`+
+    `<div class="row"><span class="lbl">${cm(n)}번 반복</span>(1 + ${FR(1,cm(n))})<sup>${cm(n)}</sup> = <span class="hi">${nf(v,6)}</span>배</div>`+
+    `<div class="row"><span class="lbl">만 원은</span>${cm(Math.floor(10000*v))}원 &nbsp;<span class="txt">은행B는 30,000원</span></div>`+
+    `<div class="row sep"><span class="lbl">e와의 차이</span>e − ${nf(v,6)} ≈ ${sci(Math.E-v,2)}</div>`;
+  const s=$('s5');
+  if(n===1){s.className='status';s.innerHTML='1년에 한 번이면 그냥 2배예요. 은행B의 3배와는 거리가 멀어요.'}
+  else if(n<=12){s.className='status';s.innerHTML=`${n===2?'1.5 × 1.5 = 2.25배':n===12?'1.083¹² ≈ 2.613배':nf(v,3)+'배'}. 이자가 이자를 낳는 <b>복리</b> 덕분에 늘었어요. 더 잘게 쪼개 볼까요?`}
+  else{s.className='status bad';s.innerHTML=`${cm(n)}번 쪼개도 ${nf(v,4)}배. 계단이 아무리 촘촘해져도 보라 점선 e^t를 넘지 못하고, 끝은 2.71828⋯에 다가갈 뿐이에요. 은행B의 3배는 아무리 노력해도 이길 수 없어요(95쪽).`}
+  $('bars5').innerHTML=P5.map(o=>{const val=ce(o.n);return `<div class="bar ${o.n===n?'cur':''}" data-n="${o.n}"><span>${o.l}</span><div class="t"><i style="width:${(val-1)/2*100}%"></i><u style="left:${(Math.E-1)/2*100}%"></u></div><span>${nf(val,6)}</span></div>`}).join('');
+}
+
+// ================= TAB 6 =================
+const B6=[{b:10,l:'밑 10',s:'10'},{b:2,l:'밑 2',s:'2'},{b:Math.E,l:'밑 e',s:'e'}];
+const T6={B:B6[2],y:10**0.05,n:100,W:1,f:0.6};
+const on6=presetBind('pre6',B6,o=>o.l,o=>{T6.B=o;draw6()},o=>o===T6.B);
+const Z6=[{W:1,l:'확대 ×1'},{W:0.1,l:'확대 ×10'},{W:0.01,l:'확대 ×100'}];
+const on6z=presetBind('pre6z',Z6,o=>o.l,o=>{T6.W=o.W;draw6()},o=>o.W===T6.W);
+$('r6y').oninput=function(){T6.y=10**(+this.value/100);draw6()};
+$('r6n').oninput=function(){T6.n=+this.value;draw6()};
+$('r6e').oninput=function(){T6.f=+this.value/100;draw6()};
+function draw6(){
+  on6();on6z();const{B,y,n,W,f}=T6,lb=x=>Math.log(x)/Math.log(B.b),sb=B.s,lg=`log<sub>${sb}</sub>`;
+  $('l6y').textContent=nf(y,3);$('l6n').textContent=String(n);
+  const yn=y**n,left=n*Math.log(y)/Math.log(B.b);
+  $('calc6a').innerHTML=`<div class="row"><span class="lbl">y<sup>n</sup></span>${nf(y,3)}<sup>${n}</sup> = ${sci(yn,3)}</div>`+
+    `<div class="row"><span class="lbl">왼쪽</span>${lg} ${nf(y,3)}<sup>${n}</sup> = ${nf(left,5)}</div>`+
+    `<div class="row"><span class="lbl">오른쪽</span>${n} × ${lg} ${nf(y,3)} = ${n} × ${nf(lb(y),5)} = ${nf(n*lb(y),5)} <span class="okc">✓</span></div>`+
+    (Math.abs(y-1.122)<0.01&&n===100&&B.b===10?`<div class="row"><span class="txt">2탭의 계산이 바로 이것: log₁₀ 1.13<sup>100</sup> = 100 × log₁₀ 1.13</span></div>`:'');
+  const eps=W*f*0.9,v=lb(1+eps),k=1/Math.log(B.b);
+  $('l6e').textContent=eps<0.01?nf(eps,5):nf(eps,3);
+  const{ctx,W:CW,H}=fit($('c6'),0.9),F=frame(ctx,CW,H,[-W,W],[-W,W],{L:16,R:16,T:16,B:16,noaxis:true});
+  line(ctx,F.X(0),F.T,F.X(0),F.B,'rgba(31,35,40,.45)',1.2);line(ctx,F.L,F.Y(0),F.R,F.Y(0),'rgba(31,35,40,.45)',1.2);
+  txt(ctx,F.X(W)-2,F.Y(0)+12,String(W),MUT,'11px Times New Roman','right');txt(ctx,F.X(-W)+2,F.Y(0)+12,'−'+W,MUT,'11px Times New Roman');
+  curve(ctx,F,x=>x,-W,W,'#8a8378',1.4,[5,4]);
+  ctx.save();ctx.beginPath();ctx.rect(F.L,F.T,F.R-F.L,F.B-F.T);ctx.clip();
+  curve(ctx,F,x=>x>-1?lb(1+x):NaN,Math.max(-W,-0.999),W,ON,2.6);ctx.restore();
+  line(ctx,F.X(eps),F.Y(v),F.X(eps),F.Y(eps),POS,2);
+  dot(ctx,F.X(eps),F.Y(eps),4.5,'#fff','#8a8378');dot(ctx,F.X(eps),F.Y(v),5,ON,'#fff');
+  txt(ctx,F.X(eps)+8,(F.Y(v)+F.Y(eps))/2,'차이',POS,'600 11px Noto Sans KR');
+  txt(ctx,F.L+4,F.T+8,`y = ${sb==='e'?'logₑ':sb==='2'?'log₂':'log₁₀'}(1 + x)`,ON,'italic 700 13px Times New Roman');
+  const ratio=v/eps;
+  $('calc6b').innerHTML=`<div class="row"><span class="lbl">${lg}(1 + ε)</span>${lg}(1 + ${nf(eps,5)}) = ${nf(v,7)}</div>`+
+    `<div class="row"><span class="lbl">비</span>${FR(lg+'(1 + ε)','ε')} = <span class="hi">${nf(ratio,5)}</span> &nbsp;<span class="txt">ε → 0이면 ${FR(1,'log<sub>e</sub> '+sb)} = ${nf(k,4)}</span></div>`+
+    `<div class="row"><span class="lbl">차이</span>ε − ${lg}(1 + ε) = ${sci(eps-v,2)}${B.b===Math.E?` &nbsp;<span class="txt">${FR('ε²',2)} = ${sci(eps*eps/2,2)}</span>`:''}</div>`;
+  const s=$('s6');
+  if(B.b===Math.E){s.className='status good';s.innerHTML=`밑이 e면 확대할수록 곡선이 y = x에 붙어요. 비가 1에 가까워지니 <b>log<sub>e</sub>(1 + ε) ≈ ε</b>를 그대로 쓸 수 있어요.`}
+  else{s.className='status bad';s.innerHTML=`밑이 ${sb}면 아무리 확대해도 곡선이 y = x와 다른 기울기(${nf(k,4)})로 지나가요. 근사하려면 ${nf(k,4)}를 곱해야 해서, ‘ε 그대로’라는 깔끔한 식이 안 나와요.`}
+}
+
+// ================= TAB 7 =================
+const T7={R:0.025};
+const LN2=Math.log(2),yrs=R=>LN2/Math.log1p(R/100);
+const rStr=R=>R<0.1?nf(R,3):R<1?nf(R,2):R<10?nf(R,1):nf(R,0);
+const on7=presetBind('pre7',[0.025,0.1,1,5,8,10,30,100],R=>R+'%',R=>set7(R),R=>Math.abs(R-T7.R)<1e-9);
+function set7(R){T7.R=R;$('r7s').value=Math.round(Math.log10(R)*1000);draw7()}
+$('r7s').oninput=function(){T7.R=+(10**(+this.value/1000)).toPrecision(3);draw7()};
+$('tb7').addEventListener('click',e=>{const tr=e.target.closest('tr[data-r]');if(tr)set7(+tr.dataset.r)});
+let R72;{let lo=1,hi=20;for(let i=0;i<60;i++){const m=(lo+hi)/2;yrs(m)*m<72?lo=m:hi=m}R72=(lo+hi)/2}
+function draw7(){
+  on7();const R=T7.R,r=R/100,ex=yrs(R),a1=69.315/R,a72=72/R,fy=v=>v>=10000?cm(v):v>=100?nf(v,1):nf(v,2);
+  $('l7r').textContent=rStr(R)+'%';
+  $('calc7').innerHTML=`<div class="row"><span class="lbl">세우기</span>(1 + ${FR(rStr(R),100)})<sup>n</sup> = 2</div>`+
+    `<div class="row"><span class="lbl">정확히</span>n = ${FR('log<sub>e</sub> 2','log<sub>e</sub>(1 + '+nf(r,r<0.01?5:3)+')')} = <span class="hi">${fy(ex)}</span>년</div>`+
+    `<div class="row"><span class="lbl">근사 (ε 그대로)</span>n ≈ ${FR('69.315',rStr(R))} = ${fy(a1)}년</div>`+
+    `<div class="row"><span class="lbl">72의 법칙</span>n ≈ ${FR(72,rStr(R))} = ${fy(a72)}년</div>`+
+    `<div class="row sep"><span class="lbl">연수 × 금리</span>${fy(ex)} × ${rStr(R)} = ${nf(ex*R,2)}</div>`;
+  const{ctx,W,H}=fit($('c7'),0.5),F=frame(ctx,W,H,[-2,2],[66,102],{L:36,B:26,R:16});
+  [[-2,'0.01%'],[-1,'0.1%'],[0,'1%'],[1,'10%'],[2,'100%']].forEach(([x,s])=>{line(ctx,F.X(x),F.T,F.X(x),F.B,'#efe9dc',1);txt(ctx,F.X(x),F.B+12,s,MUT,'11px Times New Roman',x===-2?'left':x===2?'right':'center')});
+  [70,80,90,100].forEach(y=>txt(ctx,F.L-6,F.Y(y),String(y),MUT,'11px Times New Roman','right'));
+  line(ctx,F.L,F.Y(69.315),F.R,F.Y(69.315),POS,1.4,[5,4]);line(ctx,F.L,F.Y(72),F.R,F.Y(72),OK,1.4,[5,4]);
+  curve(ctx,F,s=>{const RR=10**s;return yrs(RR)*RR},-2,2,ON,2.6);
+  const xs=Math.log10(R72);dot(ctx,F.X(xs),F.Y(72),4,OK,'#fff');txt(ctx,F.X(xs)-6,F.Y(72)-12,`약 ${nf(R72,1)}%에서 72`,OK,'600 11px Noto Sans KR','right');
+  const cx=F.X(Math.log10(R)),cy=F.Y(ex*R);line(ctx,cx,F.T,cx,F.B,'rgba(31,35,40,.3)',1);dot(ctx,cx,cy,6,ON,'#fff');
+  const e1=Math.abs(a1-ex),e2=Math.abs(a72-ex),s=$('s7');
+  s.className='status good';
+  s.innerHTML=R<=0.1?`금리가 이렇게 작으면 ε 근사가 거의 정확해서 69.315 ÷ R이 정답에 딱 붙어요(차이 ${fy(e1)}년). 72를 쓰면 오히려 ${fy(e2)}년 어긋나요.${R===0.025?' 2014년 일본 예금으로는 약 2800년이에요.':''}`:
+    `이 금리에서는 ${e2<e1?`<b>72의 법칙</b>이 더 가까워요(차이 ${fy(e2)}년, 69.315는 ${fy(e1)}년).`:`<b>69.315</b>가 더 가까워요(차이 ${fy(e1)}년, 72는 ${fy(e2)}년).`} 금리가 커질수록 log<sub>e</sub>(1 + ε) &lt; ε의 차이가 커져 연수 × 금리가 올라가요.`;
+  $('tb7').innerHTML=[100,30,10,1,0.1].map(RR=>{const y=yrs(RR);return `<tr data-r="${RR}" class="${Math.abs(RR-R)<1e-9?'cur':''}" style="cursor:pointer"><td>${RR}%</td><td>${y>=100?nf(y,1):nf(y,2)}</td><td>${nf(y*RR,2)}</td></tr>`}).join('');
+}
+
+
+// ================= TAB 8: 결혼 상대 =================
+const TM={N:20,m:8,last:null,rev:0,raf:0,tr:0,best:0,none:0,m4:2,sm:1,seen:1};
+const Pm=(N,m)=>{if(m<=1)return 1/N;let s=0;for(let j=m-1;j<=N-1;j++)s+=1/j;return (m-1)/N*s};
+const mStar=N=>{let b=1,v=0;for(let m=1;m<=N;m++){const p=Pm(N,m);if(p>v+1e-12){v=p;b=m}}return b};
+const pcM=v=>(v*100).toFixed(1)+'%';
+function pickOf(a,m){let thr=0;for(let i=0;i<m-1;i++)thr=Math.max(thr,a[i]);let pick=-1;for(let i=m-1;i<a.length;i++)if(a[i]>thr){pick=i;break}
+  return{thr,pick,res:pick<0?'none':a[pick]===a.length?'best':'other'}}
+function simM(N,m){const a=Array.from({length:N},(_,i)=>i+1);for(let i=N-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return Object.assign({a},pickOf(a,m))}
+function clrM(){cancelAnimationFrame(TM.raf);TM.last=null;TM.tr=0;TM.best=0;TM.none=0}
+const onM=presetBind('preM',[{N:4},{N:10},{N:20},{N:100},{star:1}],o=>o.star?'가장 좋은 m으로':`N = ${o.N}`,o=>{if(o.star)TM.m=mStar(TM.N);else{TM.N=o.N;TM.m=mStar(o.N)}clrM();drawM()},o=>o.star?TM.m===mStar(TM.N):o.N===TM.N);
+$('rMN').oninput=function(){TM.N=+this.value;TM.m=clamp(TM.m,1,TM.N);clrM();drawM()};
+$('rMm').oninput=function(){TM.m=+this.value;clrM();drawM()};
+function recM(s){TM.tr++;if(s.res==='best')TM.best++;if(s.res==='none')TM.none++}
+$('bMone').onclick=()=>{cancelAnimationFrame(TM.raf);const s=simM(TM.N,TM.m);recM(s);TM.last=s;
+  if(RM){TM.rev=TM.N;drawM();return}TM.rev=0;const sp=Math.max(0.35,TM.N/45);
+  const step=()=>{TM.rev=Math.min(TM.N,TM.rev+sp);drawM();if(TM.rev<TM.N)TM.raf=requestAnimationFrame(step)};step()};
+$('bMmany').onclick=()=>{cancelAnimationFrame(TM.raf);let s;for(let i=0;i<1000;i++){s=simM(TM.N,TM.m);recM(s)}TM.last=s;TM.rev=TM.N;drawM()};
+$('bMclr').onclick=()=>{clrM();drawM()};
+function drawM(){
+  const{N,m,last}=TM;onM();$('rMN').value=N;$('rMm').max=N;$('rMm').value=m;
+  $('lMN').textContent=N+'명';$('lMm').textContent=`${m}번째 (처음 ${m-1}명은 보냄)`;
+  // 후보 막대
+  {const{ctx,W,H}=fit($('cM1'),0.42),F=frame(ctx,W,H,[0.5,N+0.5],[0,1.12],{L:14,R:14,B:24,T:10,noaxis:true}),bw=Math.max(1,(F.X(1)-F.X(0))*0.72);
+   if(m>1){ctx.fillStyle='rgba(138,131,120,.12)';ctx.fillRect(F.X(0.5),F.T,F.X(m-0.5)-F.X(0.5),F.B-F.T);txt(ctx,F.X(0.5)+4,F.T+8,`보내기 ${m-1}명`,MUT,'11px Noto Sans KR')}
+   line(ctx,F.L,F.B,F.R,F.B,'rgba(31,35,40,.3)',1);
+   const n=Math.floor(TM.rev);
+   if(!last){for(let i=1;i<=N;i++){ctx.strokeStyle='#d8d1c4';ctx.setLineDash([3,3]);ctx.strokeRect(F.X(i)-bw/2,F.Y(0.5),bw,F.B-F.Y(0.5));ctx.setLineDash([])}
+     txt(ctx,(F.L+F.R)/2,F.Y(0.8),'‘한 번 만나 보기’를 누르면 후보가 차례로 와요',MUT,'12px Noto Sans KR','center')}
+   else{const{a,thr,pick}=last;
+     for(let i=0;i<n;i++){const v=a[i]/N,x=F.X(i+1)-bw/2,y=F.Y(v);
+       ctx.fillStyle=i<m-1?'#bdb5a8':i===pick?ON:(pick>=0&&i>pick)?'rgba(106,79,179,.16)':'rgba(106,79,179,.55)';ctx.fillRect(x,y,bw,F.B-y);
+       if(a[i]===N)txt(ctx,F.X(i+1),y-8,'1등',i===pick?ON:INK,'700 11px Noto Sans KR','center')}
+     if(m>1&&n>=m-1){line(ctx,F.X(m-0.5),F.Y(thr/N),F.R,F.Y(thr/N),INK,1.3,[5,4]);txt(ctx,F.X(m-0.5)+4,F.Y(thr/N)-8,'기준',INK,'11px Noto Sans KR')}
+     if(pick>=0&&n>pick){const x=F.X(pick+1);ctx.fillStyle=ON;ctx.beginPath();ctx.moveTo(x,F.B+4);ctx.lineTo(x-5,F.B+13);ctx.lineTo(x+5,F.B+13);ctx.closePath();ctx.fill()}}
+   [1,m,N].forEach((k,j)=>{if(j===1&&(m===1||m===N))return;txt(ctx,F.X(k),H-6,String(k),MUT,'11px Times New Roman','center')})}
+  const p=Pm(N,m),ms=mStar(N),pn=(m-1)/N;
+  $('calcM').innerHTML=`<div class="row"><span class="lbl">1등을 고를 확률</span>P(${m}) = <span class="hi">${nf(p,4)}</span> &nbsp;<span class="txt">(${pcM(p)})</span></div>`+
+    `<div class="row"><span class="lbl">아무도 못 고름</span>${FR(m-1,N)} = ${nf(pn,4)}</div>`+
+    `<div class="row"><span class="lbl">가장 좋은 m</span>m = ${ms}, &nbsp;P(${ms}) = ${nf(Pm(N,ms),4)} &nbsp;<span class="txt">${FR('N','e')} = ${nf(N/Math.E,2)}</span></div>`+
+    (TM.tr?`<div class="row sep"><span class="lbl">실험 ${cm(TM.tr)}번</span>1등 ${cm(TM.best)}번 (${pcM(TM.best/TM.tr)}), &nbsp;못 고름 ${cm(TM.none)}번 (${pcM(TM.none/TM.tr)})</div>`:'');
+  const st=$('sM');
+  if(!last){st.className='status';st.innerHTML=m===ms?`지금 m이 가장 좋은 값이에요. 처음 ${m-1}명(약 ${nf((m-1)/N*100,0)}%)을 보내요.`:`m을 바꿔 가며 확률을 비교해 보세요. 가장 좋은 m은 ${ms}예요.`}
+  else if(TM.rev<N&&TM.tr<=1){st.className='status';st.textContent='후보를 만나는 중…'}
+  else{const r=last.res,who=last.pick>=0?last.a[last.pick]:0,rank=N-who+1;
+    st.className='status '+(r==='best'?'good':'bad');
+    st.innerHTML=(TM.tr>1?`${cm(TM.tr)}번 중 1등을 고른 비율은 <b>${pcM(TM.best/TM.tr)}</b>, 이론값 ${pcM(p)}. `:'')+
+      (r==='best'?`이번엔 ${last.pick+1}번째에서 1등을 골랐어요.`:r==='other'?`이번엔 ${last.pick+1}번째에서 ${rank}등을 골랐어요. 기준을 넘었지만 뒤에 1등이 있었어요.`:`이번엔 1등이 처음 ${m-1}명 안에 있어서 아무도 기준을 넘지 못했어요.`)}
+  // P(m) 그래프
+  {const{ctx,W,H}=fit($('cM2'),0.5),F=frame(ctx,W,H,[0.5,N+0.5],[0,0.56],{L:36,B:26,R:44}),bw=Math.max(1,(F.X(1)-F.X(0))*0.7);
+   [0,0.2,0.4].forEach(y=>txt(ctx,F.L-6,F.Y(y),String(y),MUT,'11px Times New Roman','right'));
+   line(ctx,F.L,F.Y(1/Math.E),F.R,F.Y(1/Math.E),'#8a8378',1.2,[4,4]);txt(ctx,F.R+4,F.Y(1/Math.E),'1 ÷ e',MUT,'11px Times New Roman');
+   for(let k=1;k<=N;k++){const v=Pm(N,k),y=F.Y(v);ctx.fillStyle=k===m?ON:k===ms?OK:'rgba(106,79,179,.28)';ctx.fillRect(F.X(k)-bw/2,y,bw,F.B-y)}
+   if(N>=6)curve(ctx,F,mm=>{const x=(mm-1)/N;return x>0?-x*Math.log(x):0},1,N,POS,1.8,[6,4]);
+   const xe=N/Math.E+1;line(ctx,F.X(xe),F.T,F.X(xe),F.B,POS,1,[2,3]);txt(ctx,F.X(xe)+4,F.T+6,`${nf(N/Math.E,1)}명 보낸 뒤`,POS,'600 11px Noto Sans KR');
+   [1,N].forEach(k=>txt(ctx,F.X(k),F.B+12,String(k),MUT,'11px Times New Roman','center'));txt(ctx,(F.L+F.R)/2,F.B+12,'m →',MUT,'11px Noto Sans KR','center')}
+  drawM4();
+}
+const PERM4=(()=>{const o=[],r=(p,a)=>{if(!a.length){o.push(p);return}a.forEach((x,i)=>r(p.concat(x),a.filter((_,j)=>j!==i)))};r([],[1,2,3,4]);return o})();
+const onM4=presetBind('preM4',[1,2,3,4],k=>`m = ${k} (${k-1}명 보냄)`,k=>{TM.m4=k;drawM4()},k=>k===TM.m4);
+function drawM4(){onM4();const m=TM.m4;let b=0,o=0,n=0;
+  $('gM4').innerHTML=PERM4.map(a=>{const r=pickOf(a,m);if(r.res==='best')b++;else if(r.res==='other')o++;else n++;
+    return `<div class="${r.res}">${a.map((v,i)=>i===r.pick?`<b>${v}</b>`:i<m-1?`<i>${v}</i>`:v).join('')}</div>`}).join('');
+  const g=gcd(b,24);
+  $('calcM4').innerHTML=`<div class="row"><span class="lbl">세어 보면</span>1등 ${b}가지, 다른 사람 ${o}가지, 못 고름 ${n}가지</div>`+
+    `<div class="row"><span class="lbl">확률</span>${FR(b,24)}${g>1?` = ${FR(b/g,24/g)}`:''} ≈ <span class="hi">${nf(b/24,3)}</span> &nbsp;<span class="txt">${m===2?'4명이면 1명만 보내는 게 가장 좋아요':'m = 2일 때의 11가지가 가장 많아요'}</span></div>`}
+// 단계
+$('sdM').innerHTML=[1,2,3,4,5,6].map(i=>`<button aria-label="${i}단계">${i}</button>`).join('');
+function setM(k){TM.sm=clamp(k,1,6);TM.seen=Math.max(TM.seen,TM.sm);
+  document.querySelectorAll('#t-match .stp').forEach(el=>el.classList.toggle('on',+el.dataset.s===TM.sm));
+  [...$('sdM').children].forEach((b,i)=>{b.classList.toggle('on',i+1===TM.sm);b.classList.toggle('done',i+1<=TM.seen&&i+1!==TM.sm)});
+  $('bMprev').disabled=TM.sm===1;$('bMnext').disabled=TM.sm===6;$('scM').textContent=TM.sm+' / 6';if(TM.sm===2)drawMk();if(TM.sm===4)drawMs()}
+$('sdM').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setM([...$('sdM').children].indexOf(b)+1)});
+$('bMprev').onclick=()=>setM(TM.sm-1);
+$('bMnext').onclick=()=>{setM(TM.sm+1);$('sdM').scrollIntoView({block:'start',behavior:RM?'auto':'smooth'})};
+{let h=0;for(let j=37;j<=99;j++)h+=1/j;const x=0.37;
+ $('mEx').innerHTML=`<div class="row"><span class="lbl">N = 100, m = 38</span>${FR(1,37)} + ⋯ + ${FR(1,99)} = ${nf(h,4)}, &nbsp;log<sub>e</sub> ${FR(100,37)} = ${nf(Math.log(100/37),4)}</div>`+
+ `<div class="row"><span class="lbl">확률</span>정확히 0.37 × ${nf(h,4)} = ${nf(x*h,4)}, &nbsp;근사 −0.37 × log<sub>e</sub> 0.37 = ${nf(-x*Math.log(x),4)}</div>`}
+
+const RK=37,NK=100;TM.k=50;
+$('rMk').oninput=function(){TM.k=+this.value;drawMk()};
+function drawMk(){
+  const k=TM.k;$('lMk').textContent=k+'번째';
+  const{ctx,W,H}=fit($('cMk'),1),cols=10,rows=10,g=2,cw=(W-24-g*(cols-1))/cols,ch=Math.min(cw,(H-24-g*(rows-1))/rows),oy=(H-(ch*rows+g*(rows-1)))/2;
+  for(let i=1;i<=NK;i++){const c=(i-1)%cols,r=Math.floor((i-1)/cols),x=12+c*(cw+g),y=oy+r*(ch+g);
+    let f='#efe9dc',tc=MUT;
+    if(i===k){f=ON;tc='#fff'}else if(i<k&&k>RK){f=i<=RK?'#6a4fb3':'#e8a89c';tc=i<=RK?'#fff':'#8e2a2a'}else if(i<=RK){f='#d8d1c4'}
+    ctx.fillStyle=f;ctx.fillRect(x,y,cw,ch);
+    if(cw>=15)txt(ctx,x+cw/2,y+ch/2+1,String(i),tc,(i===k?'700 ':'')+(cw>=22?'11px':'9px')+' Times New Roman','center')}
+  line(ctx,12+RK%cols*(cw+g)-g/2,oy+Math.floor(RK/cols)*(ch+g)-2,12+RK%cols*(cw+g)-g/2,oy+Math.floor(RK/cols)*(ch+g)+ch+2,INK,2.5);
+  const c=$('calcMk');
+  if(k<=RK){c.innerHTML=`<div class="row"><span class="lbl">1등이 ${k}번째</span><span class="txt">처음 37명 안이라 그냥 보내 버려요. 조건 ① 실패</span></div><div class="row"><span class="lbl">성공 확률</span><span class="warn">0</span></div>`;return}
+  c.innerHTML=`<div class="row"><span class="lbl">앞사람</span>${k} − 1 = ${k-1}명</div>`+
+    `<div class="row"><span class="lbl">최고의 자리</span>${k-1}개 중 어디든 같은 확률 <span class="txt">(무작위 순서)</span></div>`+
+    `<div class="row"><span class="lbl">성공 자리</span>처음 37개 <span class="txt">${k-1>RK?`(38~${k-1}번째 ${k-1-RK}개는 실패)`:'(앞사람이 모두 보낸 사람)'}</span></div>`+
+    `<div class="row sep"><span class="lbl">확률</span>${FR(RK,k-1)} ${k-1===RK?'= 1':`≈ <span class="hi">${nf(RK/(k-1),3)}</span>`}</div>`}
+function drawMs(){
+  const{ctx,W,H}=fit($('cMs'),0.48),F=frame(ctx,W,H,[0.5,NK+0.5],[0,1.08],{L:34,B:26,R:12}),bw=Math.max(1,(F.X(1)-F.X(0))*0.8);
+  [0,0.5,1].forEach(y=>txt(ctx,F.L-6,F.Y(y),String(y),MUT,'11px Times New Roman','right'));
+  let sum=0;for(let k=1;k<=NK;k++){const v=k>RK?RK/(k-1):0;sum+=v;if(v>0){ctx.fillStyle=k===50||k===38||k===100?'rgba(106,79,179,.85)':'rgba(106,79,179,.4)';ctx.fillRect(F.X(k)-bw/2,F.Y(v),bw,F.B-F.Y(v))}}
+  const avg=sum/NK;line(ctx,F.L,F.Y(avg),F.R,F.Y(avg),ON,2,[6,4]);txt(ctx,F.X(3),F.Y(avg)-10,`평균 ≈ ${nf(avg,3)}`,ON,'700 12px Noto Sans KR');
+  [[1,'1'],[38,'38'],[50,'50'],[100,'100']].forEach(([k,s])=>txt(ctx,F.X(k),F.B+12,s,MUT,'11px Times New Roman','center'));
+  txt(ctx,F.X(18),F.Y(0.12),'보낸 구간: 0',MUT,'11px Noto Sans KR','center')}
+{let h=0;for(let j=37;j<=99;j++)h+=1/j;$('mSum').innerHTML=`P = ${FR(37,100)} × ${nf(h,4)} ≈ ${nf(0.37*h,4)}`;
+ let h2=0;for(let j=20;j<=99;j++)h2+=1/j;$('mQ20').textContent=nf(0.2*h2,3);}
+setM(1);
+
+// ================= 탭 =================
+const DRAW={find:draw1,power:draw2,inv:()=>{draw3m();draw3()},rule:()=>{draw4();draw4k()},e:draw5,base:draw6,double:draw7,match:drawM,summary:()=>{}};
+let cur='find';
+function show(t,scroll){
+  if(!DRAW[t])t='find';cur=t;
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.id==='t-'+t));
+  document.querySelectorAll('#tabbar button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);if(on&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'center'})});
+  if(location.hash!=='#'+t){try{history.replaceState(null,'','#'+t)}catch(_){}}
+  DRAW[t]();
+  if(scroll)window.scrollTo({top:0,behavior:RM?'auto':'smooth'});
+}
+$('tabbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t,false)});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go,true)));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>DRAW[cur](),80)});
+show(location.hash.slice(1)||'find',false);
+}
+</script>
+</body>
+</html>

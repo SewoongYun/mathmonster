@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>유방암 검진을 받을 의미가 있는가</title>
+<meta name="claude:search" content="베이즈 정리를 유방암 검진, 버릇 있는 주사위, 원전 사고 확률, O. J. 심슨 재판 예제로 배우는 9탭 학습 페이지. 점 지도와 확률 나무, 넓이 그림으로 조건부확률을 세고, 새 정보가 생길 때 확률이 고쳐지는 과정을 숫자로 따라간다. 위양성, 사전확률, 사후확률, 경험으로 배우기 수업 자료.">
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 도박꾼의 파산 자료와 같은 학습 노트 톤 (같은 책 제1장 27–30쪽)
+   PICTURE: 1만 명 점 지도, 확률 나무, 검사 횟수별 확률 계단, 1000명 검진 결과 지도
+   COLOUR/TYPE: 기존 자료와 동일 (보라 강조, Noto Sans/Serif KR) */
+:root{color-scheme:light;--bg:#f7f4ee;--card:#fff;--ink:#1f2328;--muted:#5b6370;--line:#e4ded3;--on:#c4572b;--off:#2f5d9e;--accent:#6a4fb3;--neg:#c23b3b;--ok:#2f8f5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;line-height:1.75;font-size:16px;word-break:keep-all;overflow-x:clip}
+header{max-width:720px;margin:0 auto;padding:24px 16px 6px}
+.eyebrow{color:var(--accent);font-weight:700;font-size:.85rem}
+h1{font-family:'Noto Serif KR',serif;font-size:1.45rem;line-height:1.4;margin:.15em 0 .2em}
+.sub{color:var(--muted);font-size:.9rem;margin:0}
+.tabs{position:sticky;top:0;z-index:5;background:rgba(247,244,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:720px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.tabs .in::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border-radius:999px;padding:6px 13px;font-size:.88rem;background:#fff}
+.tabs button .n{color:var(--accent);font-weight:700;margin-right:4px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs button.on .n{color:#cdbcf5}
+main{max-width:720px;margin:0 auto;padding:6px 16px 80px}
+.tab{display:none}.tab.on{display:block}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;margin:14px 0}
+h2{font-family:'Noto Serif KR',serif;font-size:1.22rem;line-height:1.45;margin:0 0 .5em}
+h3{font-size:1.02rem;margin:1.4em 0 .3em;color:var(--accent)}
+p{margin:.55em 0}
+canvas{width:100%;display:block;border-radius:12px;background:#fbfaf7;border:1px solid var(--line);touch-action:none;margin-top:10px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#f3efe7;color:var(--ink);padding:7px 12px;border-radius:10px;cursor:pointer;min-height:40px}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.slider{margin:10px 0 2px}
+.slider label{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);gap:8px}
+.slider label b{color:var(--ink);font-weight:500;white-space:nowrap;font-family:'Times New Roman',serif;font-size:1.05rem}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.status{font-size:.93rem;padding:10px 12px;border-radius:10px;background:#f3efe7;margin-top:10px;line-height:1.7}
+.status.good{background:#e6f2ea;color:#1f5a38}
+.status.bad{background:#f8e5e3;color:#8e2a2a}
+.key{background:#f1ecfa;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0 4px}
+.note{background:#eef3f9;border-radius:10px;padding:8px 12px;font-size:.88rem;color:#2c4a6e;margin:10px 0}
+.m{font-family:'Times New Roman',Times,serif;white-space:nowrap;font-size:1.06em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.9em;font-style:normal}
+.frac>span:first-child{border-bottom:1.3px solid currentColor;padding:0 .25em}
+.eq{display:block;white-space:nowrap;text-align:center;margin:.7em 0;font-family:'Times New Roman',Times,serif;font-size:1.08rem;overflow-x:auto;padding:2px 0}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fdfcf9}
+summary{cursor:pointer;font-weight:500;font-size:.95rem}
+details.think{border-color:#efd8ad;background:#fff8ea}
+details.think summary{color:#8a5a12}
+details.think summary b{color:#b5731b;margin-right:4px}
+.small{font-size:.86rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:6px 5px;text-align:center}
+th{background:#f3efe7;font-weight:500}
+td.l{text-align:left}
+td.n{font-family:'Times New Roman',serif;white-space:nowrap}
+.tw{overflow-x:auto}
+.navrow{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
+.navrow button{background:#fff}
+.navrow button.primary{background:var(--ink);color:#fff}
+.flow{display:flex;flex-direction:column;gap:6px;margin:.6em 0}
+.flow div{background:#f3efe7;border-radius:10px;padding:8px 12px;font-size:.93rem}
+.flow div b{color:var(--accent)}
+.chain{display:flex;flex-direction:column;margin:.8em 0}
+.chain .node{background:#fff;border:1.5px solid var(--accent);border-radius:12px;padding:8px 12px;font-size:.92rem}
+.chain .node b{color:var(--accent)}
+.chain .arr{text-align:center;color:var(--muted);font-size:.82rem;padding:3px 0;line-height:1.4}
+.calc{background:#fbfaf7;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-family:'Times New Roman',Times,serif;font-size:1.02rem;line-height:2.1;overflow-x:auto}
+.calc .row{white-space:normal;line-height:1.9;margin:5px 0}
+.calc .row.sep{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.calc .lbl{display:inline-block;min-width:5.6em;margin-right:.5em;color:var(--muted);font-family:'Noto Sans KR',sans-serif;font-size:.8rem}
+.calc .hi{color:var(--accent);font-weight:700}
+.calc .warn{color:var(--neg);font-weight:700}
+.calc .okc{color:var(--ok);font-weight:700}
+.calc .txt{font-family:'Noto Sans KR',sans-serif;font-size:.86rem;white-space:normal}
+.story{background:#fbfaf7;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:.93rem;margin:10px 0}
+.story b{color:var(--on)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{font-size:.85rem;padding:6px 10px;min-height:38px;background:#fff}
+.presets button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:5px}
+.legend i.ln{width:18px;height:0;border-radius:0;border-top:3px solid}
+.legend i.d{border-top-style:dashed}
+.cmp{margin-top:10px}
+.cmp .r{display:grid;grid-template-columns:5.2em minmax(0,1fr) 4.4em;gap:8px;align-items:center;font-size:.85rem;margin:6px 0}
+.cmp .t{height:14px;background:#f3efe7;border-radius:7px;overflow:hidden;position:relative}
+.cmp .t i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;transition:width .5s}
+.cmp .v{font-family:'Times New Roman',serif;text-align:right;white-space:nowrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:10px}
+.seg button{border:0;border-radius:0;background:#fff;min-height:38px;font-size:.86rem}
+.seg button.on{background:var(--ink);color:#fff}
+.sdots{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.sdots button{width:40px;height:40px;padding:0;border-radius:50%;background:#fff;font-family:'Times New Roman',serif;font-size:1rem}
+.sdots button.done{background:#f1ecfa;border-color:#cdbcf5}
+.sdots button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stp{display:none}.stp.on{display:block}
+.stp h3{margin-top:.9em}
+.ask{background:#fff8ea;border:1px solid #efd8ad;border-radius:10px;padding:8px 12px;font-size:.93rem;color:#6e4610;margin:8px 0}
+.ask b{color:#b5731b;margin-right:4px}
+.terms{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:.92rem;margin:.6em 0;align-items:baseline}
+.terms dt{font-family:'Times New Roman',serif;white-space:nowrap;color:var(--accent);font-weight:700}
+.terms dd{margin:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.two .box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.9rem;background:#fdfcf9}
+.two .box h4{margin:0 0 4px;font-size:.95rem}
+.two .box ul{margin:0;padding-left:1.1em}
+@media (max-width:520px){.two{grid-template-columns:1fr}.terms{grid-template-columns:1fr;gap:2px}.terms dt{white-space:normal;margin-top:6px}}
+#sn3 .small{align-self:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">제1장 불확실한 정보를 가지고 판단한다 · 27–39쪽</div>
+  <h1>유방암 검진을 받을 의미가 있는가</h1>
+  <p class="sub">90%의 착각 → 1만 명으로 세기 → 베이즈의 정리 → 한 번 더 검사하면 → 검진의 득과 실 → 버릇 있는 주사위 → 원전 사고 → 심슨 재판</p>
+</header>
+
+<nav class="tabs"><div class="in" id="tabbar">
+  <button data-t="guess"><span class="n">1</span>90%의 착각</button>
+  <button data-t="count"><span class="n">2</span>1만 명으로 세기</button>
+  <button data-t="bayes"><span class="n">3</span>베이즈의 정리</button>
+  <button data-t="again"><span class="n">4</span>한 번 더 검사하면</button>
+  <button data-t="trade"><span class="n">5</span>검진의 득과 실</button>
+  <button data-t="dice"><span class="n">6</span>버릇 있는 주사위</button>
+  <button data-t="plant"><span class="n">7</span>원전 사고</button>
+  <button data-t="trial"><span class="n">8</span>심슨 재판</button>
+  <button data-t="summary"><span class="n">9</span>정리</button>
+</div></nav>
+
+<main>
+<!-- ============ TAB 1 ============ -->
+<div class="tab" id="t-guess">
+<section>
+  <h2>양성이 나왔다면, 정말 암일 확률은?</h2>
+  <div class="story">유방암에 걸린 사람이 맘모그래피 검진을 받으면 <b>90%</b>의 확률로 양성이 나와요(27쪽). 미국의 40대 여성이 이 검진에서 양성 판정을 받았어요.</div>
+  <div class="ask"><b>먼저 생각해 보기</b>이 사람이 실제로 유방암에 걸렸을 확률은 몇 %일까요? 슬라이더로 예상한 뒤 확인해 보세요.</div>
+  <div class="slider"><label><span>내 예상</span><b id="l1g"></b></label><input type="range" id="r1g" min="0" max="100" value="80"></div>
+  <div class="controls"><button class="primary" id="b1">확인하기</button></div>
+  <div class="cmp" id="cmp1"></div>
+  <div class="status" id="s1">예상을 정하고 확인하기를 눌러 보세요.</div>
+</section>
+
+<section>
+  <h2>화살표의 방향이 다르다</h2>
+  <p>책은 조건부확률을 화살표로 써요. <span class="m">P(A → B)</span>는 ‘A일 때 B일 확률’이고, 교과서 기호로는 <span class="m">P(B | A)</span>예요.</p>
+  <dl class="terms">
+    <dt>P(유방암 → 양성) = 0.9</dt><dd>유방암에 걸린 사람 가운데 양성이 나오는 비율. <b>검사가 얼마나 예민한지</b>를 말해요. 책이 준 값이에요.</dd>
+    <dt>P(양성 → 유방암) = ?</dt><dd>양성이 나온 사람 가운데 실제로 암인 비율. <b>검진을 받은 사람이 정말 알고 싶은 값</b>이에요(28쪽).</dd>
+  </dl>
+  <div class="key"><b>둘은 다른 확률이에요</b>: ‘이 두 개의 확률은 다른 것이지만 상관이 있다’(28쪽). 그 상관을 이어 주는 다리가 베이즈의 정리예요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>누구에게나 무조건 ‘양성’이라고 말하는 엉터리 검사가 있다면?</summary>
+    <p>유방암 환자는 모두 양성이 나오니 <span class="m">P(유방암 → 양성) = 1</span>, 100%예요. 숫자만 보면 책의 검사보다 훌륭해 보이죠. 그런데 양성이 나와도 아무 정보가 없어요. 양성인 사람 중 암 환자 비율은 그냥 전체 유병률 0.8% 그대로예요.</p>
+    <p>그래서 <b>암이 아닌 사람이 양성으로 나오는 비율</b>도 함께 알아야 해요. 책에서는 <span class="m">P(유방암 없음 → 양성) = 0.07</span>이에요(28쪽).</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>비슷한 혼동: ‘폐암 환자의 대부분은 흡연자다’와 ‘흡연자의 대부분은 폐암 환자다’</summary>
+    <p>앞 문장은 <span class="m">P(폐암 → 흡연)</span>, 뒤 문장은 <span class="m">P(흡연 → 폐암)</span>이에요. 앞 문장이 참이어도 뒤 문장은 거짓일 수 있어요. 흡연자 수가 폐암 환자 수보다 훨씬 많기 때문이에요. 다음 탭에서 유방암 검진도 같은 이유라는 걸 사람 수로 확인해요.</p>
+  </details>
+</section>
+<div class="navrow"><span></span><button data-go="count">다음: 1만 명으로 세기 →</button></div>
+</div>
+
+<!-- ============ TAB 2 ============ -->
+<div class="tab" id="t-count">
+<section>
+  <h2>40대 여성 1만 명이 검진을 받으면</h2>
+  <p>확률을 사람 수로 바꾸면 덜 헷갈려요. 점 하나가 한 사람이에요. 책의 숫자로 시작하고, 슬라이더로 바꿔 보세요.</p>
+  <div class="presets" id="pre2"></div>
+  <div class="slider"><label><span>유방암에 걸린 비율 P(유방암)</span><b id="l2a"></b></label><input type="range" id="r2a" min="1" max="200" value="8"></div>
+  <div class="slider"><label><span>암일 때 양성 P(유방암 → 양성)</span><b id="l2s"></b></label><input type="range" id="r2s" min="50" max="100" value="90"></div>
+  <div class="slider"><label><span>암이 아닌데 양성 P(유방암 없음 → 양성)</span><b id="l2f"></b></label><input type="range" id="r2f" min="0" max="40" value="14"></div>
+  <div class="seg" id="seg2"><button data-v="all" class="on">1만 명 전체</button><button data-v="pos">양성만 모아 보기</button></div>
+  <canvas id="c2"></canvas>
+  <div class="legend"><span><i style="background:#c4572b"></i>암 · 양성 (제대로 찾음)</span><span><i style="background:#f0b9a2"></i>암 · 음성 (놓침)</span><span><i style="background:#2f5d9e"></i>암 없음 · 양성 (위양성)</span><span><i style="background:#e7e2d8"></i>암 없음 · 음성</span></div>
+  <div class="calc" id="calc2"></div>
+  <div class="status" id="s2"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>민감도를 99%로 올리는 것과 위양성을 1%로 줄이는 것, 어느 쪽이 P(양성 → 유방암)을 더 키울까?</summary>
+    <p>위의 ‘가정’ 버튼 두 개를 눌러 비교해 보세요. 민감도를 99%로 올려도 양성 속 환자는 72명에서 79명으로 조금 늘 뿐이고, 위양성 694명은 그대로예요. 위양성을 1%로 줄이면 694명이 99명으로 줄어 확률이 약 <b>42%</b>까지 올라요.</p>
+    <p>문제의 핵심은 <b>건강한 사람이 압도적으로 많다</b>는 데 있어요. 9920명의 7%가 80명의 90%보다 훨씬 커요.</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>유병률이 높은 집단이라면 같은 검사의 양성은 어떤 의미일까?</summary>
+    <p>‘유병률 8%라면’ 버튼을 눌러 보세요. 검사는 그대로인데 확률이 9%에서 약 <b>53%</b>로 뛰어요. 같은 ‘양성’이라도 <b>누가</b> 검사를 받았는지(검사 전 확률)에 따라 뜻이 달라져요. 증상이 있어 병원에 온 사람과 증상 없이 검진을 받은 사람의 양성이 다른 이유예요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="guess">← 이전</button><button data-go="bayes">다음: 베이즈의 정리 →</button></div>
+</div>
+
+<!-- ============ TAB 3 ============ -->
+<div class="tab" id="t-bayes">
+<section>
+  <h2>한 단계씩 베이즈의 정리로</h2>
+  <p>2탭의 사람 수 세기를 식으로 옮기면 베이즈의 정리가 돼요. 나무 그림은 1만 명 기준이에요.</p>
+  <div class="sdots" id="sd3"></div>
+  <canvas id="c3"></canvas>
+
+  <div class="stp" data-s="1">
+    <h3>1단계 · 아는 것과 구할 것</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>나무 그림에서 책이 알려 준 숫자는 어느 가지에 있고, 우리가 구할 확률은 어디에 있을까?</div>
+    <div class="calc">
+      <div class="row"><span class="lbl">아는 것</span>P(유방암) = 0.008, &nbsp;P(유방암 → 양성) = 0.9</div>
+      <div class="row"><span class="lbl">구할 것</span><span class="hi">P(양성 → 유방암)</span></div>
+    </div>
+    <p>나무는 ‘암인가 → 양성인가’ 순서로 갈라져요. 아는 확률은 이 순서를 <b>따라가는</b> 방향이고, 구할 확률은 <b>거꾸로</b> 올라가는 방향이에요.</p>
+  </div>
+
+  <div class="stp" data-s="2">
+    <h3>2단계 · 같은 사람들을 두 순서로 세기</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>‘유방암이면서 양성’인 72명을 확률의 곱으로 나타내는 방법은 몇 가지일까?</div>
+    <div class="flow">
+      <div><b>암 먼저</b> · 암에 걸렸고, 그 가운데 양성 → P(유방암) × P(유방암 → 양성)</div>
+      <div><b>양성 먼저</b> · 양성이 나왔고, 그 가운데 암 → P(양성) × P(양성 → 유방암)</div>
+    </div>
+    <p>둘 다 <b>같은 72명</b>을 센 것이니 값이 같아요. 확률의 곱셈정리를 두 방향으로 쓴 거예요.</p>
+    <span class="eq">P(양성)P(양성 → 유방암) = P(유방암)P(유방암 → 양성)</span>
+    <p class="small">책 28쪽의 식이 바로 이것이에요.</p>
+  </div>
+
+  <div class="stp" data-s="3">
+    <h3>3단계 · 양변을 P(양성)으로 나누기</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>구하고 싶은 P(양성 → 유방암)만 왼쪽에 남기려면?</div>
+    <span class="eq">P(양성 → 유방암) = <span class="frac"><span>P(유방암) · P(유방암 → 양성)</span><span>P(양성)</span></span></span>
+    <dl class="terms">
+      <dt>분자</dt><dd>암이면서 양성일 확률. 나무에서 주황색 잎 하나예요.</dd>
+      <dt>분모</dt><dd>양성일 확률. 암이든 아니든 양성이 나온 잎을 <b>모두</b> 더한 것이에요.</dd>
+    </dl>
+    <div class="key"><b>뜻으로 읽으면</b>: 양성 잎 전체 가운데 암 잎이 차지하는 몫. 2탭에서 ‘양성만 모아 보기’를 눌렀을 때 주황 점의 비율과 같아요.</div>
+  </div>
+
+  <div class="stp" data-s="4">
+    <h3>4단계 · 분모 P(양성) 구하기</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>책은 P(양성) = 0.08이 P(유방암 없음 → 양성) = 0.07로부터 나온다며 웹사이트로 미뤘어요(28쪽). 어떻게 나올까?</div>
+    <p>양성이 나오는 길은 두 갈래예요. 두 갈래는 동시에 일어날 수 없으니(배반사건) 더해요. 교과서의 <b>전확률</b> 계산이에요.</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">암 → 양성</span>0.008 × 0.9 = 0.0072</div>
+      <div class="row"><span class="lbl">암 없음 → 양성</span>0.992 × 0.07 = 0.06944</div>
+      <div class="row sep"><span class="lbl">P(양성)</span>0.0072 + 0.06944 = <span class="hi">0.07664</span> ≈ 0.08 &nbsp;<span class="txt">← 책의 값</span></div>
+    </div>
+    <div class="note">분모의 대부분(0.069)이 <b>암이 아닌 사람</b>에게서 나와요. 이 칸이 확률을 끌어내리는 주인공이에요.</div>
+  </div>
+
+  <div class="stp" data-s="5">
+    <h3>5단계 · 대입하기</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>분자 0.0072를 분모 0.08로 나누면?</div>
+    <div class="calc">
+      <div class="row"><span class="lbl">책처럼</span>P(양성 → 유방암) = <span class="frac"><span>0.008 × 0.9</span><span>0.08</span></span> = <span class="frac"><span>0.0072</span><span>0.08</span></span> = <span class="hi">0.09</span></div>
+      <div class="row"><span class="lbl">반올림 없이</span><span class="frac"><span>0.0072</span><span>0.07664</span></span> ≈ 0.094</div>
+    </div>
+    <p>양성이 나와도 실제로 암일 확률은 <b>겨우 9%</b>예요(29쪽). 거꾸로 말하면 양성 판정을 받은 사람의 90% 이상은 암이 아니에요.</p>
+    <div class="note">책은 이 ‘양성 가운데 암이 아닌 비율’을 위양성률이라고 불렀어요. 교과서나 의학에서는 보통 <b>암이 아닌 사람 가운데 양성이 나오는 비율</b>, 곧 P(유방암 없음 → 양성) = 0.07을 위양성률이라 해요. 무엇을 분모로 했는지 꼭 확인해요.</div>
+  </div>
+
+  <div class="stp" data-s="6">
+    <h3>6단계 · 사람 수로 검산하기</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>나무 그림의 잎 숫자만으로 같은 답을 낼 수 있을까?</div>
+    <div class="calc">
+      <div class="row"><span class="lbl">양성인 사람</span>72 + 694 = 766명</div>
+      <div class="row"><span class="lbl">그중 암</span>72명</div>
+      <div class="row sep"><span class="lbl">비율</span><span class="frac"><span>72</span><span>766</span></span> ≈ <span class="okc">0.094</span> ✓</div>
+    </div>
+    <p>식으로 해도, 사람 수로 세어도 같아요. 베이즈의 정리는 ‘양성인 사람들만 모아 놓고 그 안에서 다시 세기’를 식으로 쓴 것이에요.</p>
+  </div>
+
+  <div class="navrow" id="sn3"><button id="b3prev">← 이전 단계</button><span class="small" id="sc3"></span><button class="primary" id="b3next">다음 단계 →</button></div>
+</section>
+<div class="navrow"><button data-go="count">← 이전</button><button data-go="again">다음: 한 번 더 검사하면 →</button></div>
+</div>
+
+<!-- ============ TAB 4 ============ -->
+<div class="tab" id="t-again">
+<section>
+  <h2>두 번째 검진에서도 양성이라면</h2>
+  <div class="story">첫 검진에서 양성이 나온 사람이 다시 검진을 받아요. 이제 이 사람이 암일 확률은 처음의 0.8%가 아니라 <b>9%</b>예요. 이 값을 새 출발점으로 놓고 베이즈의 정리를 한 번 더 쓰면 돼요(30쪽).</div>
+  <div class="calc">
+    <div class="row"><span class="lbl">새 P(양성)</span>0.09 × 0.9 + 0.91 × 0.07 = 0.081 + 0.0637 ≈ 0.14</div>
+    <div class="row"><span class="lbl">책 30쪽</span>P(양성 → 유방암) = <span class="frac"><span>0.09 × 0.9</span><span>0.14</span></span> ≈ <span class="hi">0.58</span></div>
+  </div>
+  <p>버튼으로 검사 결과를 하나씩 더해 보세요. 한 번의 사후확률이 다음 번의 사전확률이 돼요.</p>
+  <div class="controls"><button class="primary" id="b4pos">양성 결과 추가</button><button id="b4neg">음성 결과 추가</button><button id="b4re">처음부터</button></div>
+  <canvas id="c4"></canvas>
+  <div class="legend"><span><i style="background:#c4572b"></i>양성 뒤</span><span><i style="background:#2f5d9e"></i>음성 뒤</span><span><i class="ln d" style="border-color:#bdb5a8"></i>50%</span></div>
+  <div class="tw"><table><thead><tr><th>회차</th><th>결과</th><th>검사 전</th><th>그 결과가 나올 확률</th><th>검사 후</th></tr></thead><tbody id="tb4"></tbody></table></div>
+  <div class="status" id="s4"></div>
+  <div class="note">표는 반올림하지 않고 계산해서 두 번째 양성 뒤가 약 57%예요. 책은 9%와 0.14로 반올림해 58%가 나왔어요. 또 두 검사 결과가 <b>서로 독립</b>이라고 가정했어요. 실제로는 같은 사람의 조직이 같은 이유로 또 헷갈리게 보일 수 있어서, 이 가정은 계산을 위한 단순화예요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>양성 뒤에 음성이 나오면 확률은 처음으로 돌아갈까?</summary>
+    <p>양성, 음성을 차례로 눌러 보세요. 9%에서 약 1%로 내려가지만 처음의 0.8%보다는 조금 높아요. 양성의 증거(0.9 대 0.07, 약 13배)와 음성의 증거(0.1 대 0.93, 약 9분의 1)가 정확히 상쇄되지는 않기 때문이에요.</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>순서를 바꿔 음성 다음에 양성이 나와도 결과가 같을까?</summary>
+    <p>같아요. 각 검사는 확률에 ‘양성이면 0.9와 0.07, 음성이면 0.1과 0.93’을 곱하는 일이고, 곱셈은 순서를 바꿔도 결과가 같기 때문이에요. 버튼으로 확인해 보세요.</p>
+  </details>
+  <div class="key"><b>경험으로 배운다</b>: 확률이 0.8% → 9% → 58%로 오르는 것처럼, 새 정보를 얻을 때마다 확률이 고쳐져 가요. 책은 이것을 ‘경험으로 배우는 것을 수학적으로 표현’한 것이라고 해요(30쪽).</div>
+</section>
+<div class="navrow"><button data-go="bayes">← 이전</button><button data-go="trade">다음: 검진의 득과 실 →</button></div>
+</div>
+
+<!-- ============ TAB 5 ============ -->
+<div class="tab" id="t-trade">
+<section>
+  <h2>1000명이 검진을 받으면 생기는 일</h2>
+  <div class="story">2009년 미국 정부의 예방의학 작업부회는 40대 여성에게 정기검진을 <b>권하지 않는다</b>고 발표했고, 미국암협회는 이에 <b>반대</b>하는 성명을 냈어요(27·29쪽). 같은 숫자를 보고 왜 판단이 갈렸을까요?</div>
+  <div class="presets" id="pre5"></div>
+  <div class="slider"><label><span>유방암에 걸린 비율</span><b id="l5a"></b></label><input type="range" id="r5a" min="1" max="100" value="8"></div>
+  <canvas id="c5"></canvas>
+  <div class="legend"><span><i style="background:#c4572b"></i>일찍 찾음</span><span><i style="background:#f0b9a2"></i>놓침</span><span><i style="background:#2f5d9e"></i>위양성 · 추가 검사</span><span><i style="background:#e7e2d8"></i>이상 없음</span></div>
+  <div class="calc" id="calc5"></div>
+  <div class="status" id="s5"></div>
+  <div class="two">
+    <div class="box"><h4 style="color:#2f5d9e">작업부회의 근거</h4><ul>
+      <li>양성인 사람의 90% 이상이 실제로 암이 아니에요.</li>
+      <li>양성이면 생체조직검사 같은 부담이 큰 검사를 받아요.</li>
+      <li>위양성을 안 뒤 3개월이 지나도 두 사람 중 한 사람은 건강에 불안을 느낀다는 조사가 있어요.</li>
+      <li>정부는 어디까지 보험으로 지원할지 판단할 잣대가 필요해요.</li></ul></div>
+    <div class="box"><h4 style="color:#c4572b">암협회의 근거</h4><ul>
+      <li>검진을 받지 않으면 일찍 찾을 수 있었던 암을 놓쳐요.</li>
+      <li>각자에게는 하나뿐인 생명이에요.</li>
+      <li>위양성의 위험이 있어도 조기 발견을 위해 검진을 받고 싶어 할 수 있어요.</li>
+      <li>책의 저자도 어머니가 40세 이후 매년 검진을 받고 있다고 해요.</li></ul></div>
+  </div>
+  <div class="key"><b>수학이 해 주는 일</b>: ‘검진을 받지 않으면 암을 놓칠 리스크가 있지만 받는 것에도 리스크가 있다’(29쪽). 수학은 어느 쪽이 옳다고 정해 주지 않아요. 대신 각 리스크가 <b>몇 명꼴</b>인지 숫자로 보여 주어, 각자의 가치에 따라 판단할 수 있게 해요.</div>
+  <div class="note">이 숫자들은 책이 소개한 2009년 미국 40대 여성 자료예요. 검진 권고는 나라, 나이, 가족력, 시기에 따라 달라요. 실제 검진 여부는 의료진과 상의해서 정해요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>위 그림만으로는 알 수 없는 것은 무엇일까?</summary>
+    <p>‘일찍 찾은 7명’이 일찍 찾은 덕분에 실제로 얼마나 더 건강하게 오래 사는지는 이 숫자에 없어요. 검진의 가치를 따지려면 그 효과와, 위양성 69명이 겪는 부담을 같은 저울에 올려야 해요. 이 저울에 무엇을 얼마나 무겁게 올릴지가 바로 가치판단이에요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="again">← 이전</button><button data-go="dice">다음: 버릇이 있는 주사위 →</button></div>
+</div>
+
+<!-- ============ TAB 6 · 주사위 ============ -->
+<div class="tab" id="t-dice">
+<section>
+  <h2>버릇이 있는 주사위</h2>
+  <div class="story">주머니에 <b>보통 주사위</b>와 1의 눈이 잘 나오는 <b>버릇이 있는 주사위</b>가 섞여 있어요. 보통 주사위는 1의 눈이 나올 확률이 <span class="frac"><span>1</span><span>6</span></span>, 버릇이 있는 주사위는 <span class="frac"><span>1</span><span>2</span></span>이에요. 어느 쪽을 집었는지는 모르고, 집을 확률은 반반이에요(30–33쪽).</div>
+  <div class="sdots" id="sd6"></div>
+  <canvas id="c6"></canvas>
+  <div class="legend" id="lg6"><span><i style="background:#2f5d9e"></i>보통 주사위 · 1의 눈</span><span><i style="background:#cdd9ea"></i>보통 주사위 · 다른 눈</span><span><i style="background:#c4572b"></i>버릇 있음 · 1의 눈</span><span><i style="background:#f3d3c4"></i>버릇 있음 · 다른 눈</span></div>
+
+  <div class="stp" data-s="1">
+    <h3>1단계 · 처음 던질 때 1의 눈이 나올 확률</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>주사위가 두 종류 섞여 있으면 1의 눈이 나올 확률은 <span class="frac"><span>1</span><span>6</span></span>보다 클까, 작을까?</div>
+    <p>그림의 넓이가 확률이에요. 가로는 어떤 주사위를 집었는지, 세로는 그 주사위로 1의 눈이 나올 확률이에요. 진한 두 칸을 더해요.</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">보통 주사위</span><span class="frac"><span>1</span><span>2</span></span> × <span class="frac"><span>1</span><span>6</span></span> = <span class="frac"><span>1</span><span>12</span></span></div>
+      <div class="row"><span class="lbl">버릇 있음</span><span class="frac"><span>1</span><span>2</span></span> × <span class="frac"><span>1</span><span>2</span></span> = <span class="frac"><span>3</span><span>12</span></span></div>
+      <div class="row sep"><span class="lbl">P(1의 눈)</span><span class="frac"><span>1</span><span>12</span></span> + <span class="frac"><span>3</span><span>12</span></span> = <span class="frac"><span>4</span><span>12</span></span> = <span class="hi"><span class="frac"><span>1</span><span>3</span></span></span></div>
+    </div>
+    <p>버릇이 있는 주사위가 섞여 있어서 <span class="frac"><span>1</span><span>6</span></span>보다 큰 <span class="frac"><span>1</span><span>3</span></span>이 돼요(32쪽).</p>
+  </div>
+
+  <div class="stp" data-s="2">
+    <h3>2단계 · 1의 눈이 나왔다면, 어느 주사위일까</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>1의 눈이 나왔다는 걸 알게 되면 그림에서 어느 부분만 남을까?</div>
+    <p>1의 눈이 나왔으니 <b>진한 두 칸만</b> 남겨요. 두 칸의 넓이 비가 곧 두 주사위의 확률 비예요.</p>
+    <span class="eq">P(1의 눈) × P(1의 눈 → 버릇이 없다) = P(버릇이 없다) × P(버릇이 없다 → 1의 눈)</span>
+    <div class="calc">
+      <div class="row"><span class="lbl">버릇 없음</span>P(1의 눈 → 버릇이 없다) = <span class="frac"><span>1</span><span>12</span></span> ÷ <span class="frac"><span>1</span><span>3</span></span> = <span class="hi"><span class="frac"><span>1</span><span>4</span></span></span></div>
+      <div class="row"><span class="lbl">버릇 있음</span>P(1의 눈 → 버릇이 있다) = 1 − <span class="frac"><span>1</span><span>4</span></span> = <span class="hi"><span class="frac"><span>3</span><span>4</span></span></span></div>
+    </div>
+    <p>처음에는 반반이었지만 1의 눈을 한 번 보고 나면 버릇이 있는 주사위일 확률이 <span class="frac"><span>3</span><span>4</span></span>로 늘어나요(32쪽). 진한 칸의 넓이 비 1 : 3을 그대로 읽은 거예요.</p>
+  </div>
+
+  <div class="stp" data-s="3">
+    <h3>3단계 · 같은 주사위를 한 번 더 던지면</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>이제 주사위를 다시 집는 게 아니에요. 들고 있는 주사위가 어느 쪽일 확률이 바뀌었으니, 그림의 가로 폭을 어떻게 고쳐야 할까?</div>
+    <p>가로 폭을 <span class="frac"><span>1</span><span>4</span></span>과 <span class="frac"><span>3</span><span>4</span></span>로 바꾸고, 세로(1의 눈이 나올 확률)는 그대로 두어요.</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">P(1의 눈 → 1의 눈)</span><span class="frac"><span>1</span><span>4</span></span> × <span class="frac"><span>1</span><span>6</span></span> + <span class="frac"><span>3</span><span>4</span></span> × <span class="frac"><span>1</span><span>2</span></span> = <span class="frac"><span>1</span><span>24</span></span> + <span class="frac"><span>9</span><span>24</span></span> = <span class="frac"><span>10</span><span>24</span></span> = <span class="hi"><span class="frac"><span>5</span><span>12</span></span></span> ≈ 0.42</div>
+    </div>
+    <p>처음 1의 눈이 나올 확률 <span class="frac"><span>1</span><span>3</span></span> ≈ 0.33이 <span class="frac"><span>5</span><span>12</span></span> ≈ 0.42로 커졌어요. 1의 눈을 본 경험이 다음 예측을 바꾼 거예요. 책은 이것을 ‘경험으로 배운다’라고 해요(33쪽).</p>
+  </div>
+
+  <div class="stp" data-s="4">
+    <h3>4단계 · 1의 눈이 계속 나오면</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>1의 눈이 다섯 번 연속 나오면 버릇이 있는 주사위일 확률은? 다음에 1의 눈이 나올 확률은 어디까지 커질까?</div>
+    <p>1의 눈이 한 번 나올 때마다 두 주사위의 가능성 비에 <span class="frac"><span>1</span><span>2</span></span> ÷ <span class="frac"><span>1</span><span>6</span></span> = 3이 곱해져요. n번 연속이면 비는 1 : 3<sup>n</sup>이에요.</p>
+    <div class="tw"><table><thead><tr><th>1의 눈 연속</th><th>버릇 없음 : 있음</th><th>P(버릇이 있다)</th><th>다음에 1의 눈</th></tr></thead><tbody id="tb6"></tbody></table></div>
+    <p>버릇이 있는 주사위라는 확신은 1에 가까워지고, 다음에 1의 눈이 나올 확률은 그 주사위의 값 <span class="frac"><span>1</span><span>2</span></span>에 다가가요. 처음의 반반이라는 짐작은 점점 힘을 잃고 <b>관찰한 결과</b>가 판단을 이끌어요.</p>
+  </div>
+
+  <div class="navrow" id="sn6"><button id="b6prev">← 이전 단계</button><span class="small" id="sc6"></span><button class="primary" id="b6next">다음 단계 →</button></div>
+</section>
+
+<section>
+  <h2>직접 던져서 확인하기</h2>
+  <p>주사위를 무작위로 하나 집어 두 번 던지는 실험을 여러 번 해요. 첫 번째에 1의 눈이 나온 경우만 골라서 세어요.</p>
+  <div class="controls"><button class="primary" id="b6sim">1000번 실험하기</button><button id="b6clr">기록 지우기</button></div>
+  <div class="cmp" id="cmp6"></div>
+  <div class="status" id="s6"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>주사위 던지기는 독립시행인데, 왜 두 번째 결과가 첫 번째 결과의 영향을 받을까?</summary>
+    <p>주사위 <b>하나</b>를 알고 던질 때는 두 번의 결과가 서로 독립이에요. 그런데 여기서는 어느 주사위인지 모르기 때문에, 첫 번째 결과가 ‘어느 주사위를 들고 있는지’에 대한 정보를 줘요. 그 정보를 거쳐 두 번째 예측이 달라져요. 4탭의 반복 검진에서 ‘두 검사가 독립’이라고 가정한 것과 비교해 보세요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="trade">← 이전</button><button data-go="plant">다음: 원전 사고 →</button></div>
+</div>
+
+<!-- ============ TAB 7 · 원전 ============ -->
+<div class="tab" id="t-plant">
+<section>
+  <h2>원자력발전소 중대사고가 다시 발생할 확률</h2>
+  <div class="story">후쿠시마 제1원자력발전소 사고 전, 사고가 날 확률을 두고 두 주장이 있었어요. 어느 쪽이 옳은지 모르는 것은 주사위에 버릇이 있는지 없는지 모르는 것과 같아요(33–34쪽).</div>
+  <dl class="terms">
+    <dt>P(도쿄전력 → 사고) = 0.00015</dt><dd>원자로 1기당 1000만 년에 1번. 50년 동안 가동한 원자로를 어림해 1500기로 보면 <span class="frac"><span>1500</span><span>10,000,000</span></span> = 0.00015. <b>버릇 없는 주사위</b>에 해당해요.</dd>
+    <dt>P(원전반대 → 사고) = 0.5</dt><dd>‘수 세대에 한 번’을 100년에 1번으로 보면, 50년 사이에 <span class="frac"><span>50</span><span>100</span></span> = 0.5. <b>버릇 있는 주사위</b>에 해당해요.</dd>
+  </dl>
+  <p>사고 전에 사람들이 도쿄전력의 주장을 믿은 정도를 정해 보세요. 책은 99%로 두었어요.</p>
+  <div class="presets" id="pre7"></div>
+  <div class="slider"><label><span>사고 전 P(도쿄전력)</span><b id="l7"></b></label><input type="range" id="r7" min="0" max="9" value="6"></div>
+  <canvas id="c7"></canvas>
+  <div class="legend"><span><i style="background:#2f5d9e"></i>도쿄전력이 옳다</span><span><i style="background:#c4572b"></i>원전반대 운동가가 옳다</span><span><i style="background:#6a4fb3"></i>50년 안에 중대사고가 날 확률</span></div>
+  <div class="calc" id="calc7"></div>
+  <div class="status" id="s7"></div>
+  <div class="key"><b>신뢰를 잃는다는 것</b>: 거의 일어나지 않는다고 한 사고가 일어났으니 그 주장이 옳을 확률이 떨어지는 건 당연해요. 베이즈의 정리는 그 ‘당연함’이 99%에서 3%로 떨어질 만큼 크다는 걸 숫자로 보여 줘요(37쪽).</div>
+  <div class="note">책은 설명을 위해 ‘둘 중 한쪽이 옳다’고 가정했고, 0.5나 0.01 같은 값도 저자가 정한 숫자라 결과를 그대로 받아들이면 곤란하다고 밝혀요(35·37쪽). 또 1500 ÷ 10,000,000이나 50 ÷ 100은 엄밀히는 50년 동안의 <b>평균 사고 횟수</b>예요. 값이 작을 때는 ‘한 번이라도 일어날 확률’과 거의 같아서 확률처럼 썼어요. 책은 분모를 0.005로 반올림해 0.03을 얻었고, 반올림하지 않으면 약 0.029예요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>사고 전에 도쿄전력을 99.99%로 믿었다면?</summary>
+    <p>‘99.99%’ 버튼을 눌러 보세요. 사고가 한 번 나도 도쿄전력이 옳을 확률은 약 75%로 남아요. 처음 믿음이 아주 강하면 증거 하나로 다 무너지지는 않아요. 그런데 사고가 한 번 더 나면 그 75%도 약 0.09%로 떨어져요. 증거가 쌓이면 처음 믿음의 영향은 사라져요. 4탭의 반복 검진과 같은 구조예요.</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>새로운 정보가 오면 확률은 어떻게 고쳐질까?</summary>
+    <p>사고 약 반년 뒤인 2011년 10월 17일, 도쿄전력은 후쿠시마 제1원자력발전소에서 노심이 다시 손상될 확률을 5000년에 1번이라고 고쳐 발표했어요. 책은 전국의 원자력발전소 약 50기가 모두 다시 가동되면 일본 어딘가에서 중대사고가 날 확률이 수백 년에 1번꼴이 된다고 어림해요(37쪽). 이렇게 새 정보로 확률을 고쳐 가며 부정확함을 줄이는 것이 ‘경험으로 배운다’예요(38쪽).</p>
+    <p>책은 원자력발전을 계속하는 데에도, 멈추는 데에도(연료 수입, 기후변화) 리스크가 있다며 여러 리스크를 비교하려면 확률을 정확히 이해해야 한다고 덧붙여요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="dice">← 이전</button><button data-go="trial">다음: 심슨 재판 →</button></div>
+</div>
+
+<!-- ============ TAB 8 · 심슨 ============ -->
+<div class="tab" id="t-trial">
+<section>
+  <h2>O. J. 심슨은 부인을 죽였을까</h2>
+  <div class="story">심슨 재판에서 변호인단의 앨런 더쇼위츠 교수는 가정 내 폭력을 일삼는 남편이 부인을 죽일 확률이 <b>2500분의 1</b>밖에 안 되니 증거로서 의미가 없다고 주장했어요(38쪽).</div>
+  <span class="eq">P(가정 내 폭력 → 남편에 의한 살인) = <span class="frac"><span>1</span><span>2500</span></span></span>
+  <div class="ask"><b>먼저 생각해 보기</b>이 재판에서 이미 알고 있는 사실은 ‘가정 내 폭력이 있었다’ 하나뿐일까? 화살표 왼쪽에 무엇이 더 들어가야 할까?</div>
+  <p>재판에서는 <b>부인이 이미 살해되었다</b>는 것도 알고 있어요. 그러니 물어야 할 확률은 ‘가정 내 폭력이 있었고 부인이 살해되었을 때 남편이 범인일 확률’이에요(39쪽).</p>
+  <p>가정 내 폭력을 겪는 부인 10만 명으로 세어 봐요.</p>
+  <div class="seg" id="seg8"><button data-v="all" class="on">10만 명 전체</button><button data-v="kill">살해된 사람만 모아 보기</button></div>
+  <div class="slider"><label><span>남편에게 살해되는 사람 (10만 명당)</span><b id="l8h"></b></label><input type="range" id="r8h" min="5" max="100" value="40"></div>
+  <div class="slider"><label><span>남편 이외의 사람에게 살해되는 사람 (10만 명당)</span><b id="l8o"></b></label><input type="range" id="r8o" min="1" max="50" value="5"></div>
+  <canvas id="c8"></canvas>
+  <div class="legend"><span><i style="background:#c4572b"></i>남편에게 살해</span><span><i style="background:#2f5d9e"></i>남편 이외의 사람에게 살해</span><span><i style="background:#ece7dd"></i>살해되지 않음</span></div>
+  <div class="calc" id="calc8"></div>
+  <div class="status" id="s8"></div>
+  <div class="key"><b>같은 40명, 다른 분모</b>: 2500분의 1은 40명을 10만 명으로 나눈 값이고, 약 90%는 40명을 살해된 45명으로 나눈 값이에요. 어떤 사실을 조건으로 두느냐에 따라 분모가 바뀌어요. 1탭의 ‘화살표 방향’ 문제와 같은 뿌리예요.</div>
+  <div class="note">책은 90%만으로 ‘합리적 의심이 없다’고까지는 할 수 없지만 증거로서 중요하다는 것은 분명하다고 해요(39쪽). 확률은 증거의 무게를 재는 도구이지, 한 사람의 유죄를 혼자 결정하지 않아요. 실제 형사재판에서 심슨은 1995년에 무죄 평결을 받았어요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>유방암 검진과 이 재판은 어떤 점에서 거울처럼 닮았을까?</summary>
+    <div class="tw"><table>
+      <thead><tr><th></th><th>유방암 검진</th><th>심슨 재판</th></tr></thead>
+      <tbody>
+        <tr><td class="l">눈에 띄는 확률</td><td>P(유방암 → 양성) = 0.9<br><span class="small">커 보인다</span></td><td>P(폭력 → 남편 살인) = <span class="frac"><span>1</span><span>2500</span></span><br><span class="small">작아 보인다</span></td></tr>
+        <tr><td class="l">물어야 할 확률</td><td>P(양성 → 유방암) ≈ 0.09</td><td>P(폭력, 타살 → 남편 살인) ≈ 0.9</td></tr>
+        <tr><td class="l">바뀐 이유</td><td>건강한 사람의 위양성이 많아서</td><td>살해된 부인으로 좁히면 다른 범인이 드물어서</td></tr>
+      </tbody>
+    </table></div>
+    <p>두 경우 모두 ‘무엇을 조건으로 두었는가’를 놓치면 판단이 정반대로 흔들려요. 이런 실수를 흔히 ‘변호인의 오류’라고 불러요. 반대로 작은 확률을 엉뚱하게 크게 부풀리는 실수는 ‘검사의 오류’라고 해요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="plant">← 이전</button><button data-go="summary">다음: 정리 →</button></div>
+</div>
+
+<!-- ============ TAB 9 ============ -->
+<div class="tab" id="t-summary">
+<section>
+  <h2>개념이 이어지는 길</h2>
+  <div class="chain">
+    <div class="node"><b>90%의 착각</b> · P(유방암 → 양성)과 P(양성 → 유방암)은 다르다<br><span class="small">화살표 방향이 바뀌면 다른 확률</span></div>
+    <div class="arr">↓ 사람 수로 세면</div>
+    <div class="node"><b>1만 명 점 지도</b> · 양성 766명 가운데 암은 72명<br><span class="small">건강한 사람이 압도적으로 많아 위양성이 쌓인다</span></div>
+    <div class="arr">↓ 식으로 옮기면</div>
+    <div class="node"><b>베이즈의 정리</b> · P(양성 → 유방암) = P(유방암)P(유방암 → 양성) ÷ P(양성)<br><span class="small">0.0072 ÷ 0.08 = 0.09</span></div>
+    <div class="arr">↓ 한 번 더 쓰면</div>
+    <div class="node"><b>경험으로 배운다</b> · 0.8% → 9% → 58%<br><span class="small">사후확률이 다음 검사의 사전확률</span></div>
+    <div class="arr">↓ 판단에 쓰면</div>
+    <div class="node"><b>검진의 득과 실</b> · 리스크를 숫자로 보고 각자 판단<br><span class="small">수학은 판단의 재료를 준다</span></div>
+    <div class="arr">↓ 무엇을 의심하는지 바꾸면</div>
+    <div class="node"><b>버릇 있는 주사위</b> · 1의 눈을 보면 버릇일 확률 반반 → 3 ÷ 4<br><span class="small">다음에 1의 눈이 나올 확률 1 ÷ 3 → 5 ÷ 12</span></div>
+    <div class="arr">↓ 누구의 주장을 믿을지에 쓰면</div>
+    <div class="node"><b>원전 사고</b> · 도쿄전력을 믿을 확률 99% → 3%<br><span class="small">사고가 나면 신뢰를 잃는다는 것을 숫자로</span></div>
+    <div class="arr">↓ 조건을 빠뜨리면</div>
+    <div class="node"><b>심슨 재판</b> · 2500분의 1과 약 90%<br><span class="small">‘부인이 살해되었다’는 조건이 분모를 바꾼다</span></div>
+  </div>
+  <h3>한 줄씩 정리</h3>
+  <div class="flow">
+    <div><b>1.</b> 확률을 쓸 때는 조건부확률의 계산이 문제 해결의 열쇠가 되는 경우가 많다.</div>
+    <div><b>2.</b> P(양성)P(양성 → 유방암) = P(유방암)P(유방암 → 양성). 같은 사건을 두 순서로 센 것이다.</div>
+    <div><b>3.</b> 유병률 0.8%, 민감도 90%라도 양성일 때 암일 확률은 약 9%. 검사 전 확률이 작으면 양성의 의미도 작다.</div>
+    <div><b>4.</b> 분모 P(양성)은 ‘암 → 양성’과 ‘암 없음 → 양성’ 두 갈래의 합이다.</div>
+    <div><b>5.</b> 다시 검사해서 양성이면 9%가 58%로. 새 정보로 확률을 고쳐 가는 것이 베이즈적 사고다.</div>
+    <div><b>6.</b> 확률은 리스크의 크기를 숫자로 보여 줄 뿐, 결정은 각자의 가치판단이다.</div>
+    <div><b>7.</b> 결과를 관찰하면 원인에 대한 확률이 바뀌고, 그에 따라 다음 결과의 예측도 바뀐다. 이것이 ‘경험으로 배운다’이다.</div>
+    <div><b>8.</b> 거의 일어나지 않는다던 일이 일어나면 그 주장을 믿을 확률은 크게 떨어진다. 증거가 쌓이면 처음 믿음의 영향은 사라진다.</div>
+    <div><b>9.</b> 어떤 사실을 조건으로 두는지가 확률을 결정한다. 아는 정보를 빠뜨린 확률은 엉뚱한 결론을 낸다.</div>
+    <div><b>10.</b> 새로운 정보를 얻었을 때 이제까지의 판단을 바꿀 수 있는 용기와 유연한 마음을 가져야 한다(38쪽).</div>
+  </div>
+  <h3>고등학교 수학과 만나는 곳</h3>
+  <div class="tw"><table>
+    <thead><tr><th>이 단원의 개념</th><th>고등학교 수학</th></tr></thead>
+    <tbody>
+      <tr><td class="l">P(A → B)</td><td class="l">조건부확률 P(B | A) (확률과 통계)</td></tr>
+      <tr><td class="l">같은 72명을 두 순서로 세기</td><td class="l">확률의 곱셈정리 (확률과 통계)</td></tr>
+      <tr><td class="l">P(양성) = 두 갈래의 합</td><td class="l">확률의 덧셈정리, 배반사건 (확률과 통계)</td></tr>
+      <tr><td class="l">1만 명 점 지도, 나무 그림</td><td class="l">경우의 수, 수형도</td></tr>
+      <tr><td class="l">두 검사가 독립이라는 가정</td><td class="l">사건의 독립 (확률과 통계)</td></tr>
+      <tr><td class="l">검사를 반복하며 확률 고치기</td><td class="l">수열의 귀납적 정의 (수학Ⅰ)</td></tr>
+      <tr><td class="l">주사위 넓이 그림</td><td class="l">분수의 곱, 확률의 곱셈정리</td></tr>
+      <tr><td class="l">1의 눈이 n번이면 비 1 : 3<sup>n</sup></td><td class="l">지수, 등비수열 (수학Ⅰ)</td></tr>
+      <tr><td class="l">1500 ÷ 10,000,000, 50 ÷ 100</td><td class="l">통계적 확률, 기댓값 (확률과 통계)</td></tr>
+      <tr><td class="l">40 ÷ 100,000과 40 ÷ 45</td><td class="l">조건부확률에서 표본공간 줄이기 (확률과 통계)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>생각해 볼 질문</h3>
+  <details class="think"><summary><b>Q1</b>유병률이 1%, 민감도 99%, 암 없는 사람의 양성률 1%인 ‘정확도 99%’ 검사에서 양성이면?</summary>
+    <div class="calc">
+      <div class="row"><span class="lbl">분자</span>0.01 × 0.99 = 0.0099</div>
+      <div class="row"><span class="lbl">분모</span>0.0099 + 0.99 × 0.01 = 0.0198</div>
+      <div class="row sep"><span class="lbl">결과</span><span class="frac"><span>0.0099</span><span>0.0198</span></span> = <span class="hi">0.5</span></div>
+    </div>
+    <p>‘정확도 99%’ 검사라도 양성이면 반반이에요. 유병률이 낮으면 아주 좋은 검사도 위양성이 진짜 양성만큼 많아져요.</p>
+  </details>
+  <details class="think"><summary><b>Q2</b>책의 검사에서 음성이 나오면 암일 확률은?</summary>
+    <div class="calc">
+      <div class="row"><span class="lbl">분자</span>0.008 × 0.1 = 0.0008</div>
+      <div class="row"><span class="lbl">분모</span>0.0008 + 0.992 × 0.93 = 0.0008 + 0.92256 = 0.92336</div>
+      <div class="row sep"><span class="lbl">결과</span><span class="frac"><span>0.0008</span><span>0.92336</span></span> ≈ <span class="okc">0.0009</span></div>
+    </div>
+    <p>약 1150명 중 1명이에요. 이 검사는 ‘암이 있다’를 확인하는 데보다 ‘암이 없다’를 안심시키는 데 강해요.</p>
+  </details>
+  <details class="think"><summary><b>Q3</b>양성이 세 번 연속 나오면 확률은? 4탭에서 확인해 보세요.</summary>
+    <p>약 57%에서 약 <b>95%</b>로 올라가요. 검사 결과가 쌓일수록 처음 유병률의 영향은 점점 작아지고 증거가 결론을 이끌어요.</p>
+  </details>
+  <details class="think"><summary><b>Q4</b>버릇 있는 주사위로 처음에 1의 눈이 아닌 눈이 나오면 버릇이 있을 확률은?</summary>
+    <div class="calc">
+      <div class="row"><span class="lbl">보통 주사위</span><span class="frac"><span>1</span><span>2</span></span> × <span class="frac"><span>5</span><span>6</span></span> = <span class="frac"><span>5</span><span>12</span></span></div>
+      <div class="row"><span class="lbl">버릇 있음</span><span class="frac"><span>1</span><span>2</span></span> × <span class="frac"><span>1</span><span>2</span></span> = <span class="frac"><span>3</span><span>12</span></span></div>
+      <div class="row sep"><span class="lbl">결과</span><span class="frac"><span>3</span><span>5 + 3</span></span> = <span class="hi"><span class="frac"><span>3</span><span>8</span></span></span></div>
+    </div>
+    <p>반반에서 <span class="frac"><span>3</span><span>8</span></span>로 조금 내려가요. 1의 눈이 나왔을 때 <span class="frac"><span>3</span><span>4</span></span>로 크게 오른 것과 비교하면, 1의 눈이 ‘더 많은 정보를 주는’ 결과예요.</p>
+  </details>
+  <details class="think"><summary><b>Q5</b>코로나 자가진단 키트처럼 우리 주변에서 같은 구조를 찾아보면?</summary>
+    <p>유행이 적을 때 아무 증상 없이 받은 검사의 양성과, 확진자와 접촉한 뒤 증상이 있을 때 받은 검사의 양성은 같은 키트여도 의미가 달라요. 검사 전 확률 P(병)이 다르기 때문이에요. 스팸 메일 필터, 공항 보안 검색도 같은 구조예요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="trial">← 이전</button><span></span></div>
+</div>
+</main>
+
+<script>
+{
+const DPR=Math.min(window.devicePixelRatio||1,2), PAD=14;
+const $=id=>document.getElementById(id);
+const ON='#c4572b', ONL='#f0b9a2', OFF='#2f5d9e', GRY='#e7e2d8', POS='#6a4fb3', INK='#1f2328', OK='#2f8f5b', MUT='#5b6370';
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fit(cv,ratio){ const w=cv.clientWidth||600, h=Math.round(w*ratio); cv.style.height=h+'px'; cv.width=Math.round(w*DPR); cv.height=Math.round(h*DPR); const ctx=cv.getContext('2d'); ctx.setTransform(DPR,0,0,DPR,0,0); return {ctx,W:w,H:h}; }
+const pc=(v,d)=>{ const x=v*100; if(d!==undefined) return x.toFixed(d)+'%'; if(x<1) return x.toFixed(2)+'%'; if(x<10) return x.toFixed(1)+'%'; return x.toFixed(1)+'%'; };
+const FR=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const num=v=>v.toLocaleString();
+function txt(ctx,x,y,s,col,font,align){ ctx.font=font||'12px Noto Sans KR'; ctx.fillStyle=col; ctx.textAlign=align||'left'; ctx.textBaseline='middle'; ctx.fillText(s,x,y); ctx.textAlign='left'; ctx.textBaseline='alphabetic'; }
+function dot(ctx,x,y,r,fill,stroke){ ctx.beginPath(); ctx.arc(x,y,r,0,7); if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=1.6; ctx.stroke(); } }
+function rrect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function post(p,s,f){ return p*s/(p*s+(1-p)*f); }
+function counts(N,a,s,f){ const c=Math.round(N*a), tp=Math.round(c*s), fp=Math.round((N-c)*f); return {c,tp,fn:c-tp,fp,tn:N-c-fp}; }
+// 점 지도: 순서대로 칸을 채움
+function grid(ctx,x0,y0,w,h,groups,cols){ const n=groups.reduce((t,g)=>t+g.n,0); if(!n) return; const rows=Math.ceil(n/cols), cs=Math.min(w/cols,h/rows), gap=cs>5?Math.max(.6,cs*.14):0.25, ox=x0+(w-cs*cols)/2;
+  let i=0; groups.forEach(g=>{ ctx.fillStyle=g.col; for(let k=0;k<g.n;k++,i++){ const cx=i%cols, cy=Math.floor(i/cols); ctx.fillRect(ox+cx*cs,y0+cy*cs,cs-gap,cs-gap); } }); return {cs,rows,ox}; }
+function presetBind(id,list,label,apply,isOn){ $(id).innerHTML=list.map((q,i)=>`<button data-i="${i}">${label(q)}</button>`).join('');
+  $(id).addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) apply(list[+b.dataset.i]); });
+  return ()=>$(id).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',isOn(list[i]))); }
+
+// ================= TAB 1 =================
+let shown1=false;
+$('r1g').oninput=function(){ $('l1g').textContent=this.value+'%'; if(shown1) show1(); };
+$('l1g').textContent=$('r1g').value+'%';
+function show1(){ const g=+$('r1g').value, ans=9;
+  $('cmp1').innerHTML=`<div class="r"><span>내 예상</span><span class="t"><i style="width:${g}%;background:${POS}"></i></span><span class="v">${g}%</span></div>`+
+    `<div class="r"><span>실제(책)</span><span class="t"><i style="width:${ans}%;background:${ON}"></i></span><span class="v">약 9%</span></div>`;
+  const st=$('s1');
+  if(g>=50){ st.className='status bad'; st.innerHTML=`많은 사람이 ‘검사가 90% 정확하니 90% 가까이’라고 생각해요. 실제로는 <b>약 9%</b>예요. 양성이 나온 열한 명 가운데 열 명은 암이 아니에요. 왜 그런지 다음 탭에서 사람 수로 세어 봐요.`; }
+  else if(g>15){ st.className='status'; st.innerHTML=`90%보다는 훨씬 낮게 보셨네요. 실제로는 그보다도 낮은 <b>약 9%</b>예요.`; }
+  else { st.className='status good'; st.innerHTML=`거의 맞혔어요. 실제로는 <b>약 9%</b>예요. 90%라는 숫자에 끌려가지 않은 이유를 다음 탭에서 사람 수로 확인해 봐요.`; } }
+$('b1').onclick=()=>{ shown1=true; show1(); };
+
+// ================= TAB 2 =================
+const T2={a:0.008,s:0.9,f:0.07,mode:'all'};
+const PRE2=[{a:0.008,s:0.9,f:0.07,l:'책 (미국 40대)'},{a:0.08,s:0.9,f:0.07,l:'유병률 8%라면 (가정)'},{a:0.008,s:0.99,f:0.07,l:'민감도 99%라면 (가정)'},{a:0.008,s:0.9,f:0.01,l:'위양성 1%라면 (가정)'}];
+const near=(x,y)=>Math.abs(x-y)<1e-9;
+const on2=presetBind('pre2',PRE2,q=>q.l,q=>{ T2.a=q.a; T2.s=q.s; T2.f=q.f; draw2(); },q=>near(q.a,T2.a)&&near(q.s,T2.s)&&near(q.f,T2.f));
+$('r2a').oninput=function(){ T2.a=+this.value/1000; draw2(); };
+$('r2s').oninput=function(){ T2.s=+this.value/100; draw2(); };
+$('r2f').oninput=function(){ T2.f=+this.value/200; draw2(); };
+$('seg2').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; T2.mode=b.dataset.v; $('seg2').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); draw2(); });
+function draw2(){
+  const {a,s,f,mode}=T2, N=10000, k=counts(N,a,s,f), P=post(a,s,f), np=k.tp+k.fp;
+  $('r2a').value=Math.round(a*1000); $('r2s').value=Math.round(s*100); $('r2f').value=Math.round(f*200); on2();
+  $('l2a').textContent=pc(a,1); $('l2s').textContent=pc(s,0); $('l2f').textContent=pc(f,1);
+  const {ctx,W,H}=fit($('c2'),0.68);
+  if(mode==='all'){
+    const g=grid(ctx,PAD,PAD+18,W-2*PAD,H-2*PAD-18,[{n:k.tp,col:ON},{n:k.fn,col:ONL},{n:k.fp,col:OFF},{n:k.tn,col:GRY}],125);
+    txt(ctx,PAD,PAD+4,`1만 명 · 유방암 ${num(k.c)}명 · 양성 ${num(np)}명`,MUT,'600 12px Noto Sans KR');
+  } else {
+    const w=W-2*PAD, h=H-2*PAD-18, cols=np?Math.max(1,Math.ceil(Math.sqrt(np*w/h))):1;
+    grid(ctx,PAD,PAD+18,w,h,[{n:k.tp,col:ON},{n:k.fp,col:OFF}],cols);
+    txt(ctx,PAD,PAD+4,`양성 ${num(np)}명만 모음 · 그중 암 ${num(k.tp)}명`,MUT,'600 12px Noto Sans KR');
+  }
+  $('calc2').innerHTML=
+    `<div class="row"><span class="lbl">유방암</span>10000 × ${+a.toFixed(4)} = ${num(k.c)}명 → 양성 ${num(k.c)} × ${+s.toFixed(2)} ≈ <b style="color:${ON}">${num(k.tp)}명</b></div>`+
+    `<div class="row"><span class="lbl">유방암 없음</span>${num(N-k.c)}명 → 양성 ${num(N-k.c)} × ${+f.toFixed(3)} ≈ <b style="color:${OFF}">${num(k.fp)}명</b></div>`+
+    `<div class="row sep"><span class="lbl">양성 중 암</span>${FR(num(k.tp),num(k.tp)+' + '+num(k.fp))} = ${FR(num(k.tp),num(np))} ≈ <span class="hi">${pc(np?k.tp/np:0)}</span></div>`+
+    `<div class="row"><span class="lbl">확률로 계산</span>P(양성 → 유방암) = ${pc(P)}</div>`;
+  const st=$('s2');
+  if(!np){ st.className='status'; st.innerHTML='양성인 사람이 없어요.'; return; }
+  const ratio=k.fp/Math.max(1,k.tp);
+  if(P<0.3){ st.className='status bad'; st.innerHTML=`양성인 사람 가운데 암이 아닌 사람이 암인 사람의 약 <b>${ratio>=10?Math.round(ratio):ratio.toFixed(1)}배</b>예요. ‘양성만 모아 보기’를 누르면 파란 점이 주황 점을 덮어 버려요.`; }
+  else if(P<0.7){ st.className='status'; st.innerHTML=`양성 가운데 암인 사람이 ${pc(P)}예요. 반반에 가까워졌어요. 어떤 슬라이더가 이렇게 만들었는지 확인해 보세요.`; }
+  else { st.className='status good'; st.innerHTML=`양성 가운데 ${pc(P)}가 실제로 암이에요. 이 정도면 양성이 꽤 믿을 만한 신호예요.`; }
+}
+
+// ================= TAB 3 =================
+const S3={s:1,n:6,seen:1};
+function drawTree(step){
+  const {ctx,W,H}=fit($('c3'),W3ratio()), small=W<480, fs=small?11:12;
+  const y0=PAD+16, y1=H*0.45, y2=H-PAD-32;
+  const xr=W/2, xa=W*0.27, xb=W*0.73, leaf=[W*0.13,W*0.38,W*0.62,W*0.87];
+  const hiLeaf=new Set(step===2||step===3?[0]:step>=4?[0,2]:[]);
+  const edges=[[xr,y0,xa,y1,'0.008',step===1],[xr,y0,xb,y1,'0.992',false],[xa,y1,leaf[0],y2,'0.9',step===1],[xa,y1,leaf[1],y2,'0.1',false],[xb,y1,leaf[2],y2,'0.07',step===4],[xb,y1,leaf[3],y2,'0.93',false]];
+  edges.forEach(([x1,yy1,x2,yy2,lab,hi])=>{ ctx.strokeStyle=hi?POS:'rgba(31,35,40,.3)'; ctx.lineWidth=hi?3:1.4; ctx.beginPath(); ctx.moveTo(x1,yy1+14); ctx.lineTo(x2,yy2-16); ctx.stroke();
+    const mx=(x1+x2)/2, my=(yy1+yy2)/2; ctx.fillStyle='#fbfaf7'; ctx.fillRect(mx-19,my-10,38,20); txt(ctx,mx,my,lab,hi?POS:MUT,(hi?'700 ':'')+'13px Times New Roman','center'); });
+  const node=(x,y,l1,l2,col,hi,dim)=>{ const w=small?Math.min(74,W*0.22):104, h=34; rrect(ctx,x-w/2,y-h/2,w,h,9); ctx.fillStyle=dim?'#f5f2ec':'#fff'; ctx.fill(); ctx.strokeStyle=hi?INK:col; ctx.lineWidth=hi?2.6:1.4; ctx.stroke();
+    txt(ctx,x,y-7,l1,dim?MUT:col,`600 ${fs}px Noto Sans KR`,'center'); txt(ctx,x,y+8,l2,dim?MUT:INK,`${fs}px Noto Sans KR`,'center'); };
+  node(xr,y0,'40대 여성','10000명',INK,false,false);
+  node(xa,y1,'유방암','80명',ON,false,false);
+  node(xb,y1,'유방암 없음','9920명',MUT,false,false);
+  const L=[['양성','72명',ON],['음성','8명',ONL],['양성','694명',OFF],['음성','9226명',MUT]];
+  L.forEach((q,i)=>node(leaf[i],y2,q[0],q[1],q[2]==ONL?'#c98d74':q[2],hiLeaf.has(i),step>=2&&!hiLeaf.has(i)));
+  if(step===1){ txt(ctx,leaf[0],y2+26,'↑ 이 쪽에서 거꾸로?',POS,'600 11px Noto Sans KR','center'); }
+  if(step===3||step>=5){ const yb=y2+28; txt(ctx,W/2,yb,small?'주황 잎 ÷ (주황 잎 + 파란 잎)':'구할 확률 = 주황 잎 ÷ (주황 잎 + 파란 잎)',POS,`600 ${fs}px Noto Sans KR`,'center'); }
+  if(step===4){ txt(ctx,W/2,y2+28,'P(양성) = 0.0072 + 0.06944',POS,'700 13px Times New Roman','center'); }
+  if(step===6){ txt(ctx,W/2,y2+28,'72 ÷ 766 ≈ 0.094',POS,'700 13px Times New Roman','center'); }
+}
+function W3ratio(){ const w=$('c3').clientWidth||600; return w<480?0.82:0.56; }
+function setStep(n){ S3.s=clamp(n,1,S3.n); S3.seen=Math.max(S3.seen,S3.s);
+  document.querySelectorAll('#t-bayes .stp').forEach(el=>el.classList.toggle('on',+el.dataset.s===S3.s));
+  $('sd3').querySelectorAll('button').forEach((b,i)=>{ b.classList.toggle('on',i+1===S3.s); b.classList.toggle('done',i+1<=S3.seen&&i+1!==S3.s); });
+  $('b3prev').disabled=S3.s===1; $('b3next').disabled=S3.s===S3.n; $('sc3').textContent=S3.s+' / '+S3.n; drawTree(S3.s); }
+$('sd3').innerHTML=Array.from({length:S3.n},(_,i)=>`<button aria-label="${i+1}단계">${i+1}</button>`).join('');
+$('sd3').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setStep([...$('sd3').children].indexOf(b)+1); });
+$('b3prev').onclick=()=>setStep(S3.s-1);
+$('b3next').onclick=()=>{ setStep(S3.s+1); $('sd3').scrollIntoView({block:'start',behavior:RM?'auto':'smooth'}); };
+
+// ================= TAB 4 =================
+const SE=0.9, FP=0.07, P0=0.008;
+let seq=[];
+function chain(){ let p=P0; const rows=[]; seq.forEach((r,i)=>{ const like=r?[SE,FP]:[1-SE,1-FP], pe=p*like[0]+(1-p)*like[1], q=p*like[0]/pe; rows.push({i:i+1,r,pre:p,pe,q}); p=q; }); return rows; }
+$('b4pos').onclick=()=>{ if(seq.length<8){ seq.push(1); draw4(); } };
+$('b4neg').onclick=()=>{ if(seq.length<8){ seq.push(0); draw4(); } };
+$('b4re').onclick=()=>{ seq=[]; draw4(); };
+function draw4(){
+  const rows=chain(), n=rows.length, cur=n?rows[n-1].q:P0;
+  $('b4pos').disabled=$('b4neg').disabled=n>=8;
+  const {ctx,W,H}=fit($('c4'),0.5), L=44, R=W-PAD, T=PAD+6, B=H-28;
+  const X=i=>L+(i+0.5)/9*(R-L), Y=v=>B-v*(B-T);
+  ctx.strokeStyle='rgba(31,35,40,.3)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(L,T); ctx.lineTo(L,B); ctx.lineTo(R,B); ctx.stroke();
+  [0,0.5,1].forEach(y=>txt(ctx,L-6,Y(y),(y*100)+'%',MUT,'11px Times New Roman','right'));
+  ctx.strokeStyle='#bdb5a8'; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(L,Y(0.5)); ctx.lineTo(R,Y(0.5)); ctx.stroke(); ctx.setLineDash([]);
+  const vals=[P0,...rows.map(r=>r.q)], bw=(R-L)/9*0.56;
+  vals.forEach((v,i)=>{ const col=i===0?'rgba(106,79,179,.45)':(rows[i-1].r?ON:OFF); ctx.fillStyle=col; ctx.fillRect(X(i)-bw/2,Y(v),bw,Math.max(1.5,B-Y(v)));
+    txt(ctx,X(i),Math.max(T+6,Y(v)-10),v<0.2?(v*100).toFixed(1)+'%':Math.round(v*100)+'%',i===vals.length-1?INK:MUT,(i===vals.length-1?'700 ':'')+'12px Times New Roman','center');
+    txt(ctx,X(i),B+13,i===0?'처음':i+'회'+(rows[i-1].r?'+':'−'),MUT,'11px Noto Sans KR','center'); });
+  if(vals.length>1){ ctx.strokeStyle='rgba(31,35,40,.35)'; ctx.lineWidth=1.2; ctx.beginPath(); vals.forEach((v,i)=>{ i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)); }); ctx.stroke(); }
+  $('tb4').innerHTML=rows.length?rows.map(r=>`<tr><td>${r.i}</td><td style="color:${r.r?ON:OFF};font-weight:700">${r.r?'양성':'음성'}</td><td class="n">${pc(r.pre)}</td><td class="n">${r.r?'P(양성)':'P(음성)'} = ${r.pe.toFixed(4)}</td><td class="n"><b>${pc(r.q)}</b></td></tr>`).join(''):`<tr><td colspan="5" class="small">아직 검사 결과가 없어요. 처음 확률은 ${pc(P0)}예요.</td></tr>`;
+  const st=$('s4'), np=seq.filter(x=>x).length, nn=n-np;
+  if(!n){ st.className='status'; st.innerHTML='‘양성 결과 추가’를 두 번 눌러 책의 0.8% → 9% → 58% 흐름을 따라가 보세요.'; }
+  else if(cur>=0.5){ st.className='status bad'; st.innerHTML=`양성 ${np}번${nn?', 음성 '+nn+'번':''} 뒤 암일 확률은 <b>${pc(cur)}</b>예요. 처음 0.8%에서 시작했지만 증거가 쌓여 반을 넘었어요.`; }
+  else { st.className='status'; st.innerHTML=`양성 ${np}번${nn?', 음성 '+nn+'번':''} 뒤 암일 확률은 <b>${pc(cur)}</b>예요.`; }
+}
+
+// ================= TAB 5 =================
+const T5={a:0.008};
+const PRE5=[{a:0.008,l:'책 (미국 40대 0.8%)'},{a:0.004,l:'0.4%라면 (가정)'},{a:0.02,l:'2%라면 (가정)'},{a:0.05,l:'5%라면 (가정)'}];
+const on5=presetBind('pre5',PRE5,q=>q.l,q=>{ T5.a=q.a; draw5(); },q=>near(q.a,T5.a));
+$('r5a').oninput=function(){ T5.a=+this.value/1000; draw5(); };
+function draw5(){
+  const a=T5.a, N=1000, c=N*a, tp=c*SE, fn=c-tp, fp=(N-c)*FP, tn=N-c-fp, anx=fp/2;
+  $('r5a').value=Math.round(a*1000); on5(); $('l5a').textContent=pc(a,1);
+  const r=v=>Math.round(v), g=[{n:r(tp),col:ON},{n:Math.max(0,r(c)-r(tp)),col:ONL},{n:r(fp),col:OFF}]; g.push({n:N-g.reduce((t,x)=>t+x.n,0),col:GRY});
+  const {ctx,W,H}=fit($('c5'),0.5);
+  grid(ctx,PAD,PAD+18,W-2*PAD,H-2*PAD-18,g,50);
+  txt(ctx,PAD,PAD+4,'점 하나 = 검진받은 여성 1명 (1000명)',MUT,'600 12px Noto Sans KR');
+  const d1=v=>v<10?v.toFixed(1):Math.round(v).toString(), per=fp/tp;
+  $('calc5').innerHTML=
+    `<div class="row"><span class="lbl">유방암</span>${d1(c)}명 → 일찍 찾음 <b style="color:${ON}">${d1(tp)}명</b>, 놓침 ${d1(fn)}명</div>`+
+    `<div class="row"><span class="lbl">위양성</span><b style="color:${OFF}">${d1(fp)}명</b> → 생체조직검사 등 추가 검사, 3개월 뒤에도 불안한 사람 약 ${d1(anx)}명</div>`+
+    `<div class="row"><span class="lbl">이상 없음</span>${d1(tn)}명</div>`+
+    `<div class="row sep"><span class="lbl">맞바꿈</span>암 1명을 일찍 찾을 때마다 위양성 ${FR(d1(fp),d1(tp))} ≈ <span class="hi">${per.toFixed(1)}명</span></div>`;
+  const st=$('s5');
+  if(per>8){ st.className='status bad'; st.innerHTML=`유병률이 ${pc(a,1)}이면, 암 한 명을 일찍 찾는 동안 암이 아닌 <b>${per.toFixed(1)}명</b>이 양성 판정과 추가 검사를 겪어요. 작업부회가 무겁게 본 숫자예요.`; }
+  else if(per>2){ st.className='status'; st.innerHTML=`유병률이 ${pc(a,1)}이면 암 한 명당 위양성이 ${per.toFixed(1)}명이에요. 유병률이 높은 집단일수록 이 비가 작아져 검진의 이득이 상대적으로 커 보여요.`; }
+  else { st.className='status good'; st.innerHTML=`유병률이 ${pc(a,1)}이면 암 한 명당 위양성이 ${per.toFixed(1)}명뿐이에요. 같은 검사라도 위험이 높은 집단에서는 양성의 의미가 훨씬 커요.`; }
+}
+
+
+// ================= TAB 6 · 주사위 =================
+const S6={s:1,n:4,seen:1};
+function ftx(ctx,x,y,a,b,col,sz){ ctx.font=`700 ${sz}px Times New Roman`; ctx.fillStyle=col; ctx.textAlign='center'; ctx.textBaseline='middle';
+  if(!b){ ctx.fillText(a,x,y); ctx.textAlign='left'; ctx.textBaseline='alphabetic'; return; }
+  const w=Math.max(ctx.measureText(a).width,ctx.measureText(b).width)+4; ctx.fillText(a,x,y-sz*0.62); ctx.fillText(b,x,y+sz*0.62);
+  ctx.strokeStyle=col; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(x-w/2,y); ctx.lineTo(x+w/2,y); ctx.stroke(); ctx.textAlign='left'; ctx.textBaseline='alphabetic'; }
+function nameFrac(ctx,cx,y,name,a,b,col,fs){ fs=fs||12; ctx.font=`600 ${fs}px Noto Sans KR`; const w1=ctx.measureText(name+' ').width; ctx.font=`700 ${fs}px Times New Roman`; const w2=Math.max(ctx.measureText(a).width,ctx.measureText(b).width)+4; const x=cx-(w1+w2)/2; txt(ctx,x,y,name,col,`600 ${fs}px Noto Sans KR`); ftx(ctx,x+w1+w2/2,y,a,b,col,fs); }
+const BL='#cdd9ea', OL='#f3d3c4', DIM='#f1eee8';
+function drawDice(s){
+  const cw=$('c6').clientWidth||600, small=cw<480, {ctx,W,H}=fit($('c6'),small?0.9:0.56), fs=small?11:12;
+  $('lg6').innerHTML=s===4?'<span><i style="background:#6a4fb3"></i>버릇이 있는 주사위일 확률</span><span><i style="background:#c4572b"></i>다음에 1의 눈이 나올 확률</span><span><i class="ln d" style="border-color:#bdb5a8"></i>50%</span>':'<span><i style="background:#2f5d9e"></i>보통 주사위 · 1의 눈</span><span><i style="background:#cdd9ea"></i>보통 주사위 · 다른 눈</span><span><i style="background:#c4572b"></i>버릇 있음 · 1의 눈</span><span><i style="background:#f3d3c4"></i>버릇 있음 · 다른 눈</span>';
+  if(s<=3){
+    const wN=s===3?0.25:0.5, L=PAD+30, R=W-PAD, T=PAD+42, B=H-PAD-6, xm=L+wN*(R-L), hgt=B-T;
+    const cols=[[L,xm,1/6,OFF,BL,s===3?['1','4']:['1','2'],'보통'],[xm,R,1/2,ON,OL,s===3?['3','4']:['1','2'],'버릇 있음']];
+    cols.forEach(([x0,x1,p,c,cl,w,nm])=>{ const y1=B-p*hgt;
+      ctx.fillStyle=s===2?DIM:cl; ctx.fillRect(x0,T,x1-x0-2,y1-T-2);
+      ctx.fillStyle=c; ctx.fillRect(x0,y1,x1-x0-2,B-y1);
+      nameFrac(ctx,(x0+x1)/2,PAD+16,nm,w[0],w[1],c,fs);
+    });
+    // 세로 눈금
+    txt(ctx,L-6,B,'0',MUT,'11px Times New Roman','right'); txt(ctx,L-6,T,'1',MUT,'11px Times New Roman','right');
+    ftx(ctx,L-14,B-hgt/6,'1','6',OFF,10); ftx(ctx,L-14,B-hgt/2,'1','2',ON,10);
+    // 넓이 라벨
+    const lab=s===3?[['1','24'],['9','24']]:[['1','12'],['3','12']];
+    ftx(ctx,(L+xm)/2,B-hgt/12,lab[0][0],lab[0][1],'#fff',fs+1);
+    ftx(ctx,(xm+R)/2,B-hgt/4,lab[1][0],lab[1][1],'#fff',fs+3);
+    if(s===1) txt(ctx,(xm+R)/2,T+(B-T)/4,'다른 눈',ON,`${fs}px Noto Sans KR`,'center');
+    if(s===2){ txt(ctx,(L+R)/2,T+hgt*0.22,'1의 눈이 나왔으니 진한 칸만 남김',INK,`600 ${fs+1}px Noto Sans KR`,'center');
+      txt(ctx,(L+R)/2,T+hgt*0.22+22,'넓이 비  1 : 3',POS,`700 ${fs+3}px Noto Sans KR`,'center'); }
+    if(s===3){ txt(ctx,(L+R)/2+ (R-L)*0.12,T+hgt*0.2,'진한 칸의 합 = 다음에 1의 눈이 나올 확률',INK,`600 ${fs}px Noto Sans KR`,'center'); }
+  } else {
+    const L=44, R=W-PAD, T=PAD+8, B=H-30, X=i=>L+(i+0.5)/6*(R-L), Y=v=>B-v*(B-T), bw=(R-L)/6*0.3;
+    ctx.strokeStyle='rgba(31,35,40,.3)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(L,T); ctx.lineTo(L,B); ctx.lineTo(R,B); ctx.stroke();
+    [0,0.5,1].forEach(y=>txt(ctx,L-6,Y(y),(y*100)+'%',MUT,'11px Times New Roman','right'));
+    for(let n=0;n<=5;n++){ const pl=Math.pow(3,n)/(Math.pow(3,n)+1), nx=(1-pl)/6+pl/2;
+      ctx.fillStyle=POS; ctx.fillRect(X(n)-bw-1,Y(pl),bw,B-Y(pl)); ctx.fillStyle=ON; ctx.fillRect(X(n)+1,Y(nx),bw,B-Y(nx));
+      txt(ctx,X(n),B+13,n+'번',MUT,'11px Noto Sans KR','center'); }
+    ctx.strokeStyle='#bdb5a8'; ctx.setLineDash([4,4]); ctx.beginPath(); ctx.moveTo(L,Y(0.5)); ctx.lineTo(R,Y(0.5)); ctx.stroke(); ctx.setLineDash([]);
+  }
+}
+function setDice(n){ S6.s=clamp(n,1,S6.n); S6.seen=Math.max(S6.seen,S6.s);
+  document.querySelectorAll('#t-dice .stp').forEach(el=>el.classList.toggle('on',+el.dataset.s===S6.s));
+  $('sd6').querySelectorAll('button').forEach((b,i)=>{ b.classList.toggle('on',i+1===S6.s); b.classList.toggle('done',i+1<=S6.seen&&i+1!==S6.s); });
+  $('b6prev').disabled=S6.s===1; $('b6next').disabled=S6.s===S6.n; $('sc6').textContent=S6.s+' / '+S6.n; drawDice(S6.s); }
+$('sd6').innerHTML=Array.from({length:S6.n},(_,i)=>`<button aria-label="${i+1}단계">${i+1}</button>`).join('');
+$('sd6').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setDice([...$('sd6').children].indexOf(b)+1); });
+$('b6prev').onclick=()=>setDice(S6.s-1);
+$('b6next').onclick=()=>{ setDice(S6.s+1); $('sd6').scrollIntoView({block:'start',behavior:RM?'auto':'smooth'}); };
+(function(){ const nx=[[1,3],[5,12],[7,15],[41,84],[61,123],[365,732]]; // 다음에 1의 눈 (기약분수)
+  $('tb6').innerHTML=[0,1,2,3,4,5].map(n=>{ const t=Math.pow(3,n); return `<tr><td>${n}번</td><td class="n">1 : ${t}</td><td class="n">${FR(t,t+1)} ≈ ${pc(t/(t+1),1)}</td><td class="n">${FR(nx[n][0],nx[n][1])} ≈ ${(nx[n][0]/nx[n][1]).toFixed(3)}</td></tr>`; }).join(''); })();
+const D6={first:0,both:0,loaded:0,trials:0};
+$('b6sim').onclick=()=>{ for(let i=0;i<1000;i++){ const ld=Math.random()<0.5, p=ld?0.5:1/6; D6.trials++; if(Math.random()<p){ D6.first++; if(ld) D6.loaded++; if(Math.random()<p) D6.both++; } } draw6sim(); };
+$('b6clr').onclick=()=>{ Object.assign(D6,{first:0,both:0,loaded:0,trials:0}); draw6sim(); };
+function draw6sim(){ const {first,both,loaded,trials}=D6, r1=trials?first/trials:0, r2=first?loaded/first:0, r3=first?both/first:0;
+  const row=(lab,v,th,thl,col,has)=>`<div class="r"><span>${lab}</span><span class="t"><i style="width:${v*100}%;background:${col}"></i><i style="left:calc(${th*100}% - 1px);width:2px;background:${INK};border-radius:0"></i></span><span class="v">${has?pc(v,1):'–'}</span></div><div class="small" style="margin:-2px 0 6px 5.6em">이론값 ${thl}</div>`;
+  $('cmp6').innerHTML=row('첫 번째 1',r1,1/3,'1 ÷ 3 ≈ 33.3%',POS,trials)+row('그중 버릇',r2,0.75,'3 ÷ 4 = 75%',OFF,first)+row('두 번째도 1',r3,5/12,'5 ÷ 12 ≈ 41.7%',ON,first);
+  const st=$('s6');
+  if(!trials){ st.className='status'; st.innerHTML='버튼을 눌러 실험해 보세요. 검은 눈금이 이론값이에요.'; }
+  else { st.className=trials>=3000?'status good':'status'; st.innerHTML=`${num(trials)}번 가운데 첫 번째에 1의 눈이 나온 경우가 ${num(first)}번, 그중 두 번째에도 1의 눈이 나온 경우가 <b>${num(both)}번(${pc(r3,1)})</b>이에요. ${trials<3000?'몇 번 더 눌러 보세요.':'처음의 33%가 아니라 5 ÷ 12 ≈ 42% 근처에 모여요.'}`; }
+}
+
+// ================= TAB 7 · 원전 =================
+const PT=0.00015, PA=0.5, PRI=[0.5,0.6,0.7,0.8,0.9,0.95,0.99,0.995,0.999,0.9999];
+const T7={i:6};
+const on7=presetBind('pre7',[{i:6,l:'책 (99%)'},{i:4,l:'90%'},{i:0,l:'반반'},{i:9,l:'99.99%'}],q=>q.l,q=>{ T7.i=q.i; draw7(); },q=>q.i===T7.i);
+$('r7').oninput=function(){ T7.i=+this.value; draw7(); };
+const g4=v=>{ if(v>=0.1) return v.toFixed(3); const s=v.toPrecision(2); return s.includes('e')?v.toFixed(6):s; };
+function draw7(){
+  const a=PRI[T7.i], b=1-a, ps=a*PT+b*PA, post=a*PT/ps, nxt=post*PT+(1-post)*PA;
+  $('r7').value=T7.i; on7(); $('l7').textContent=String(a);
+  const cw=$('c7').clientWidth||600, small=cw<480, {ctx,W,H}=fit($('c7'),small?0.78:0.48), fs=small?11:12;
+  const L=small?84:112, R=W-PAD-4, rows=[['믿음 · 사고 전',a],['믿음 · 사고 후',post],['50년 사고 · 전',ps],['50년 사고 · 후',nxt]];
+  const top=PAD+4, gap=(H-top-PAD-14)/4, bh=Math.min(30,gap*0.56);
+  rows.forEach(([lab,v],k)=>{ const y=top+gap*k+gap*0.5, x=L, w=R-L;
+    txt(ctx,L-8,y,lab,INK,`600 ${fs}px Noto Sans KR`,'right');
+    if(k<2){ const wb=v*w; ctx.fillStyle=OFF; ctx.fillRect(x,y-bh/2,wb,bh); ctx.fillStyle=ON; ctx.fillRect(x+wb,y-bh/2,w-wb,bh);
+      const pa=pc(v,v>0.999||v<0.01?2:1), pb=pc(1-v,1-v<0.01?2:1);
+      if(wb>58) txt(ctx,x+6,y,pa,'#fff',`700 ${fs+1}px Times New Roman`); else txt(ctx,x+wb+6,y,pa,'#fff',`700 ${fs+1}px Times New Roman`);
+      if(w-wb>58) txt(ctx,R-6,y,pb,'#fff',`700 ${fs+1}px Times New Roman`,'right'); else txt(ctx,x+wb-6,y-bh/2-9,'원전반대 '+pb,ON,`700 ${fs}px Noto Sans KR`,'right');
+    } else { ctx.fillStyle='#f3efe7'; ctx.fillRect(x,y-bh/2,w,bh); ctx.fillStyle=POS; ctx.fillRect(x,y-bh/2,Math.max(2,v*w),bh);
+      txt(ctx,x+Math.max(2,v*w)+6,y,pc(v,v<0.01?2:1),POS,`700 ${fs+1}px Times New Roman`); }
+    if(k===1){ ctx.strokeStyle='rgba(31,35,40,.2)'; ctx.setLineDash([3,4]); ctx.beginPath(); ctx.moveTo(PAD,y+gap/2); ctx.lineTo(R,y+gap/2); ctx.stroke(); ctx.setLineDash([]); }
+  });
+  const book=T7.i===6;
+  $('calc7').innerHTML=
+    `<div class="row"><span class="lbl">사고 전 P(사고)</span>${a} × 0.00015 + ${+b.toFixed(4)} × 0.5 = ${g4(a*PT)} + ${g4(b*PA)} ≈ <span class="hi">${g4(ps)}</span></div>`+
+    `<div class="row sep"><span class="lbl">사고 후</span>P(사고 → 도쿄전력) = ${FR('P(도쿄전력) P(도쿄전력 → 사고)','P(사고)')} = ${FR(a+' × 0.00015',g4(ps))} ≈ <span class="hi">${g4(post)}</span></div>`+
+    (book?`<div class="row"><span class="txt">책 36쪽: ${FR('0.99 × 0.00015','0.005')} ≈ 0.03</span></div>`:'')+
+    `<div class="row sep"><span class="lbl">다음 50년</span>P(사고 → 사고) = ${g4(post)} × 0.00015 + ${g4(1-post)} × 0.5 ≈ <span class="warn">${g4(nxt)}</span></div>`;
+  const y0=50/ps, y1=50/nxt, yr=v=>v>=1000?'약 '+num(Math.round(v/1000)*1000)+'년':'약 '+Math.round(v)+'년';
+  const st=$('s7');
+  st.className=post<0.5?'status bad':'status';
+  st.innerHTML=`사고 전에는 중대사고를 ${yr(y0)}에 1번꼴로 여겼어요. 사고가 한 번 일어나자 도쿄전력이 옳을 확률이 ${pc(a,a>0.999?2:0)}에서 <b>${pc(post,post<0.1?1:0)}</b>로 바뀌고, 앞으로의 사고는 ${yr(y1)}에 1번꼴로 보게 돼요.`;
+}
+
+// ================= TAB 8 · 심슨 =================
+const T8={h:40,o:5,mode:'all'};
+$('r8h').oninput=function(){ T8.h=+this.value; draw8(); };
+$('r8o').oninput=function(){ T8.o=+this.value; draw8(); };
+$('seg8').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; T8.mode=b.dataset.v; $('seg8').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); draw8(); });
+function rng(seed){ let s=seed>>>0; return ()=>{ s=(s*1664525+1013904223)>>>0; return s/4294967296; }; }
+function draw8(){
+  const {h,o,mode}=T8, P=h/(h+o);
+  $('r8h').value=h; $('r8o').value=o; $('l8h').textContent=h+'명'; $('l8o').textContent=o+'명';
+  const cw=$('c8').clientWidth||600, small=cw<480, {ctx,W,H}=fit($('c8'),small?0.8:0.52), fs=small?11:12;
+  if(mode==='all'){
+    const L=PAD, T=PAD+20, w=W-2*PAD, hh=H-T-PAD;
+    ctx.fillStyle='#ece7dd'; ctx.fillRect(L,T,w,hh);
+    ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=1; for(let i=1;i<10;i++){ const x=L+w*i/10; ctx.beginPath(); ctx.moveTo(x,T); ctx.lineTo(x,T+hh); ctx.stroke(); }
+    for(let j=1;j<10;j++){ const y=T+hh*j/10; ctx.beginPath(); ctx.moveTo(L,y); ctx.lineTo(L+w,y); ctx.stroke(); }
+    const r=rng(7);
+    const px=Math.max(1,Math.min(2,Math.sqrt(w*hh/100000))); for(let i=0;i<h+o;i++){ const x=L+4+r()*(w-8), y=T+4+r()*(hh-8); ctx.fillStyle=i<h?ON:OFF; ctx.fillRect(x,y,px,px); }
+    txt(ctx,L,PAD+6,`가정 내 폭력을 겪는 부인 10만 명 (칸 하나 = 1000명) · 살해된 사람 ${h+o}명`,MUT,`600 ${fs}px Noto Sans KR`);
+  } else {
+    const n=h+o, cols=small?10:15, L=PAD, T=PAD+20, w=W-2*PAD, hh=H-T-PAD;
+    grid(ctx,L,T,w,hh,[{n:h,col:ON},{n:o,col:OFF}],cols);
+    txt(ctx,L,PAD+6,`살해된 부인 ${n}명만 모음 · 그중 남편이 범인 ${h}명`,MUT,`600 ${fs}px Noto Sans KR`);
+  }
+  const d=Math.round(100000/h), d2=Math.round(100000/o);
+  $('calc8').innerHTML=
+    `<div class="row"><span class="lbl">변호인의 확률</span>P(가정 내 폭력 → 남편에 의한 살인) = ${FR(h,'100,000')} = ${FR(1,num(d))}</div>`+
+    `<div class="row"><span class="lbl">다른 범인</span>남편 이외의 사람에게 살해 = ${FR(o,'100,000')} = ${FR(1,num(d2))}</div>`+
+    `<div class="row sep"><span class="lbl">물어야 할 확률</span>P(가정 내 폭력 그리고 타살 → 남편에 의한 살인) = ${FR(h,h+' + '+o)} = ${FR(h,h+o)} ≈ <span class="hi">${P.toFixed(2)}</span></div>`+
+    (h===40&&o===5?`<div class="row"><span class="txt">책 39쪽: ${FR(40,45)} ≒ 0.9 · 책은 ‘가정 내 폭력 혹은 타살’로 적었지만, 두 조건이 <b>모두</b> 성립한다는 뜻이에요.</span></div>`:'');
+  const st=$('s8');
+  st.className=P>=0.7?'status bad':'status';
+  st.innerHTML=mode==='all'?`실제 비율대로 그리면 점 하나가 한 사람이라, 살해된 ${h+o}명은 10만 명 사이에서 거의 보이지 않아요. 변호인은 이 그림을 보여 준 셈이에요. ‘살해된 사람만 모아 보기’를 눌러 보세요.`:
+    `살해된 부인 ${h+o}명 가운데 남편이 범인인 경우가 ${h}명, <b>${pc(P,0)}</b>예요. ${FR(1,num(d))}이라는 작은 숫자와 전혀 다른 그림이에요.`;
+}
+
+// ================= 탭 =================
+const DRAW={guess:()=>{},count:draw2,bayes:()=>setStep(S3.s),again:draw4,trade:draw5,dice:()=>{ setDice(S6.s); draw6sim(); },plant:draw7,trial:draw8,summary:()=>{}};
+let cur='guess';
+function show(t,scroll){
+  if(!DRAW[t]) t='guess'; cur=t;
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.id==='t-'+t));
+  document.querySelectorAll('#tabbar button').forEach(b=>{ const on=b.dataset.t===t; b.classList.toggle('on',on); if(on&&b.scrollIntoView) b.scrollIntoView({block:'nearest',inline:'center'}); });
+  if(location.hash!=='#'+t){ try{ history.replaceState(null,'','#'+t); }catch(_){ } }
+  DRAW[t]();
+  if(scroll) window.scrollTo({top:0,behavior:RM?'auto':'smooth'});
+}
+$('tabbar').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) show(b.dataset.t,false); });
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go,true)));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
+let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>DRAW[cur](),80); });
+show(location.hash.slice(1)||'guess',false);
+}
+</script>
+</body>
+</html>

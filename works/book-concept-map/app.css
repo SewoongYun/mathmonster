@@ -57,18 +57,62 @@ a{color:inherit}
 .kicker{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--red);margin:0}
 .lib-head h1{font-family:var(--f-display);font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.2;margin:6px 0 0;text-wrap:balance}
 .lib-head p{margin:12px 0 0;color:var(--muted);font-size:16.5px}
-.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:32px 28px}
-.bcard{display:flex;flex-direction:column;gap:12px;text-align:left;background:none;border:0;padding:0;cursor:pointer;text-decoration:none}
-.bcard img{width:100%;aspect-ratio:834/1200;object-fit:cover;border-radius:3px 6px 6px 3px;box-shadow:var(--shadow);transition:transform .2s ease}
-.bcard:hover img{transform:translateY(-4px) rotate(-.6deg)}
-.bcard .t{font-family:var(--f-display);font-weight:800;font-size:19px;line-height:1.3}
-.bcard .a{font-size:13.5px;color:var(--muted);margin-top:2px}
-.bcard .c{font-size:13px;margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
 .pill{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--slate-soft);color:var(--ink)}
 .pill.red{background:var(--red-soft);color:var(--red)}
-.addcard{border:1.5px dashed var(--rule);border-radius:6px;aspect-ratio:834/1200;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:20px;color:var(--muted);font-size:14px;background:var(--paper)}
-.addcard b{font-family:var(--f-display);font-size:18px;color:var(--ink)}
-.addcard code{font-family:var(--f-num);font-size:12.5px;background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:1px 5px;color:var(--ink)}
+.lib-stat{display:flex;gap:6px;margin-top:14px}
+
+/* 책꽂이: 나무 틀 안에 책등이 보이게 꽂혀 있고, 꺼낸 책은 옆 카드에 표지가 나온다 */
+.library{--wood:#B48A5A;--wood-top:#D2AD7E;--wood-dark:#94703F;--back:#F2EBE0;
+  display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;align-items:end}
+:root[data-theme="dark"] .library{--wood:#5E4631;--wood-top:#7B5D41;--wood-dark:#46331F;--back:#241F1A}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .library{--wood:#5E4631;--wood-top:#7B5D41;--wood-dark:#46331F;--back:#241F1A}}
+.bookcase{position:relative;background:var(--back);border:12px solid var(--wood);border-bottom:0;border-radius:10px 10px 0 0;
+  padding:40px 26px 0;box-shadow:inset 0 14px 28px rgba(70,45,20,.16),inset 0 -6px 14px rgba(70,45,20,.08),var(--shadow)}
+.books{display:flex;align-items:flex-end;gap:3px;min-height:380px}
+.plank{height:24px;margin:0 -38px;border-radius:3px;background:linear-gradient(var(--wood-top) 0 7px,var(--wood) 7px 19px,var(--wood-dark) 19px);
+  box-shadow:0 10px 16px rgba(70,45,20,.28);position:relative;z-index:2}
+.spine{position:relative;flex:none;width:var(--w);height:var(--h);background:var(--c);color:#FFFFFF;text-decoration:none;cursor:pointer;
+  border-radius:3px 3px 1px 1px;display:flex;flex-direction:column;align-items:center;padding:30px 0 50px;
+  box-shadow:inset 4px 0 0 rgba(255,255,255,.16),inset -5px 0 8px rgba(0,0,0,.28),inset 0 2px 0 rgba(255,255,255,.12),2px 0 3px rgba(0,0,0,.18);
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,background-color .4s ease}
+.spine::before,.spine::after{content:"";position:absolute;left:7px;right:7px;height:5px;border-top:2px solid rgba(255,255,255,.55);border-bottom:1px solid rgba(255,255,255,.4)}
+.spine::before{top:12px}
+.spine::after{bottom:34px}
+.sp-title{writing-mode:vertical-rl;text-orientation:upright;font-family:var(--f-display);font-weight:800;font-size:15px;letter-spacing:1px;line-height:1;flex:1;white-space:nowrap}
+.sp-n{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-family:var(--f-num);font-size:11.5px;font-weight:600;opacity:.9}
+.spine:hover,.spine.on{transform:translateY(-20px)}
+.spine.on{box-shadow:inset 4px 0 0 rgba(255,255,255,.16),inset -5px 0 8px rgba(0,0,0,.28),0 10px 18px rgba(0,0,0,.22)}
+.spine:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.spine.ghost{background:none;color:var(--wood-dark);border:2px dashed var(--wood);box-shadow:none;cursor:help;width:52px;height:270px;opacity:.75;transform:none}
+.spine.ghost::before,.spine.ghost::after{display:none}
+.spine.ghost .sp-title{font-family:var(--f-body);font-weight:700;font-size:13px;letter-spacing:2px}
+.shelf-note{align-self:center;margin:0 0 0 18px;font-family:var(--f-pen);font-size:26px;color:var(--wood-dark);transform:rotate(-4deg);white-space:nowrap}
+.preview{background:var(--sheet);border:1px solid var(--rule);border-radius:14px;padding:22px;box-shadow:var(--shadow);
+  display:grid;grid-template-columns:128px minmax(0,1fr);gap:20px;align-items:start;min-height:250px}
+.pv-cover img{display:block;width:128px;aspect-ratio:834/1200;object-fit:cover;border-radius:3px 6px 6px 3px;box-shadow:var(--shadow)}
+.pv-body{display:flex;flex-direction:column;gap:8px;min-width:0}
+.preview .t{font-family:var(--f-display);font-weight:800;font-size:21px;line-height:1.3;text-wrap:balance}
+.preview .a{font-size:13.5px;color:var(--muted)}
+.preview .c{display:flex;gap:6px;flex-wrap:wrap}
+.pv-intro{margin:2px 0 0;font-size:13.5px;line-height:1.6;color:var(--muted);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.btn.go{align-self:flex-start;margin-top:4px;background:var(--red);border-color:var(--red);color:#FFFFFF;font-weight:700}
+.btn.go:hover{filter:brightness(1.08);border-color:var(--red)}
+@keyframes pullOut{from{opacity:0;transform:translateY(14px) rotate(-3deg)}to{opacity:1;transform:none}}
+.preview.swap .pv-cover img{animation:pullOut .38s cubic-bezier(.2,.8,.2,1) both}
+.preview.swap .pv-body{animation:pullOut .38s .05s cubic-bezier(.2,.8,.2,1) both}
+.lib-add{margin:22px 0 0;font-size:13px;color:var(--muted)}
+.lib-add code{font-family:var(--f-num);font-size:12px;background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:1px 5px;color:var(--ink)}
+@media (max-width:980px){
+  .library{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .bookcase{border-width:9px;padding:34px 14px 0}
+  .plank{margin:0 -23px}
+  .books{min-height:370px;gap:2px}
+  .shelf-note{display:none}
+  .preview{grid-template-columns:96px minmax(0,1fr);padding:16px;gap:14px}
+  .pv-cover img{width:96px}
+}
 
 /* ---------- 책 지도 ---------- */
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 6px;flex-wrap:wrap}
@@ -90,6 +134,42 @@ a{color:inherit}
 
 .center{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
 .cover{display:block;width:100%;border-radius:3px 6px 6px 3px;box-shadow:var(--shadow)}
+.cover-link{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;text-decoration:none;color:inherit;border-radius:6px}
+.cover-hint{font-size:12.5px;font-weight:700;color:var(--red);background:var(--red-soft);border-radius:999px;padding:3px 12px}
+/* 표지를 누르면 표지가 왼쪽 모서리를 축으로 넘어가고, 그 아래 정리 쪽이 보인다 */
+.book3d{position:relative;display:block;width:100%;perspective:1600px;transition:transform .2s ease}
+.cover-link:hover .book3d{transform:translateY(-4px)}
+.book3d .cover{position:relative;z-index:1;transform-origin:left center;transition:transform .7s cubic-bezier(.45,.05,.2,1),box-shadow .2s ease;backface-visibility:hidden}
+.cover-link:hover .book3d .cover{box-shadow:0 0 0 2px var(--red),var(--shadow)}
+.cover-link.opening .book3d .cover{transform:rotateY(-165deg)}
+.book3d .page{position:absolute;inset:0;background:#FFFFFF;border-radius:3px 6px 6px 3px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:9%;padding:20% 13%;text-align:left}
+.book3d .page b{font-family:var(--f-display);font-weight:800;font-size:clamp(13px,1.6vw,19px);line-height:1.35;color:#18212F}
+.book3d .page i{display:block;height:2px;border-radius:1px;background:#DCE1E9}
+.book3d .page i:nth-child(odd){width:72%}
+/* 자료가 여럿인 책: 표지만 넘어가고, 안쪽 쪽에서 자료를 고른다 */
+button.cover-hint{border:0;font-family:inherit;cursor:pointer}
+button.cover-hint:hover{background:var(--red);color:#FFFFFF}
+.choose .book3d .cover{cursor:pointer}
+.choose.open .book3d .cover{transform:rotateY(-165deg);pointer-events:none}
+.choose.open:hover .book3d{transform:none}
+.page.choices{gap:7%;padding:16% 10%;justify-content:center}
+.page.choices small{font-size:clamp(10px,1vw,12.5px);font-weight:700;color:#6B7585;letter-spacing:.02em}
+.pick{display:flex;flex-direction:column;gap:4px;border:2px solid #DCE1E9;border-radius:8px;padding:9% 9%;text-decoration:none;color:#18212F;background:#FFFFFF;
+  visibility:hidden;transition:visibility 0s .7s,border-color .15s ease,background .15s ease}
+.choose.open .pick{visibility:visible;transition-delay:0s,0s,0s}
+.pick em{font-style:normal;font-size:clamp(10px,1vw,12.5px);font-weight:800;color:var(--red)}
+.book3d .pick b{font-size:clamp(12px,1.3vw,16px)}
+.pick:hover,.pick:focus-visible{border-color:var(--red);background:var(--red-soft);outline:none}
+
+/* 서재에서 책을 열면 장 말풍선이 표지 쪽에서 차례로 펼쳐진다 */
+@keyframes unfoldBubble{from{opacity:0;transform:translateX(var(--from,0)) scale(.9)}to{opacity:1;transform:none}}
+@keyframes coverIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.map.unfold .center{animation:coverIn .4s ease both}
+.map.unfold .bubble{animation:unfoldBubble .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--i,0)*70ms)}
+.map.unfold .col.right .bubble{--from:-48px}
+.map.unfold .col.left .bubble{--from:48px}
+.links{transition:opacity .35s ease}
+.map.unfold .links{opacity:0}
 .center h1{font-family:var(--f-display);font-weight:800;font-size:22px;line-height:1.3;margin:0}
 .center .who{font-size:13.5px;color:var(--muted);margin:2px 0 0}
 .center .intro{font-size:14px;margin:0;color:var(--muted);text-wrap:pretty}
@@ -134,7 +214,12 @@ a{color:inherit}
   .map{grid-template-columns:1fr;gap:18px;padding-top:20px}
   .links{display:none}
   .center{order:0;display:grid;grid-template-columns:120px 1fr;text-align:left;align-items:center;gap:6px 18px}
-  .center .cover{grid-row:1/span 4}
+  .center .cover,.center .cover-link{grid-row:1/span 4}
+  .cover-hint{font-size:11px;padding:2px 8px;text-align:center}
+  .page.choices{padding:12% 9%;gap:8%}
+  .page.choices small,.book3d .pick b{display:none}
+  .pick{padding:14% 6%;align-items:center}
+  .pick em{font-size:13px}
   .center .stat{justify-content:flex-start}
   .col.right{order:1}
   .col.left{order:2}
@@ -155,8 +240,13 @@ a{color:inherit}
 .vtitle{font-family:var(--f-display);font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vnav{display:flex;gap:6px;flex:none}
 .viewer iframe{flex:1;width:100%;border:0;background:var(--paper)}
+/* 정리 쪽은 종이가 일어서며 펼쳐지듯 들어온다 */
+@keyframes sheetIn{from{opacity:0;transform:perspective(1600px) rotateX(-14deg) translateY(28px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes viewerIn{from{opacity:0}to{opacity:1}}
+.viewer.enter{animation:viewerIn .2s ease both}
+.viewer.sheet-in iframe{transform-origin:center top;animation:sheetIn .55s cubic-bezier(.2,.8,.2,1) both}
 @media (max-width:560px){
   #vOpen{display:none}
   .vch{display:none}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

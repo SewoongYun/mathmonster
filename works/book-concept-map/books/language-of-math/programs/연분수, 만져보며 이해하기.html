@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연분수, 만져보며 이해하기</title>
+<meta name="claude:search" content="책의 연분수 단원을 탭으로 나눠 따라가는 인터랙티브 학습 노트. 이집트식 단위분수, 연분수 만들기, 직사각형을 정사각형으로 잘라 보는 유클리드 호제법과 최대공약수, 1년의 길이로 만드는 달력, 연분수로 보는 √2의 무리수 증명, 제곱근의 주기적 연분수, 원주율과 조충지의 밀률 355/113, 오일러·라그랑주의 2차방정식과 주기적 연분수, 바빌로니아 점토판의 직사각형 문제, 델로스 섬 문제 등 3대 작도 문제, 린데만의 원적 문제 해결과 가우스의 정17각형 작도를 다룬다. 크림색 바탕에 보라색 강조, 숫자와 분수를 위아래로 쌓아 쓰는 수업 자료.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 도박꾼의 파산·미지의 땅 자료와 같은 학습 노트 톤
+   IDEA: 책 옆에 펼쳐 두는 실험 노트, 이번엔 모눈종이 위에서 직사각형을 정사각형으로 잘라 보는 작도 노트
+   PICTURE: 단위분수 띠, 쌓여 가는 연분수, 정사각형으로 쪼개지는 직사각형, 공약수가 그대로인 표, 달력 근사 계단
+   COLOUR/TYPE: 기존 자료와 동일 (크림 바탕, 보라 강조, Noto Sans/Serif KR)
+   LAYOUT: 720px 한 단, 상단 탭 */
+:root{color-scheme:light;--bg:#f7f4ee;--card:#fff;--ink:#1f2328;--muted:#5b6370;--line:#e4ded3;--on:#c4572b;--off:#2f5d9e;--accent:#6a4fb3;--neg:#c23b3b;--ok:#2f8f5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;line-height:1.75;font-size:16px;word-break:keep-all;overflow-x:clip}
+header{max-width:720px;margin:0 auto;padding:24px 16px 6px}
+.eyebrow{color:var(--accent);font-weight:700;font-size:.85rem}
+h1{font-family:'Noto Serif KR',serif;font-size:1.45rem;line-height:1.4;margin:.15em 0 .2em}
+.sub{color:var(--muted);font-size:.9rem;margin:0}
+.tabs{position:sticky;top:0;z-index:5;background:rgba(247,244,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:720px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.tabs .in::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border-radius:999px;padding:6px 13px;font-size:.88rem;background:#fff}
+.tabs button .n{color:var(--accent);font-weight:700;margin-right:4px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs button.on .n{color:#cdbcf5}
+main{max-width:720px;margin:0 auto;padding:6px 16px 80px}
+.tab{display:none}.tab.on{display:block}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;margin:14px 0}
+h2{font-family:'Noto Serif KR',serif;font-size:1.22rem;line-height:1.45;margin:0 0 .5em}
+h3{font-size:1.02rem;margin:1.4em 0 .3em;color:var(--accent)}
+p{margin:.55em 0}
+ul,ol{padding-left:1.2em;margin:.35em 0}
+button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#f3efe7;color:var(--ink);padding:7px 12px;border-radius:10px;cursor:pointer;min-height:40px}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.status{font-size:.93rem;padding:10px 12px;border-radius:10px;background:#f3efe7;margin-top:10px;line-height:1.7}
+.status.good{background:#e6f2ea;color:#1f5a38}
+.status.bad{background:#f8e5e3;color:#8e2a2a}
+.key{background:#f1ecfa;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0 4px}
+.note{background:#eef3f9;border-radius:10px;padding:8px 12px;font-size:.88rem;color:#2c4a6e;margin:10px 0}
+.m{font-family:'Times New Roman',Times,serif;font-style:italic;white-space:nowrap;font-size:1.06em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.9em;font-style:normal;font-family:'Times New Roman',Times,serif}
+.frac>span{display:block;white-space:nowrap;padding:0 .25em}
+.frac>span:first-child{border-bottom:1.3px solid currentColor}
+.eq{display:block;white-space:nowrap;text-align:center;margin:.7em 0;font-family:'Times New Roman',Times,serif;font-size:1.15rem;overflow-x:auto;padding:4px 0}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fdfcf9}
+summary{cursor:pointer;font-weight:500;font-size:.95rem}
+details.think{border-color:#efd8ad;background:#fff8ea}
+details.think summary{color:#8a5a12}
+details.think summary b{color:#b5731b;margin-right:4px}
+.small{font-size:.86rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:6px 6px;text-align:center;vertical-align:middle}
+th{background:#f3efe7;font-weight:500}
+td.l{text-align:left}
+tr.cur td{background:#f1ecfa}
+.tw{overflow-x:auto}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.navrow button{background:#fff}
+.flow{display:flex;flex-direction:column;gap:6px;margin:.6em 0}
+.flow div{background:#f3efe7;border-radius:10px;padding:8px 12px;font-size:.93rem}
+.flow div b{color:var(--accent)}
+.calc{background:#fbfaf7;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-family:'Times New Roman',Times,serif;font-size:1.02rem;line-height:2.1;overflow-x:auto}
+.calc .row{white-space:nowrap;line-height:1.9;margin:5px 0}
+.calc .row.sep{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.calc .lbl{display:inline-block;min-width:5.6em;color:var(--muted);font-family:'Noto Sans KR',sans-serif;font-size:.8rem}
+.calc .hi{color:var(--accent);font-weight:700}
+.calc .warn{color:var(--neg);font-weight:700}
+.calc .okc{color:var(--ok);font-weight:700}
+.calc .txt{font-family:'Noto Sans KR',sans-serif;font-size:.86rem;white-space:normal}
+.story{background:#fbfaf7;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:.93rem;margin:10px 0}
+.story b{color:var(--on)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{font-size:.85rem;padding:6px 10px;min-height:38px;background:#fff;font-family:'Times New Roman',serif}
+.presets button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.inrow{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0 4px}
+.inrow label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:2px}
+.inrow input{width:104px;font:1.05rem 'Times New Roman',serif;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:42px}
+.sdots{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.sdots button{width:40px;height:40px;padding:0;border-radius:50%;background:#fff;font-family:'Times New Roman',serif;font-size:1rem}
+.sdots button.done{background:#f1ecfa;border-color:#cdbcf5}
+.sdots button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stp{display:none}.stp.on{display:block}
+.stp h3{margin-top:.9em}
+.ask{background:#fff8ea;border:1px solid #efd8ad;border-radius:10px;padding:8px 12px;font-size:.93rem;color:#6e4610;margin:8px 0}
+.ask b{color:#b5731b;margin-right:4px}
+.terms{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:.92rem;margin:.6em 0;align-items:baseline}
+.terms dt{font-family:'Times New Roman',serif;font-style:italic;white-space:nowrap;color:var(--accent);font-weight:700}
+.terms dd{margin:0}
+.fig{position:relative;min-height:280px;margin-top:10px;border-radius:12px;background:#fbfaf7;border:1px solid var(--line);overflow:hidden;
+  background-image:linear-gradient(#efe9dc 1px,transparent 1px),linear-gradient(90deg,#efe9dc 1px,transparent 1px);background-size:20px 20px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;vertical-align:middle;margin-right:5px}
+.strip{display:flex;height:34px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin:6px 0 2px;background:#f3efe7}
+.strip span{display:flex;align-items:center;justify-content:center;color:#fff;font:600 .8rem 'Times New Roman',serif;white-space:nowrap;overflow:hidden;border-right:2px solid #fff}
+.striplbl{font-size:.82rem;color:var(--muted)}
+.rows{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.rw{display:grid;grid-template-columns:12px minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:#fbfaf7;border:1px solid var(--line);font-family:'Times New Roman',serif;font-size:1.02rem;transition:opacity .25s}
+.rw.off{opacity:.28}
+.rw .dt{width:12px;height:12px;border-radius:3px}
+.rw span{white-space:nowrap;overflow-x:auto}
+.rh{display:grid;grid-template-columns:12px minmax(0,1fr) minmax(0,1fr);gap:10px;font-size:.8rem;color:var(--muted);padding:0 10px;margin-top:12px}
+.cfbig{font-family:'Times New Roman',serif;font-size:1.2rem;text-align:center;overflow-x:auto;padding:12px 4px;margin-top:10px;border:1.5px solid var(--accent);border-radius:12px;background:#fff}
+.cfbig .frac{font-size:1em}
+.cap{font-size:.88rem;color:var(--muted);margin:6px 2px 0}
+.chip{display:inline-block;font-size:.8rem;padding:1px 8px;border-radius:999px;background:var(--accent);color:#fff;white-space:nowrap}
+.sum li{margin:.4em 0}
+.ovl{text-decoration:overline;text-decoration-thickness:1.5px}
+.bars{margin:10px 0}.bar{display:grid;grid-template-columns:5.2em minmax(0,1fr) 4.6em;gap:10px;align-items:center;margin:6px 0;font-size:.88rem}
+.bar .t{height:16px;background:#f3efe7;border-radius:6px;overflow:hidden}.bar .t i{display:block;height:100%;border-radius:6px;background:var(--accent)}
+.bar span:first-child{font-family:'Times New Roman',serif;white-space:nowrap}.bar span:last-child{text-align:right;white-space:nowrap}
+.bar.cur span:first-child{font-weight:700;color:var(--accent)}
+.inrow input.w{width:170px}
+.big{background:var(--ink);color:#fff;border-radius:14px;padding:18px 18px;margin:16px 0;font-family:'Noto Serif KR',serif;font-size:1.12rem;line-height:1.7}
+.big .hl{background:linear-gradient(transparent 55%,rgba(170,230,120,.55) 55%);color:#fff}
+.big small{display:block;font:500 .8rem 'Noto Sans KR',sans-serif;color:#cdbcf5;margin-bottom:6px}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin-top:10px}
+.pg button{padding:0;min-height:44px;font-family:'Times New Roman',serif;font-size:1rem;background:#fff}
+.pg button.y{border-color:#9fd0b4;background:#e6f2ea}
+.pg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.slider{margin:10px 0 2px}.slider label{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);gap:8px}.slider label b{color:var(--ink);font-weight:500;white-space:nowrap;font-family:'Times New Roman',serif;font-size:1.05rem}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+@media(max-width:560px){.rw,.rh{grid-template-columns:12px minmax(0,1fr)}.rw>span:last-child,.rh>span:last-child{grid-column:2}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">제2장 기본원리로 되돌아가 본다 · 60쪽~</div>
+  <h1>연분수, 만져보며 이해하기</h1>
+  <p class="sub">이집트식 분수 → 연분수 만들기 → 유클리드 호제법 → 최대공약수 → 달력 → 무리수 √2 → 주기적인 연분수 → 원주율 → 2차방정식 → 3대 작도 문제 → 가우스의 정17각형</p>
+</header>
+
+<nav class="tabs"><div class="in" id="tabbar">
+  <button data-t="egypt"><span class="n">1</span>이집트식 분수</button>
+  <button data-t="make"><span class="n">2</span>연분수 만들기</button>
+  <button data-t="euclid"><span class="n">3</span>유클리드 호제법</button>
+  <button data-t="gcd"><span class="n">4</span>최대공약수</button>
+  <button data-t="cal"><span class="n">5</span>달력 만들기</button>
+  <button data-t="sqrt2"><span class="n">6</span>√2는 무리수</button>
+  <button data-t="period"><span class="n">7</span>주기적인 연분수</button>
+  <button data-t="pi"><span class="n">8</span>원주율과 조충지</button>
+  <button data-t="quad"><span class="n">9</span>2차방정식</button>
+  <button data-t="draw"><span class="n">10</span>3대 작도 문제</button>
+  <button data-t="gauss"><span class="n">11</span>가우스와 추상화</button>
+  <button data-t="summary"><span class="n">12</span>정리</button>
+</div></nav>
+
+<main>
+<!-- ============ TAB 1 ============ -->
+<div class="tab" id="t-egypt">
+<section>
+  <h2>분자가 1인 분수만으로 모든 분수를</h2>
+  <div class="story">고대 이집트인은 분자가 1인 <b>단위분수</b>만 썼어요. 그래도 곤란하지 않았던 건 어떤 분수든 단위분수의 합으로 나타낼 수 있기 때문이에요. 린드 파피루스에는 이런 기록이 있어요(60쪽).</div>
+  <span class="eq">2 ÷ 59 = <span class="frac"><span>1</span><span>36</span></span> + <span class="frac"><span>1</span><span>236</span></span> + <span class="frac"><span>1</span><span>531</span></span></span>
+  <div class="calc">
+    <div class="row"><span class="lbl">분모 소인수분해</span>36 = 2² × 3², &nbsp;236 = 2² × 59, &nbsp;531 = 3² × 59</div>
+    <div class="row"><span class="lbl">최소공배수</span>2² × 3² × 59 = 2124</div>
+    <div class="row"><span class="lbl">통분</span><span class="frac"><span>59</span><span>2124</span></span> + <span class="frac"><span>9</span><span>2124</span></span> + <span class="frac"><span>4</span><span>2124</span></span> = <span class="frac"><span>72</span><span>2124</span></span></div>
+    <div class="row"><span class="lbl">약분 (÷ 36)</span>= <span class="hi"><span class="frac"><span>2</span><span>59</span></span></span> <span class="okc">✓</span></div>
+  </div>
+  <p class="striplbl">2 ÷ 59를 한 줄 띠로 놓고, 단위분수 조각이 차지하는 몫을 칠했어요.</p>
+  <div class="strip" id="strip0"></div>
+
+  <h3>직접 쪼개 보기</h3>
+  <p>가장 쉬운 방법은 <b>넣을 수 있는 가장 큰 단위분수</b>를 계속 빼 나가는 거예요. 진분수를 넣어 보세요.</p>
+  <div class="inrow">
+    <label>분자<input id="ea" type="number" inputmode="numeric" min="1" max="999" value="2"></label>
+    <label>분모<input id="eb" type="number" inputmode="numeric" min="2" max="9999" value="59"></label>
+  </div>
+  <div class="presets" id="pre1"></div>
+  <div class="calc" id="calc1"></div>
+  <div class="strip" id="strip1"></div>
+  <div class="status" id="s1"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>같은 2 ÷ 59인데 왜 파피루스와 결과가 다를까?</summary>
+    <p>‘가장 큰 단위분수 빼기’로 하면 <span class="frac"><span>1</span><span>30</span></span> + <span class="frac"><span>1</span><span>1770</span></span>이에요. 두 개로 끝나지만 분모 1770은 다루기 어려워요. 파피루스는 고만고만한 분모 세 개를 골랐어요. 단위분수로 나타내는 방법은 <b>하나가 아니에요</b>. 연분수는 이와 달리 나타내는 방법이 하나로 정해져요.</p>
+  </details>
+  <div class="key"><b>다음 탭으로</b>: 단위분수를 <b>더해서</b> 나타내는 대신, 분모 속에 다시 분수를 넣어 분자를 모두 1로 만드는 방법이 연분수예요(60쪽).</div>
+</section>
+<div class="navrow"><span></span><button data-go="make">다음: 연분수 만들기 →</button></div>
+</div>
+
+<!-- ============ TAB 2 ============ -->
+<div class="tab" id="t-make">
+<section>
+  <h2>한 단계씩 연분수 만들기</h2>
+  <p>책 61–62쪽의 <span class="frac"><span>27</span><span>7</span></span>을 따라가요. 해야 할 일은 두 가지뿐이에요. <b>가분수면 대분수로</b>, <b>분자가 1이 아니면 뒤집기</b>.</p>
+  <div class="sdots" id="sd2"></div>
+  <div class="cfbig" id="cf2"></div>
+
+  <div class="stp" data-s="1">
+    <h3>1단계 · 가분수를 대분수로</h3>
+    <div class="ask"><b>먼저 생각해 보기</b><span class="frac"><span>27</span><span>7</span></span>에는 7이 몇 번 들어가고, 몇이 남을까?</div>
+    <p>초등학교 4학년 때 배운 방법이에요. 가분수는 분자가 분모보다 커서 1보다 큰 분수예요.</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">나눗셈</span>27 ÷ 7 = 3 … 6</div>
+      <div class="row"><span class="lbl">대분수</span><span class="frac"><span>27</span><span>7</span></span> = 3<span class="frac"><span>6</span><span>7</span></span> = <span class="hi">3</span> + <span class="frac"><span>6</span><span>7</span></span></div>
+    </div>
+    <p><span class="frac"><span>6</span><span>7</span></span>은 분자가 분모보다 작은 <b>진분수</b>예요. 가분수를 ‘정수 + 진분수’로 나눈 셈이에요.</p>
+  </div>
+
+  <div class="stp" data-s="2">
+    <h3>2단계 · 분자를 1로 만들려고 뒤집기</h3>
+    <div class="ask"><b>먼저 생각해 보기</b><span class="frac"><span>6</span><span>7</span></span>의 분자는 6이에요. 값은 그대로 두고 분자를 1로 만들려면?</div>
+    <p>분수로 나눌 때는 분자와 분모를 바꾸어 곱한다는 걸 이용해요(61쪽).</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">뒤집기</span><span class="frac"><span>6</span><span>7</span></span> = 1 ÷ <span class="frac"><span>7</span><span>6</span></span> = <span class="frac"><span>1</span><span><span class="frac"><span>7</span><span>6</span></span></span></span></div>
+      <div class="row"><span class="lbl">검산</span>1 ÷ <span class="frac"><span>7</span><span>6</span></span> = 1 × <span class="frac"><span>6</span><span>7</span></span> = <span class="frac"><span>6</span><span>7</span></span> <span class="okc">✓</span></div>
+    </div>
+    <p>분자는 1이 됐어요. 그런데 이번엔 분모 자리에 <span class="frac"><span>7</span><span>6</span></span>이라는 <b>가분수</b>가 생겼어요.</p>
+  </div>
+
+  <div class="stp" data-s="3">
+    <h3>3단계 · 분모 속 가분수를 다시 대분수로</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>1단계에서 한 일을 <span class="frac"><span>7</span><span>6</span></span>에 똑같이 하면?</div>
+    <div class="calc">
+      <div class="row"><span class="lbl">나눗셈</span>7 ÷ 6 = 1 … 1</div>
+      <div class="row"><span class="lbl">대분수</span><span class="frac"><span>7</span><span>6</span></span> = <span class="hi">1</span> + <span class="frac"><span>1</span><span>6</span></span></div>
+    </div>
+    <p>남은 진분수 <span class="frac"><span>1</span><span>6</span></span>은 이미 분자가 1이에요. 더 뒤집지 않아도 돼요.</p>
+  </div>
+
+  <div class="stp" data-s="4">
+    <h3>4단계 · 모아 쓰면 완성</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>지금까지 꺼낸 정수 3, 1과 마지막 분모 6을 한 줄로 적으면?</div>
+    <div class="calc">
+      <div class="row"><span class="lbl">이어 쓰기</span><span class="frac"><span>27</span><span>7</span></span> = 3 + <span class="frac"><span>6</span><span>7</span></span> = 3 + <span class="frac"><span>1</span><span><span class="frac"><span>7</span><span>6</span></span></span></span> = 3 + <span class="frac"><span>1</span><span>1 + <span class="frac"><span>1</span><span>6</span></span></span></span></div>
+      <div class="row sep"><span class="lbl">거꾸로 검산</span>1 + <span class="frac"><span>1</span><span>6</span></span> = <span class="frac"><span>7</span><span>6</span></span> → <span class="frac"><span>1</span><span><span class="frac"><span>7</span><span>6</span></span></span></span> = <span class="frac"><span>6</span><span>7</span></span> → 3 + <span class="frac"><span>6</span><span>7</span></span> = <span class="frac"><span>27</span><span>7</span></span> <span class="okc">✓</span></div>
+      <div class="row"><span class="lbl">짧게 쓰기</span><span class="hi">[3; 1, 6]</span> &nbsp;<span class="txt">맨 앞 정수, 그다음 분모 속 정수들을 차례로</span></div>
+    </div>
+    <p>분자가 전부 1이 되었으니 <span class="frac"><span>27</span><span>7</span></span>의 연분수 표시가 완성됐어요(62쪽). 이렇게 분모를 다시 분수로 만들고, 단위분수를 이어서 나타내는 것을 연분수 표시라고 해요.</p>
+    <details class="think"><summary><b>먼저 생각해 보기</b>[2; 1, 3]은 어떤 분수일까?</summary>
+      <div class="calc">
+        <div class="row"><span class="lbl">안쪽부터</span>1 + <span class="frac"><span>1</span><span>3</span></span> = <span class="frac"><span>4</span><span>3</span></span> → <span class="frac"><span>1</span><span><span class="frac"><span>4</span><span>3</span></span></span></span> = <span class="frac"><span>3</span><span>4</span></span> → 2 + <span class="frac"><span>3</span><span>4</span></span> = <span class="hi"><span class="frac"><span>11</span><span>4</span></span></span></div>
+      </div>
+      <p>연분수는 <b>가장 안쪽부터</b> 풀어 나오면 원래 분수로 돌아가요.</p>
+    </details>
+    <div class="key"><b>눈여겨볼 점</b>: 1단계와 3단계에서 한 일은 둘 다 ‘나눗셈해서 몫과 나머지 구하기’예요. 27 ÷ 7 다음에 7 ÷ 6, 나누던 수를 나머지로 다시 나눠요. 이게 바로 다음 탭의 유클리드 호제법이에요.</div>
+  </div>
+
+  <div class="navrow"><button id="b2prev">← 이전 단계</button><span class="small" id="sc2"></span><button class="primary" id="b2next">다음 단계 →</button></div>
+</section>
+<div class="navrow"><button data-go="egypt">← 이전</button><button data-go="euclid">다음: 유클리드 호제법 →</button></div>
+</div>
+
+<!-- ============ TAB 3 ============ -->
+<div class="tab" id="t-euclid">
+<section>
+  <h2>연분수를 만드는 일은 곧 유클리드 호제법</h2>
+  <p>책은 역자 주에서 연분수 표기가 유클리드 호제법과 원리가 같다고만 하고, 자세한 설명은 웹사이트로 미뤘어요(62쪽). 직사각형을 정사각형으로 잘라 보면 바로 보여요.</p>
+  <div class="story">가로 <b>a</b>, 세로 <b>b</b>인 직사각형에서 한 변이 b인 정사각형을 <b>들어가는 만큼</b> 잘라내요. 남은 직사각형에서 또 같은 일을 해요. 정사각형의 <b>개수</b>가 나눗셈의 몫이고, 남은 폭이 나머지예요.</div>
+  <div class="inrow">
+    <label>a (분자)<input id="ia" type="number" inputmode="numeric" min="1" max="99999" value="27"></label>
+    <label>b (분모)<input id="ib" type="number" inputmode="numeric" min="1" max="99999" value="7"></label>
+  </div>
+  <div class="presets" id="pre3"></div>
+  <div class="fig" id="fig3"><svg id="sv3" role="img" aria-label="직사각형을 정사각형으로 잘라내는 그림"></svg></div>
+  <p class="cap" id="cap3"></p>
+  <div class="navrow" style="margin-top:8px"><button id="b3prev">← 이전 단계</button><span class="small" id="sc3"></span><button class="primary" id="b3next">다음 단계 →</button></div>
+  <div class="rh"><span></span><span>유클리드 호제법</span><span>분수로 쓰면 (연분수 한 단계)</span></div>
+  <div class="rows" id="rows3"></div>
+  <div class="cfbig" id="cf3"></div>
+  <div class="status" id="s3"></div>
+
+  <h3>책의 풀이와 한 줄씩 맞대기</h3>
+  <div class="tw"><table>
+    <thead><tr><th>책 (연분수 만들기)</th><th>호제법 (27과 7)</th></tr></thead>
+    <tbody>
+      <tr><td class="l"><span class="frac"><span>27</span><span>7</span></span> = 3 + <span class="frac"><span>6</span><span>7</span></span> &nbsp;<span class="small">대분수로</span></td><td>27 = <b>3</b> × 7 + 6</td></tr>
+      <tr><td class="l"><span class="frac"><span>6</span><span>7</span></span> = <span class="frac"><span>1</span><span><span class="frac"><span>7</span><span>6</span></span></span></span> &nbsp;<span class="small">뒤집기</span></td><td>나누던 수 7을 나머지 6으로 나눌 차례</td></tr>
+      <tr><td class="l"><span class="frac"><span>7</span><span>6</span></span> = 1 + <span class="frac"><span>1</span><span>6</span></span> &nbsp;<span class="small">대분수로</span></td><td>7 = <b>1</b> × 6 + 1</td></tr>
+      <tr><td class="l"><span class="frac"><span>1</span><span>6</span></span> &nbsp;<span class="small">분자가 1, 완성</span></td><td>6 = <b>6</b> × 1 + 0 &nbsp;<span class="small">나머지 0, 끝</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="key"><b>한 줄 요약</b>: ‘대분수로 바꾸기’는 나눗셈 한 번, ‘뒤집기’는 다음 나눗셈으로 넘어가는 순간이에요. 호제법의 몫 3, 1, 6을 순서대로 적은 것이 연분수 [3; 1, 6]이에요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>책은 <span class="frac"><span>1</span><span>6</span></span>에서 멈췄는데, 호제법은 왜 6 = 6 × 1 + 0까지 한 번 더 할까?</summary>
+    <p><span class="frac"><span>1</span><span>6</span></span>을 뒤집으면 <span class="frac"><span>1</span><span><span class="frac"><span>6</span><span>1</span></span></span></span>이고, <span class="frac"><span>6</span><span>1</span></span> = 6 + 0이에요. 분자가 이미 1이라 책은 생략했을 뿐, 마지막 분모 6이 곧 마지막 몫이에요. 호제법은 나머지가 0이 될 때까지 가야 끝났다는 걸 알 수 있어서 한 줄 더 써요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="make">← 이전</button><button data-go="gcd">다음: 최대공약수 →</button></div>
+</div>
+
+<!-- ============ TAB 4 ============ -->
+<div class="tab" id="t-gcd">
+<section>
+  <h2>왜 반드시 끝나고, 왜 최대공약수가 나올까</h2>
+  <p>역자 주는 연분수 표기를 하면 숫자가 점점 작아지므로 반드시 나누어떨어지는 수로 정리된다고 했어요(62쪽). 이 말을 두 가지로 나눠 확인해요.</p>
+  <h3>① 반드시 끝난다</h3>
+  <p>나머지는 언제나 나누는 수보다 작아요. 27, 7, 6, 1, 0처럼 <b>자연수가 계속 작아지니</b>, 언젠가 0에 닿을 수밖에 없어요. 무한히 작아지는 자연수는 없으니까요.</p>
+  <h3>② 공약수는 단계마다 그대로다</h3>
+  <div class="ask"><b>먼저 생각해 보기</b>a = qb + r일 때, a와 b를 모두 나누는 수는 r도 나눌까?</div>
+  <div class="calc">
+    <div class="row"><span class="lbl">나머지 꼴</span>r = a − q × b</div>
+    <div class="row"><span class="lbl">d가 a, b를 나누면</span>a = d × (정수), b = d × (정수) → r = d × (정수 − q × 정수)</div>
+    <div class="row"><span class="lbl">거꾸로도</span>d가 b, r을 나누면 a = qb + r도 d로 나누어져요</div>
+    <div class="row sep"><span class="lbl">결론</span><span class="hi">(a, b)의 공약수 = (b, r)의 공약수</span></div>
+  </div>
+  <p>그래서 쌍을 바꿔 가도 공약수 모임은 그대로예요. 마지막 쌍 (g, 0)의 공약수는 g의 약수 전부이니, 최대공약수는 <b>나머지 0 직전의 수 g</b>예요. 두 수를 넣어 확인해 보세요.</p>
+  <div class="inrow">
+    <label>a<input id="ga" type="number" inputmode="numeric" min="1" max="99999" value="64"></label>
+    <label>b<input id="gb" type="number" inputmode="numeric" min="1" max="99999" value="24"></label>
+  </div>
+  <div class="presets" id="pre4"></div>
+  <div class="tw"><table><thead><tr><th>쌍</th><th>나눗셈</th><th>두 수의 공약수</th></tr></thead><tbody id="tb4"></tbody></table></div>
+  <div class="calc" id="calc4"></div>
+  <div class="status" id="s4"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>약분이 안 된 <span class="frac"><span>64</span><span>24</span></span>의 연분수는 <span class="frac"><span>8</span><span>3</span></span>의 연분수와 같을까?</summary>
+    <p>호제법의 몫은 64 = 2 × 24 + 16, 24 = 1 × 16 + 8, 16 = 2 × 8 + 0으로 2, 1, 2예요. <span class="frac"><span>8</span><span>3</span></span>은 8 = 2 × 3 + 2, 3 = 1 × 2 + 1, 2 = 2 × 1 + 0으로 역시 2, 1, 2예요. 모든 수를 최대공약수 8배 한 것뿐이라 몫은 똑같아요. 연분수는 분수의 <b>값</b>만 보고, 최대공약수는 마지막 정사각형의 <b>크기</b>로 드러나요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="euclid">← 이전</button><button data-go="cal">다음: 달력 만들기 →</button></div>
+</div>
+
+<!-- ============ TAB 5 ============ -->
+<div class="tab" id="t-cal">
+<section>
+  <h2>1년 = 365.24219일, 연분수로 달력 만들기</h2>
+  <div class="story">지구가 태양을 한 바퀴 도는 데 <b>365.24219일</b>이 걸려요(일본 국립천문대 『이과 연표』). 하루 단위로 딱 떨어지지 않아서 달력을 만들기 어려워요. 소수 부분 0.24219를 연분수로 근사하면 윤년을 넣는 규칙이 나와요(62–64쪽).</div>
+  <h3>책의 계산을 호제법으로</h3>
+  <p>0.24219 = <span class="frac"><span>24219</span><span>100000</span></span>이니까 100000과 24219로 호제법을 해요.</p>
+  <div class="calc" id="euc5"></div>
+  <p>몫이 <b>0; 4, 7, 1, 3, 24, …</b>예요. 책이 4.12899 = 4 + 0.12899라고 쓴 것이 첫 번째 몫 4이고, 0.12899 ≈ <span class="frac"><span>1</span><span>7.7525</span></span>를 <span class="frac"><span>1</span><span>8</span></span>로 근사한 것은 7.7525 ≈ 7 + <span class="frac"><span>1</span><span>1</span></span> = 8, 즉 몫 7과 1을 함께 쓴 거예요.</p>
+
+  <h3>몫을 몇 개까지 쓸까</h3>
+  <div class="presets" id="pre5"></div>
+  <div class="cfbig" id="cf5"></div>
+  <div class="calc" id="calc5"></div>
+  <div class="status" id="s5"></div>
+  <div class="tw"><table>
+    <thead><tr><th>몫</th><th>근삿값</th><th>윤년 규칙</th><th>1년 오차(일)</th><th>하루 어긋나는 데</th><th>달력</th></tr></thead>
+    <tbody id="tb5"></tbody>
+  </table></div>
+  <div class="note">그레고리우스력은 4로 나누어지는 해를 윤년으로 하되 100으로 나누어지고 400으로 나누어지지 않는 해는 빼요. 400년에 윤년이 97번, 1년은 365 + <span class="frac"><span>1</span><span>4</span></span> − <span class="frac"><span>3</span><span>400</span></span> = 365.2425일이에요(64쪽). <span class="frac"><span>97</span><span>400</span></span>은 연분수 근삿값이 아니라 오차가 자랄리 달력보다 조금 크지만, 계산이 간단해 널리 퍼졌어요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>왜 몫 24 바로 앞에서 끊으면 근사가 아주 좋을까?</summary>
+    <p>몫이 크다는 건 그다음 꼬리 <span class="frac"><span>1</span><span>24 + ⋯</span></span>가 아주 작다는 뜻이에요. 그 앞에서 끊어도 버리는 양이 작아요. 그래서 <span class="frac"><span>31</span><span>128</span></span>(몫 4개)의 오차가 0.0000025일로 확 줄어요. 원주율의 <span class="frac"><span>355</span><span>113</span></span>도 같은 이유예요. 8탭에서 다음 몫 292를 확인해 보세요.</p>
+  </details>
+  <div class="note">책의 말처럼 지구의 공전주기는 다른 혹성의 중력 때문에 조금씩 변해요. 주기적인 윤년만으로는 더 정확한 달력을 만들 수 없어요(65쪽).</div>
+</section>
+<div class="navrow"><button data-go="gcd">← 이전</button><button data-go="sqrt2">다음: √2는 무리수 →</button></div>
+</div>
+
+<!-- ============ TAB 6 ============ -->
+<div class="tab" id="t-sqrt2">
+<section>
+  <h2>√2는 왜 분수가 아닐까</h2>
+  <div class="story">피타고라스는 세상의 모든 수가 분수라고 믿었어요. 그런데 제자 히파소스가 정사각형의 한 변과 대각선의 비, 즉 <b>√2는 분수가 아니라는 것</b>을 증명했어요(68쪽). 분수로 나타낼 수 있는 수를 <b>유리수</b>, 그렇지 않은 수를 <b>무리수</b>라 하고, 둘을 합쳐 선분의 길이를 나타낼 수 있는 수 전체를 <b>실수</b>라고 해요(69쪽).</div>
+  <div class="note">그림 4처럼 분수 길이는 자와 컴퍼스로 선분을 등분해 그릴 수 있어요. √2도 정사각형의 대각선으로 그릴 수 있는 선분인데, 분수는 아니에요. 교과서는 귀류법으로 증명하지만, 책은 연분수로 보여 줘요.</div>
+
+  <h3>① 소수점 아래가 되풀이된다</h3>
+  <div class="calc">
+    <div class="row"><span class="lbl">정수 떼기</span>√2 = 1.41421356⋯ = 1 + 0.41421356⋯</div>
+    <div class="row"><span class="lbl">뒤집기</span>0.41421356⋯ = <span class="frac"><span>1</span><span>2.41421356⋯</span></span></div>
+    <div class="row sep"><span class="lbl">눈여겨보기</span>2.41421356⋯ = 1 + 1.41421356⋯ = <span class="hi">1 + √2</span></div>
+    <div class="row"><span class="lbl">예상</span>√2 = 1 + <span class="frac"><span>1</span><span>1 + √2</span></span></div>
+  </div>
+  <p>분모 속 소수점 아래가 √2와 똑같이 이어져서, 이런 예상을 할 수 있어요(69쪽).</p>
+
+  <h3>② 예상이 맞는지 증명</h3>
+  <div class="ask"><b>먼저 생각해 보기</b>(√2)² = 2에서 출발해 √2 − 1을 분수 꼴로 만들려면?</div>
+  <div class="calc">
+    <div class="row"><span class="lbl">출발</span>(√2)² = 2</div>
+    <div class="row"><span class="lbl">양변 − 1</span>(√2)² − 1 = 1</div>
+    <div class="row"><span class="lbl">인수분해</span>(√2 − 1)(√2 + 1) = 1 &nbsp;<span class="txt">(a² − b² = (a − b)(a + b))</span></div>
+    <div class="row"><span class="lbl">양변 ÷ (√2 + 1)</span>√2 − 1 = <span class="frac"><span>1</span><span>√2 + 1</span></span></div>
+    <div class="row sep"><span class="lbl">양변 + 1</span><span class="hi">√2 = 1 + <span class="frac"><span>1</span><span>1 + √2</span></span></span> <span class="okc">✓</span></div>
+  </div>
+
+  <h3>③ 반복하면 2가 끝없이 이어진다</h3>
+  <p>분모의 1 + √2 안에 있는 √2에 같은 식을 또 넣으면 1 + √2 = 1 + 1 + <span class="frac"><span>1</span><span>1 + √2</span></span> = 2 + <span class="frac"><span>1</span><span>1 + √2</span></span>이에요. 몇 번 펼칠지 골라 보세요.</p>
+  <div class="presets" id="pre6"></div>
+  <div class="cfbig" id="cf6a"></div>
+  <div class="calc" id="calc6"></div>
+  <div class="key"><b>그래서 무리수</b>: 4탭에서 본 것처럼 분수 <span class="frac"><span>a</span><span>b</span></span>라면 호제법의 나머지가 자연수로 줄어들어 연분수가 <b>어딘가에서 멈춰요</b>. √2의 연분수는 2가 언제까지나 이어지니 멈추지 않아요. 그러므로 √2는 분수가 아니에요(70쪽).</div>
+
+  <h3>④ 그림으로 보기 (70쪽 각주 2)</h3>
+  <p>책은 이 증명을 기하학적으로 이해할 수도 있다며 설명을 웹페이지로 미뤘어요. 3탭의 직사각형 자르기를 가로 √2, 세로 1인 직사각형에 해 봐요.</p>
+  <div class="fig" id="fig6"><svg id="sv6" role="img" aria-label="가로 √2, 세로 1인 직사각형을 정사각형으로 잘라내는 그림"></svg></div>
+  <div class="legend" id="lg6"></div>
+  <p class="cap" id="cap6"></p>
+  <div class="status">첫 정사각형 1개를 떼고 나면 남는 직사각형(가로 √2 − 1, 세로 1)은 언제나 <b>정사각형 2개 + 처음과 같은 모양</b>으로 쪼개져요. 모양이 되풀이되니 마지막 정사각형이 영영 나오지 않아요. 한 변과 대각선 모두를 딱 맞게 재는 공통의 자(공약수)가 없다는 뜻이에요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>근삿값 <span class="frac"><span>17</span><span>12</span></span>을 제곱하면 2에 얼마나 가까울까?</summary>
+    <div class="calc">
+      <div class="row"><span class="lbl">제곱</span><span class="frac"><span>17²</span><span>12²</span></span> = <span class="frac"><span>289</span><span>144</span></span> = 2 + <span class="frac"><span>1</span><span>144</span></span></div>
+      <div class="row"><span class="lbl">다른 근삿값</span><span class="frac"><span>7²</span><span>5²</span></span> = <span class="frac"><span>49</span><span>25</span></span> = 2 − <span class="frac"><span>1</span><span>25</span></span>, &nbsp;<span class="frac"><span>41²</span><span>29²</span></span> = <span class="frac"><span>1681</span><span>841</span></span> = 2 − <span class="frac"><span>1</span><span>841</span></span></div>
+    </div>
+    <p>분자² − 2 × 분모²가 늘 +1이나 −1이에요. 제곱이 정확히 2가 되려면 이 값이 0이어야 하는데, 근삿값을 아무리 키워도 0이 되지 않아요. 근삿값은 2보다 조금 크고 작기를 번갈아 하며 다가가요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="cal">← 이전</button><button data-go="period">다음: 주기적인 연분수 →</button></div>
+</div>
+
+<!-- ============ TAB 7 ============ -->
+<div class="tab" id="t-period">
+<section>
+  <h2>자연수의 제곱근은 주기적인 연분수</h2>
+  <div class="story">√2의 연분수에는 분모에 <b>2가 연속</b>해서 나타나고, √3에서는 <b>1과 2가 교대로</b> 나타나요. 일반적으로 자연수의 제곱근의 연분수 표시는 주기적인 것으로 알려져 있어요(70쪽).</div>
+  <h3>√3을 한 단계씩</h3>
+  <div class="calc">
+    <div class="row"><span class="lbl">인수분해</span>(√3 − 1)(√3 + 1) = 3 − 1 = 2 &nbsp;→&nbsp; √3 − 1 = <span class="frac"><span>2</span><span>√3 + 1</span></span> = <span class="frac"><span>1</span><span><span class="frac"><span>√3 + 1</span><span>2</span></span></span></span></div>
+    <div class="row"><span class="lbl">분모 1</span><span class="frac"><span>√3 + 1</span><span>2</span></span> = 1 + <span class="frac"><span>√3 − 1</span><span>2</span></span> = <span class="hi">1</span> + <span class="frac"><span>1</span><span>√3 + 1</span></span> &nbsp;<span class="txt">(√3 − 1 = 2 ÷ (√3 + 1) 이용)</span></div>
+    <div class="row"><span class="lbl">분모 2</span>√3 + 1 = 2 + (√3 − 1) = <span class="hi">2</span> + <span class="frac"><span>1</span><span><span class="frac"><span>√3 + 1</span><span>2</span></span></span></span> &nbsp;<span class="txt">← 첫 줄의 분모가 다시 나옴</span></div>
+    <div class="row sep"><span class="lbl">결과</span>√3 = 1 + <span class="frac"><span>1</span><span>1 + <span class="frac"><span>1</span><span>2 + <span class="frac"><span>1</span><span>1 + ⋯</span></span></span></span></span></span> = [1; <span class="ovl">1, 2</span>]</div>
+  </div>
+  <div class="note">책 70쪽의 첫 식은 분모를 <span class="frac"><span>1 + √3</span><span>2</span></span>로 읽어야 계산이 맞아요. 1 + <span class="frac"><span>1</span><span>1 + √3</span></span>은 약 1.366이라 √3(약 1.732)과 달라요.</div>
+
+  <h3>다른 제곱근도 넣어 보기</h3>
+  <p>제곱수가 아닌 자연수를 넣으면 연분수의 숫자를 차례로 구해요. 위에 줄이 그어진 부분이 되풀이되는 마디예요.</p>
+  <div class="inrow"><label>√n의 n<input id="pn" type="number" inputmode="numeric" min="2" max="999" value="3"></label></div>
+  <div class="presets" id="pre7"></div>
+  <div class="cfbig" id="cf7"></div>
+  <div class="fig" id="fig7" style="min-height:220px"><svg id="sv7" role="img" aria-label="가로 √n, 세로 1인 직사각형을 정사각형으로 잘라내는 그림"></svg></div>
+  <div class="tw"><table><thead><tr><th>끊는 위치</th><th>근삿값</th><th>소수</th><th>√n과의 차이</th></tr></thead><tbody id="tb7"></tbody></table></div>
+  <div class="status" id="s7"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>마디의 마지막 수는 항상 무엇일까?</summary>
+    <p>√2 = [1; <span class="ovl">2</span>], √3 = [1; <span class="ovl">1, 2</span>], √7 = [2; <span class="ovl">1, 1, 1, 4</span>], √13 = [3; <span class="ovl">1, 1, 1, 1, 6</span>]. 마디는 언제나 <b>맨 앞 정수의 2배</b>로 끝나요. 또 마지막 수를 빼면 마디가 앞뒤 대칭이에요. 여러 n을 넣어 확인해 보세요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="sqrt2">← 이전</button><button data-go="pi">다음: 원주율과 조충지 →</button></div>
+</div>
+
+<!-- ============ TAB 8 ============ -->
+<div class="tab" id="t-pi">
+<section>
+  <h2>원주율의 연분수, 그리고 조충지의 밀률</h2>
+  <div class="story">연분수 표시가 주기적이지 않은 무리수도 있어요. 원주율 <b>π</b>가 그래요(70–71쪽).</div>
+  <span class="eq">π = 3 + <span class="frac"><span>1</span><span>7 + <span class="frac"><span>1</span><span>15 + <span class="frac"><span>1</span><span>1 + <span class="frac"><span>1</span><span>292 + <span class="frac"><span>1</span><span>1 + ⋯</span></span></span></span></span></span></span></span></span></span> = [3; 7, 15, 1, 292, 1, 1, ⋯]</span>
+  <p>분모에 <b>292</b>라는 큰 수가 나타나요. <span class="frac"><span>1</span><span>292 + ⋯</span></span>은 아주 작은 수이니, 그 바로 앞에서 멈춰도 원주율에 아주 가까운 수를 얻어요. 어디서 끊을지 골라 보세요.</p>
+  <div class="presets" id="pre8"></div>
+  <div class="cfbig" id="cf8"></div>
+  <div class="calc" id="calc8"></div>
+  <p class="striplbl">끊는 위치마다 소수점 아래 몇 자리까지 맞는지</p>
+  <div class="bars" id="bars8"></div>
+
+  <h3>책의 계산 따라가기</h3>
+  <div class="calc">
+    <div class="row"><span class="lbl">책의 꼴</span>π ≈ 3 + <span class="frac"><span>1</span><span>7 + <span class="frac"><span>1</span><span>15 + 1</span></span></span></span> &nbsp;<span class="txt">15와 그다음 단의 1을 합친 것</span></div>
+    <div class="row"><span class="lbl">안쪽부터</span>15 + 1 = 16 → 7 + <span class="frac"><span>1</span><span>16</span></span> = <span class="frac"><span>113</span><span>16</span></span> → <span class="frac"><span>1</span><span><span class="frac"><span>113</span><span>16</span></span></span></span> = <span class="frac"><span>16</span><span>113</span></span></div>
+    <div class="row"><span class="lbl">더하기</span>3 + <span class="frac"><span>16</span><span>113</span></span> = <span class="frac"><span>339 + 16</span><span>113</span></span> = <span class="hi"><span class="frac"><span>355</span><span>113</span></span></span></div>
+    <div class="row sep"><span class="lbl">비교</span><span class="frac"><span>355</span><span>113</span></span> = 3.1415929⋯, &nbsp;π = 3.1415926⋯ &nbsp;<span class="okc">소수점 아래 6자리 일치</span></div>
+  </div>
+  <div class="key"><b>조충지의 약률과 밀률</b>: 5세기 중국 남북조시대 송나라의 과학자 조충지는 원주율의 연분수를 짧게 자른 <span class="frac"><span>22</span><span>7</span></span>을 ‘약률(근사적 분수)’, 더 길게 자른 <span class="frac"><span>355</span><span>113</span></span>을 ‘밀률(정밀한 분수)’이라고 했어요(71쪽).</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>3, <span class="frac"><span>22</span><span>7</span></span>, <span class="frac"><span>333</span><span>106</span></span>, <span class="frac"><span>355</span><span>113</span></span>은 π보다 클까, 작을까?</summary>
+    <p>3은 작고, <span class="frac"><span>22</span><span>7</span></span>은 크고, <span class="frac"><span>333</span><span>106</span></span>은 작고, <span class="frac"><span>355</span><span>113</span></span>은 커요. 연분수를 끊으면 근삿값이 π의 <b>위아래를 번갈아</b> 오가며 다가가요. 맨 끝 분모에 버린 꼬리가 더해지느냐 빠지느냐가 매번 뒤집히기 때문이에요. √2의 근삿값도 2보다 크고 작기를 번갈아 했죠.</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>분모가 113보다 작은 분수 중에 <span class="frac"><span>355</span><span>113</span></span>보다 π에 가까운 것이 있을까?</summary>
+    <p>없어요. 연분수를 끊어 얻은 분수는 그 분모 이하의 모든 분수 가운데 가장 가까운 근삿값이라는 성질이 있어요. 게다가 다음 몫이 292로 커서, 이보다 더 좋은 근삿값을 얻으려면 분모가 3만이 넘는 <span class="frac"><span>103993</span><span>33102</span></span>까지 가야 해요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="period">← 이전</button><button data-go="quad">다음: 2차방정식 →</button></div>
+</div>
+
+<!-- ============ TAB 9 ============ -->
+<div class="tab" id="t-quad">
+<section>
+  <h2>주기적인 연분수는 2차방정식의 해</h2>
+  <div class="story">18세기 최고의 수학자 <b>오일러</b>는 주기적인 연분수가 정수 a, b, c를 계수로 하는 2차방정식 <span class="m">ax² + bx + c = 0</span>의 해가 된다는 것을 보였어요. 거꾸로 이런 2차방정식의 해가 주기적인 연분수가 된다는 사실은 <b>라그랑주</b>가 증명했어요(72쪽).</div>
+  <h3>① [1; 2, 2, 2, ⋯]에서 방정식 찾기</h3>
+  <div class="ask"><b>먼저 생각해 보기</b>x = [1; 2, 2, 2, ⋯]라 하면, 1 + x는 어떤 연분수일까?</div>
+  <div class="calc">
+    <div class="row"><span class="lbl">되풀이 이용</span>x = 1 + <span class="frac"><span>1</span><span>2 + <span class="frac"><span>1</span><span>2 + ⋯</span></span></span></span>, &nbsp;1 + x = 2 + <span class="frac"><span>1</span><span>2 + ⋯</span></span></div>
+    <div class="row"><span class="lbl">그래서</span>x = 1 + <span class="frac"><span>1</span><span>1 + x</span></span> &nbsp;<span class="txt">(6탭의 식과 같아요)</span></div>
+    <div class="row"><span class="lbl">양변 × (1 + x)</span>x(1 + x) = (1 + x) + 1 &nbsp;→&nbsp; x + x² = x + 2</div>
+    <div class="row sep"><span class="lbl">2차방정식</span><span class="hi">x² − 2 = 0</span> &nbsp;→&nbsp; x = √2 <span class="okc">✓</span></div>
+  </div>
+  <p>마디가 되풀이되니까 연분수 속에 자기 자신이 다시 들어 있어요. 그걸 x로 놓고 분모를 없애면 x²이 생겨요. 이게 오일러가 보인 것의 핵심이에요.</p>
+
+  <h3>② 직접 만들어 보기</h3>
+  <p>앞부분과 되풀이되는 마디를 쉼표로 넣으면 그 연분수가 해가 되는 2차방정식을 구해요.</p>
+  <div class="inrow">
+    <label>앞부분<input class="w" id="qpre" type="text" value="1"></label>
+    <label>되풀이 마디<input class="w" id="qper" type="text" value="2"></label>
+  </div>
+  <div class="presets" id="pre9"></div>
+  <div class="cfbig" id="cf9"></div>
+  <div class="calc" id="calc9"></div>
+  <div class="status" id="s9"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>[1; 1, 1, 1, ⋯]는 어떤 수일까? (정리 탭의 질문)</summary>
+    <div class="calc">
+      <div class="row"><span class="lbl">자기 자신</span>x = 1 + <span class="frac"><span>1</span><span>x</span></span> &nbsp;→&nbsp; x² − x − 1 = 0</div>
+      <div class="row"><span class="lbl">근의 공식</span>x = <span class="frac"><span>1 + √5</span><span>2</span></span> ≈ 1.618 &nbsp;<span class="txt">(황금비)</span></div>
+    </div>
+    <p>근삿값 1, 2, <span class="frac"><span>3</span><span>2</span></span>, <span class="frac"><span>5</span><span>3</span></span>, <span class="frac"><span>8</span><span>5</span></span>, ⋯의 분자·분모는 피보나치 수예요. 3탭에서 89와 55를 넣었을 때 몫이 모두 1이었던 것과 같은 이야기예요.</p>
+  </details>
+
+  <h3>③ 바빌로니아 점토판의 직사각형</h3>
+  <div class="story">2차방정식을 푸는 방법은 고대 바빌로니아에서부터 연구됐어요. 토지 측량에 필요했기 때문이에요. 예일대에 있는 점토판에는 ‘가로 세로의 길이를 더하면 6<span class="frac"><span>1</span><span>2</span></span>, 넓이는 7<span class="frac"><span>1</span><span>2</span></span>인 직사각형의 가로 세로는 얼마일까?’라는 문장이 새겨져 있어요(72쪽).</div>
+  <div class="calc">
+    <div class="row"><span class="lbl">연립방정식</span>x + y = 6<span class="frac"><span>1</span><span>2</span></span>, &nbsp;xy = 7<span class="frac"><span>1</span><span>2</span></span></div>
+    <div class="row"><span class="lbl">대입</span>y = 6<span class="frac"><span>1</span><span>2</span></span> − x &nbsp;→&nbsp; x(6<span class="frac"><span>1</span><span>2</span></span> − x) = 7<span class="frac"><span>1</span><span>2</span></span></div>
+    <div class="row"><span class="lbl">양변 × 2, 정리</span>13x − 2x² = 15 &nbsp;→&nbsp; <span class="hi">2x² − 13x + 15 = 0</span></div>
+    <div class="row"><span class="lbl">인수분해</span>(2x − 3)(x − 5) = 0 &nbsp;→&nbsp; x = 5 또는 <span class="frac"><span>3</span><span>2</span></span></div>
+  </div>
+  <p>바빌로니아 사람은 문자식 없이 푸는 방법을 개발해서 점토판에 가로 5, 세로 <span class="frac"><span>3</span><span>2</span></span>이라는 답을 기록했어요. 문자 없이도 되는 이유는 그림을 보면 알 수 있어요. 가로와 세로를 <b>합의 절반에서 같은 만큼 늘리고 줄인</b> 길이로 보는 거예요.</p>
+  <div class="slider"><label><span>가로 + 세로</span><b id="l9s"></b></label><input type="range" id="r9s" min="2" max="20" step="0.5" value="6.5"></div>
+  <div class="slider"><label><span>넓이</span><b id="l9a"></b></label><input type="range" id="r9a" min="0.5" max="100" step="0.5" value="7.5"></div>
+  <div class="fig" id="fig9"><svg id="sv9" role="img" aria-label="합의 절반을 한 변으로 하는 정사각형에서 넓이를 빼면 작은 정사각형이 남는 그림"></svg></div>
+  <div class="legend"><span><i style="background:rgba(106,79,179,.35)"></i>직사각형의 넓이</span><span><i style="background:#c4572b"></i>남는 작은 정사각형</span></div>
+  <div class="calc" id="calc9b"></div>
+  <div class="status" id="s9b"></div>
+</section>
+<div class="navrow"><button data-go="pi">← 이전</button><button data-go="draw">다음: 3대 작도 문제 →</button></div>
+</div>
+
+<!-- ============ TAB 10 ============ -->
+<div class="tab" id="t-draw">
+<section>
+  <h2>자와 컴퍼스로 그릴 수 있는 길이</h2>
+  <div class="story">고대 그리스의 기하학은 자와 컴퍼스를 이용한 작도가 기본이었어요. 선분의 분수배를 작도하는 방법(그림 4)을 알았고, 무리수 √2도 정사각형의 변과 대각선으로 작도할 수 있다는 걸 알았어요. 그러자 <b>어떤 도형은 그릴 수 있고 어떤 도형은 그릴 수 없는가</b>가 문제가 됐어요. 특히 유명한 것이 ‘3대 작도 문제’예요(72–73쪽).</div>
+  <div class="flow">
+    <div><b>(1) 델로스 섬 문제</b> 주어진 정육면체의 2배의 부피를 가진 정육면체</div>
+    <div><b>(2) 각의 3등분</b> 주어진 각을 셋으로 똑같이 나누기 (73쪽부터 이어져요)</div>
+    <div><b>(3) 원적 문제</b> 주어진 원과 넓이가 같은 정사각형</div>
+  </div>
+
+  <h3>(1) 넓이를 2배로, 부피를 2배로</h3>
+  <p>플라톤의 『메논』에서 소크라테스가 낸 문제(65쪽)는 넓이가 2배인 정사각형이었고, 답은 한 변을 √2배 한 정사각형이었어요. 자와 컴퍼스로 그릴 수 있어요. 델로스 섬 문제는 이것을 3차원 정육면체로 옮긴 거예요.</p>
+  <div class="story">기원전 4세기경 델로스 섬에 내정 문제가 일어나자, 아폴론 제단의 부피를 2배로 만들라는 신탁이 내려졌어요. 시민들은 가로·세로·높이를 각각 2배로 만들었지만 부피는 2 × 2 × 2 = <b>8배</b>가 되어 버렸어요(73쪽).</div>
+  <div class="presets" id="pre10"></div>
+  <div class="slider"><label><span>한 변을 몇 배로</span><b id="l10k"></b></label><input type="range" id="r10k" min="1000" max="2000" step="1" value="2000"></div>
+  <div class="fig" id="fig10" style="min-height:240px"><svg id="sv10" role="img" aria-label="정사각형과 정육면체를 같은 배율로 키웠을 때 넓이와 부피 비교"></svg></div>
+  <div class="calc" id="calc10"></div>
+  <div class="status" id="s10"></div>
+
+  <h3>연분수로 보면 무엇이 다를까</h3>
+  <div class="calc">
+    <div class="row"><span class="lbl">넓이 2배</span>√2 = [1; <span class="ovl">2</span>] &nbsp;<span class="txt">주기적, x² = 2의 해</span></div>
+    <div class="row"><span class="lbl">부피 2배</span>∛2 = [1; 3, 1, 5, 1, 1, 4, 1, 1, 8, 1, 14, 1, 10, 2, 1, 4, 12, ⋯] &nbsp;<span class="txt">되풀이되는 마디가 없어요</span></div>
+  </div>
+  <p>라그랑주의 정리로 보면, 연분수가 주기적이면 2차방정식의 해이고 2차방정식의 해이면 주기적이에요. ∛2는 x³ = 2의 해이고 정수 계수 2차방정식의 해가 될 수 없어서, 연분수가 끝까지 주기적이지 않아요.</p>
+  <div class="key"><b>작도와 이어지는 이유</b>: 자로 긋는 직선은 1차식, 컴퍼스로 그리는 원은 2차식이에요. 그래서 자와 컴퍼스로 얻는 길이는 사칙연산과 <b>제곱근</b>을 거듭해서 만들 수 있는 수뿐이에요. ∛2는 세제곱근이라 이 범위 밖이고, 그래서 델로스 섬 문제는 자와 컴퍼스로 풀 수 없다는 것이 1837년 방첼에 의해 증명됐어요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>각의 2등분은 쉬운데 3등분은 왜 어려울까?</summary>
+    <p>2등분은 각을 반으로 나누는 일이라 원 두 개의 교점으로 바로 돼요(그림 5). 3등분은 일반적인 각에 대해 3차방정식을 풀어야 하는 일이 돼서, 델로스 섬 문제처럼 제곱근만으로는 닿지 않아요. 책의 다음 쪽 설명과 이어서 보세요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="quad">← 이전</button><button data-go="gauss">다음: 가우스와 추상화 →</button></div>
+</div>
+
+<!-- ============ TAB 11 ============ -->
+<div class="tab" id="t-gauss">
+<section>
+  <h2>작도 문제가 ‘수의 문제’가 되다</h2>
+  <div class="big"><small>책에서 강조한 부분</small>가우스의 발견 덕분에 작도 문제는 자와 컴퍼스로 직접 그려 보는 작업에서 벗어났어요. 대신 <span class="hl">그 길이가 유리수와 제곱근만으로 표현되는가</span>라는 질문으로 바뀌어, <span class="hl">대수적 방법</span>으로 풀 수 있게 됐어요. 책은 이것을 ‘수학의 추상화의 힘’이라고 불러요.</div>
+  <p>이 단원에서 해 온 일이 바로 이거예요. 그림을 그려 보는 대신 <b>수의 성질</b>을 따져요.</p>
+  <div class="tw"><table>
+    <thead><tr><th>문제</th><th>필요한 수</th><th>유리수와 제곱근으로?</th><th>결과</th></tr></thead>
+    <tbody>
+      <tr><td class="l">넓이 2배 정사각형 (메논)</td><td>√2</td><td>된다</td><td><span class="chip" style="background:var(--ok)">작도 가능</span></td></tr>
+      <tr><td class="l">(1) 부피 2배 정육면체 (델로스)</td><td>∛2</td><td>안 된다 (3차)</td><td><span class="chip" style="background:var(--neg)">불가능</span></td></tr>
+      <tr><td class="l">(2) 각의 3등분</td><td>3차방정식의 해</td><td>일반적으로 안 된다</td><td><span class="chip" style="background:var(--neg)">불가능</span></td></tr>
+      <tr><td class="l">(3) 원과 넓이가 같은 정사각형</td><td>√π</td><td>안 된다 (린데만)</td><td><span class="chip" style="background:var(--neg)">불가능</span></td></tr>
+      <tr><td class="l">정17각형</td><td>cos(360° ÷ 17)</td><td>된다 (가우스)</td><td><span class="chip" style="background:var(--ok)">작도 가능</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>원적 문제와 린데만</h3>
+  <div class="story">문제 (3)은 19세기가 되어서도 해결되지 않았어요. 반지름 1인 원의 넓이는 π이니 같은 넓이의 정사각형은 한 변이 √π예요. π를 작도할 수 있다면 √π도 작도할 수 있으니, 결국 <b>π가 정수 계수 2차방정식 풀이로 나타낼 수 있는 수인가</b>의 문제예요. 1882년 독일의 <b>린데만</b>이 원주율은 2차방정식뿐 아니라 어떤 차수의 방정식의 해도 될 수 없다는 것을 증명해서, 원과 같은 넓이의 정사각형은 작도할 수 없다는 것이 확립됐어요.</div>
+  <div class="note">8탭에서 본 π의 연분수 [3; 7, 15, 1, 292, ⋯]에 주기가 없다는 것은 π가 2차방정식의 해가 아니라는 것과 맞아떨어져요(라그랑주). 린데만은 거기서 더 나아가 3차, 4차, ⋯ 어떤 방정식의 해도 아님을 보였어요.</div>
+
+  <h3>정다각형 작도와 가우스의 정17각형</h3>
+  <p>고대 그리스 시대에는 정3, 4, 5, 6, 8, 10, 12각형을 작도할 수 있다는 걸 알았어요. 정7, 11, 13각형은 어려웠기 때문에, 꼭짓점이 7 이상의 소수 개인 정다각형은 작도할 수 없다고 믿었어요. 이 예상을 괴팅겐 대학교에 갓 입학한 신입생 <b>가우스</b>가 뒤집었어요. 꼭짓점이 소수 17개인 <b>정17각형은 작도할 수 있었어요</b>. 가우스는 1796년 3월 30일 아침, 눈을 뜨고 침대에서 일어났을 때 이것을 깨달았다고 일기에 적었어요.</p>
+  <p>꼭짓점 수를 눌러 보세요. 초록색은 자와 컴퍼스로 작도할 수 있는 정다각형이에요.</p>
+  <div class="pg" id="pg11"></div>
+  <div class="fig" id="fig11" style="min-height:260px"><svg id="sv11" role="img" aria-label="선택한 정다각형과 중심각"></svg></div>
+  <div class="status" id="s11"></div>
+
+  <h3>가우스가 찾은 것: 제곱근만으로 쓴 cos(360° ÷ 17)</h3>
+  <p>빗변이 1이고 한 각이 (360 ÷ 17)도인 직각삼각형의 밑변, 즉 cos(360° ÷ 17)을 <b>정수와 제곱근만으로</b> 나타냈어요. 이 길이를 작도하면 중심각 (360 ÷ 17)도를 얻고, 그걸 17번 돌리면 정17각형이에요.</p>
+  <span class="eq" style="font-size:1rem">cos <span class="frac"><span>360°</span><span>17</span></span> = <span class="frac"><span>−1 + √17 + √(34 − 2√17) + 2√(17 + 3√17 − √(34 − 2√17) − 2√(34 + 2√17))</span><span>16</span></span></span>
+  <div class="calc" id="calc11"></div>
+  <div class="key"><b>왜 이게 작도 가능하다는 뜻일까</b>: 9탭의 바빌로니아 풀이처럼, 제곱근은 원(컴퍼스)과 직선(자)의 교점으로 얻을 수 있어요. 식에 세제곱근은 하나도 없고 제곱근만 겹겹이 들어 있으니, 자와 컴퍼스를 여러 번 쓰면 이 길이에 닿아요. 그림을 그려 보지 않고도 <b>식의 모양만 보고</b> 작도 가능성을 판정한 거예요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>17 다음으로 작도할 수 있는 소수 각형은?</summary>
+    <p>(책 밖 이야기) 가우스와 방첼의 결과에 따르면, 소수 p각형을 작도할 수 있는 건 p − 1이 2의 거듭제곱일 때뿐이에요. 3 − 1 = 2, 5 − 1 = 4, 17 − 1 = 16이 그래요. 다음은 257 − 1 = 256, 65537 − 1 = 65536이에요. 7 − 1 = 6, 11 − 1 = 10, 13 − 1 = 12는 2의 거듭제곱이 아니라서 작도할 수 없어요. 그 외의 n각형은 2의 거듭제곱에 이런 소수들을 서로 다르게 곱한 꼴이면 작도할 수 있어요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="draw">← 이전</button><button data-go="summary">다음: 정리 →</button></div>
+</div>
+
+<!-- ============ TAB 12 ============ -->
+<div class="tab" id="t-summary">
+<section>
+  <h2>정리</h2>
+  <ul class="sum">
+    <li><b>이집트식 분수</b>: 분모가 다른 단위분수의 합. 나타내는 방법이 여러 가지예요.</li>
+    <li><b>연분수</b>: 가분수면 대분수로, 분자가 1이 아니면 뒤집기를 반복해 분자를 모두 1로 만든 꼴. <span class="frac"><span>27</span><span>7</span></span> = 3 + <span class="frac"><span>1</span><span>1 + <span class="frac"><span>1</span><span>6</span></span></span></span> = [3; 1, 6]</li>
+    <li><b>호제법과 같은 계산</b>: 대분수로 바꾸기가 나눗셈 한 번, 뒤집기가 다음 나눗셈으로 넘어가기. 몫을 차례로 적으면 연분수예요.</li>
+    <li><b>반드시 끝난다</b>: 나머지가 자연수로 계속 작아지니까요.</li>
+    <li><b>최대공약수</b>: (a, b)와 (b, r)의 공약수가 같으니, 나머지 0 직전의 수가 최대공약수예요. 그림에서는 마지막 정사각형의 한 변이에요.</li>
+    <li><b>달력</b>: 0.24219를 연분수로 근사하면 <span class="frac"><span>1</span><span>4</span></span>(율리우스력), <span class="frac"><span>8</span><span>33</span></span>(자랄리 달력), <span class="frac"><span>31</span><span>128</span></span>(이란 달력)이 차례로 나와요. 몫을 많이 쓸수록 정확해요.</li>
+    <li><b>√2는 무리수</b>: √2 = 1 + <span class="frac"><span>1</span><span>1 + √2</span></span>을 반복하면 [1; 2, 2, 2, ⋯]로 끝나지 않아요. 분수라면 반드시 멈추니 √2는 분수가 아니에요. 그림으로는 같은 모양의 직사각형이 끝없이 되풀이돼요.</li>
+    <li><b>주기적인 연분수</b>: √3 = [1; <span class="ovl">1, 2</span>]처럼 자연수의 제곱근은 연분수의 숫자가 주기적으로 되풀이돼요.</li>
+    <li><b>원주율</b>: π = [3; 7, 15, 1, 292, ⋯]은 주기가 없어요. 큰 몫 292 앞에서 끊은 <span class="frac"><span>355</span><span>113</span></span>(조충지의 밀률)은 소수점 아래 6자리까지 맞아요.</li>
+    <li><b>2차방정식</b>: 주기적인 연분수는 정수 계수 2차방정식의 해이고(오일러), 그 역도 성립해요(라그랑주). 바빌로니아 사람은 합의 절반에서 같은 만큼 늘리고 줄이는 방법으로 문자 없이 2차방정식을 풀었어요.</li>
+    <li><b>3대 작도 문제</b>: 넓이 2배는 √2라 작도할 수 있지만, 부피 2배는 ∛2라 자와 컴퍼스로는 안 돼요. 연분수로 보면 √2는 주기적이고 ∛2는 주기가 없어요.</li>
+    <li><b>추상화의 힘</b>: 가우스 이후 작도 문제는 ‘그 길이가 유리수와 제곱근으로 표현되는가’라는 수의 문제가 됐어요. 그래서 원적 문제는 불가능(린데만, 1882), 정17각형은 가능(가우스, 1796)으로 판정돼요.</li>
+  </ul>
+  <h3>더 생각해 볼 질문</h3>
+  <div class="flow">
+    <div><b>89와 55</b>를 3탭에 넣어 보세요. 몫이 모두 1이라 정사각형이 하나씩만 잘려요. 비슷한 크기의 두 수 중 호제법이 가장 오래 걸리는 쌍이 왜 피보나치 수일까요?</div>
+    <div><b>1년의 길이</b>를 365.2422로 바꾸면 몫이 어떻게 달라질까요? 소수 넷째 자리 하나가 달력 규칙을 얼마나 바꾸는지 손으로 호제법을 해 보세요.</div>
+    <div><b>어떤 수가 주기적인 연분수가 될까?</b> (71쪽 다음 절) √2 = 1 + <span class="frac"><span>1</span><span>1 + √2</span></span>의 양변에 1 + √2를 곱해 정리하면 어떤 방정식이 나올까요? [1; <span class="ovl">1, 2</span>]가 나타내는 수 x를 x = 1 + <span class="frac"><span>1</span><span>1 + <span class="frac"><span>1</span><span>1 + x</span></span></span></span>로 놓고 풀어 보세요.</div>
+    <div><b>[1; 1, 1, 1, …]</b>처럼 1이 끝없이 이어지면 어떤 수에 가까워질까요? 차례로 계산하면 1, 2, <span class="frac"><span>3</span><span>2</span></span>, <span class="frac"><span>5</span><span>3</span></span>, <span class="frac"><span>8</span><span>5</span></span>, …예요.</div>
+  </div>
+</section>
+<div class="navrow"><button data-go="gauss">← 이전</button><button data-go="egypt">처음으로 ↺</button></div>
+</div>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const F=(n,d)=>`<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+const C=['#c4572b','#6a4fb3','#2f5d9e','#2f8f5b','#b5731b','#c2407a','#3f8a8a','#7a5c3a'];
+const col=i=>C[i%C.length];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const int=(v,lo,hi)=>{v=Math.round(+v);return v>=lo&&v<=hi?v:null};
+function euclid(a,b){const s=[];while(b){const q=Math.floor(a/b),r=a%b;s.push({a,b,q,r});a=b;b=r}return{s,g:a}}
+function presets(id,list,label,cb,isOn){const el=$(id);el.innerHTML=list.map((o,i)=>`<button data-i="${i}">${label(o)}</button>`).join('');
+  el.addEventListener('click',e=>{const b=e.target.closest('button');if(b)cb(list[+b.dataset.i])});
+  return()=>el.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',isOn(list[i])));}
+
+// ================= TAB 1 =================
+const gcdB=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};
+function strip(el,parts,total){el.innerHTML=parts.map((p,i)=>{const w=p/total*100;return `<span style="width:${w}%;background:${col(i)}">${w>9?'조각 '+(i+1):''}</span>`}).join('')}
+strip($('strip0'),[1/36,1/236,1/531],2/59);
+const T1={a:2,b:59};
+const on1=presets('pre1',[[2,59],[3,7],[4,13],[5,121]],o=>o[0]+' ÷ '+o[1],o=>{T1.a=o[0];T1.b=o[1];$('ea').value=o[0];$('eb').value=o[1];draw1()},o=>o[0]===T1.a&&o[1]===T1.b);
+['ea','eb'].forEach(id=>$(id).addEventListener('input',()=>{const a=int($('ea').value,1,999),b=int($('eb').value,2,9999);if(a&&b){T1.a=a;T1.b=b;draw1()}}));
+function draw1(){
+  on1();const st=$('s1');let{a,b}=T1;
+  if(a>=b){$('calc1').innerHTML='';$('strip1').innerHTML='';st.className='status bad';st.textContent='진분수(분자가 분모보다 작은 분수)를 넣어 주세요. 가분수라면 먼저 대분수로 바꾸고 진분수 부분만 쪼개면 돼요.';return}
+  let A=BigInt(a),B=BigInt(b);const g=gcdB(A,B);A/=g;B/=g;
+  const ns=[],rows=[];
+  while(A>0n&&ns.length<6){const n=(B+A-1n)/A;let ra=A*n-B,rb=B*n;const h=ra?gcdB(ra,rb):1n;ra/=h;rb/=h;
+    rows.push(`<div class="row"><span class="lbl">${ns.length+1}번째</span>${F(A,B)} 안에 들어가는 가장 큰 단위분수는 ${F(1,n)} → 남은 양 ${ra?F(ra,rb):'0'}</div>`);
+    ns.push(n);A=ra;B=rb}
+  const done=A===0n;
+  rows.push(`<div class="row sep"><span class="lbl">결과</span>${F(a,b)} = ${ns.map(n=>F(1,n)).join(' + ')}${done?'':' + ⋯'}</div>`);
+  $('calc1').innerHTML=rows.join('');
+  strip($('strip1'),ns.map(n=>1/Number(n)),a/b);
+  if(!done){st.className='status';st.textContent='분모가 너무 커져서 6조각에서 멈췄어요. 이 방법은 언제나 끝나긴 하지만 분모가 빠르게 커져요.'}
+  else{const big=ns[ns.length-1];st.className='status good';st.innerHTML=`${ns.length}조각으로 끝났어요. 남은 양의 분자가 매번 줄어들어서 반드시 끝나요. 가장 큰 분모는 <b>${big.toLocaleString()}</b>이에요.`}
+}
+
+// ================= TAB 2 =================
+const S2={s:1,n:4,seen:1};
+const CF2=[
+  `${F(27,7)} = <b style="color:${col(0)}">3</b> + ${F(6,7)}`,
+  `${F(27,7)} = 3 + ${F(1,F(7,6))}`,
+  `${F(27,7)} = 3 + ${F(1,`<b style="color:${col(1)}">1</b> + ${F(1,6)}`)}`,
+  `${F(27,7)} = <b style="color:${col(0)}">3</b> + ${F(1,`<b style="color:${col(1)}">1</b> + ${F(1,`<b style="color:${col(2)}">6</b>`)}`)} &nbsp;= [3; 1, 6]`];
+$('sd2').innerHTML=Array.from({length:S2.n},(_,i)=>`<button aria-label="${i+1}단계">${i+1}</button>`).join('');
+function setStep2(n){S2.s=Math.min(S2.n,Math.max(1,n));S2.seen=Math.max(S2.seen,S2.s);
+  document.querySelectorAll('#t-make .stp').forEach(el=>el.classList.toggle('on',+el.dataset.s===S2.s));
+  [...$('sd2').children].forEach((b,i)=>{b.classList.toggle('on',i+1===S2.s);b.classList.toggle('done',i+1<=S2.seen&&i+1!==S2.s)});
+  $('b2prev').disabled=S2.s===1;$('b2next').disabled=S2.s===S2.n;$('sc2').textContent=S2.s+' / '+S2.n;$('cf2').innerHTML=CF2[S2.s-1]}
+$('sd2').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setStep2([...$('sd2').children].indexOf(b)+1)});
+$('b2prev').onclick=()=>setStep2(S2.s-1);
+$('b2next').onclick=()=>{setStep2(S2.s+1);$('sd2').scrollIntoView({block:'start',behavior:RM?'auto':'smooth'})};
+
+// ================= TAB 3 =================
+const T3={a:27,b:7,k:0,S:[],g:1};
+const on3=presets('pre3',[[27,7],[2,59],[64,24],[89,55],[355,113],[100000,24219]],o=>o[0]+', '+o[1],o=>set3(o[0],o[1]),o=>o[0]===T3.a&&o[1]===T3.b);
+function set3(a,b){T3.a=a;T3.b=b;$('ia').value=a;$('ib').value=b;const r=euclid(a,b);T3.S=r.s;T3.g=r.g;T3.k=r.s.length-1;draw3()}
+['ia','ib'].forEach(id=>$(id).addEventListener('input',()=>{const a=int($('ia').value,1,99999),b=int($('ib').value,1,99999);if(a&&b)set3(a,b)}));
+$('b3prev').onclick=()=>{T3.k=Math.max(0,T3.k-1);draw3()};
+$('b3next').onclick=()=>{T3.k=Math.min(T3.S.length-1,T3.k+1);draw3()};
+function cfHTML(S,i,last){const t=S[i];const tail=i===last?(t.r?' + '+F(t.r,t.b):''):' + '+F(1,cfHTML(S,i+1,last));
+  if(i===0&&t.q===0)return tail.slice(3);return `<b style="color:${col(i)}">${t.q}</b>`+tail}
+function draw3(){
+  on3();const{a,b,S,k,g}=T3;
+  $('rows3').innerHTML=S.map((t,i)=>`<div class="rw ${i>k?'off':''}"><span class="dt" style="background:${col(i)}"></span>
+    <span>${t.a} = <b style="color:${col(i)}">${t.q}</b> × ${t.b} + ${t.r}</span>
+    <span>${F(t.a,t.b)} = <b style="color:${col(i)}">${t.q}</b>${t.r?' + '+F(t.r,t.b):''}</span></div>`).join('');
+  $('cf3').innerHTML=`${F(a,b)} = ${cfHTML(S,0,k)}`;
+  $('sc3').textContent=`${k+1} / ${S.length}단계`;$('b3prev').disabled=k===0;$('b3next').disabled=k===S.length-1;
+  const t=S[k];
+  $('cap3').textContent=t.q===0?`분자가 분모보다 작아서 첫 몫은 0이에요. 정사각형이 하나도 안 잘리고, 다음 단계에서 분모를 분자로 나눠요.`:
+    `${t.a} × ${t.b} 직사각형에서 한 변이 ${t.b}인 정사각형 ${t.q}개를 잘라내면 ${t.r?`${t.b} × ${t.r} 직사각형이 남아요.`:'남는 게 없어요. 끝!'}`;
+  const st=$('s3');
+  if(k<S.length-1){st.className='status';st.innerHTML=`아직 나머지가 ${t.r}이에요. 연분수의 꼬리 ${F(t.r,t.b)}를 뒤집어 다음 나눗셈으로 넘어가요.`}
+  else{st.className='status good';st.innerHTML=`나머지 0으로 끝. 몫을 모으면 <b>[${S[0].q}; ${S.slice(1).map(s=>s.q).join(', ')}]</b>, 마지막 정사각형의 한 변 <b>${g}</b>가 최대공약수예요.${g>1?` 그래서 ${F(a,b)} = ${F(a/g,b/g)}로 약분돼요.`:''}`}
+  drawSvg3();
+}
+function drawSvg3(){
+  const sv=$('sv3'),W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
+  const{a,b,S,k}=T3,uw=Math.max(a,b),uh=Math.min(a,b),pad=10;
+  const sc=Math.min((W-pad*2)/uw,(H-pad*2)/uh),ox=(W-uw*sc)/2,oy=(H-uh*sc)/2;
+  let x=0,y=0,w=uw,h=uh,out='',n=0;
+  S.forEach((t,i)=>{if(t.q===0)return;const sd=t.b,hor=w>=h,on=i<=k;
+    for(let j=0;j<t.q&&n<2000;j++,n++){const px=ox+x*sc,py=oy+y*sc,ps=sd*sc;
+      out+=`<rect x="${px}" y="${py}" width="${ps}" height="${ps}" fill="${col(i)}" fill-opacity="${on?(i===k?.9:.55):.06}" stroke="#fff" stroke-width="${ps>8?1.6:.5}"/>`;
+      if(on&&ps>=30)out+=`<text x="${px+ps/2}" y="${py+ps/2}" text-anchor="middle" dominant-baseline="central" fill="#fff" font-family="Times New Roman,serif" font-weight="700" font-size="${Math.min(20,ps/3)}">${sd}</text>`;
+      if(hor)x+=sd;else y+=sd}
+    if(hor)w-=t.q*sd;else h-=t.q*sd});
+  out+=`<rect x="${ox}" y="${oy}" width="${uw*sc}" height="${uh*sc}" fill="none" stroke="#1f2328" stroke-width="2"/>`;
+  sv.innerHTML=out;
+}
+new ResizeObserver(drawSvg3).observe($('sv3'));
+
+// ================= TAB 4 =================
+const T4={a:64,b:24};
+const on4=presets('pre4',[[64,24],[27,7],[1071,1029],[360,84]],o=>o[0]+', '+o[1],o=>{T4.a=o[0];T4.b=o[1];$('ga').value=o[0];$('gb').value=o[1];draw4()},o=>o[0]===T4.a&&o[1]===T4.b);
+['ga','gb'].forEach(id=>$(id).addEventListener('input',()=>{const a=int($('ga').value,1,99999),b=int($('gb').value,1,99999);if(a&&b){T4.a=a;T4.b=b;draw4()}}));
+const common=(x,y)=>{if(!y)return null;const m=Math.min(x,y),o=[];for(let d=1;d<=m;d++)if(x%d===0&&y%d===0)o.push(d);return o};
+function draw4(){
+  on4();const{a,b}=T4,{s,g}=euclid(a,b);
+  const pairs=s.map(t=>[t.a,t.b]).concat([[g,0]]);
+  $('tb4').innerHTML=pairs.map(([x,y],i)=>{const cd=common(x,y),t=s[i];
+    return `<tr class="${y===0?'cur':''}"><td>(${x}, ${y})</td><td>${t?`${t.a} = ${t.q} × ${t.b} + ${t.r}`:'나머지 0, 끝'}</td><td class="l">${cd?(cd.length>12?cd.slice(0,12).join(', ')+' …':cd.join(', ')):`${g}의 약수 전부`}</td></tr>`}).join('');
+  const cnt=common(s[0].a,s[0].b).length;
+  $('calc4').innerHTML=`<div class="row"><span class="lbl">최대공약수</span>gcd(${a}, ${b}) = <span class="hi">${g}</span></div>`+
+    `<div class="row"><span class="lbl">약분</span>${F(a,b)} = ${F(a/g,b/g)}</div>`;
+  $('s4').className='status good';
+  $('s4').innerHTML=`쌍이 ${pairs.length}번 바뀌는 동안 공약수 모임은 한 번도 바뀌지 않았어요(${cnt}개). 그래서 마지막에 남은 <b>${g}</b>가 처음 두 수의 최대공약수예요.`;
+}
+
+// ================= TAB 5 =================
+const Y=0.24219,E5=euclid(100000,24219).s,Q5=E5.map(t=>t.q).slice(1);
+$('euc5').innerHTML=E5.slice(0,5).map((t,i)=>`<div class="row"><span class="lbl">${i+1}번째</span>${t.a} = <span class="hi">${t.q}</span> × ${t.b} + ${t.r}</div>`).join('')+'<div class="row"><span class="txt">… 이렇게 계속 이어져요.</span></div>';
+const CONV=[];{let h1=1,h0=0,k1=0,k0=1;for(let i=0;i<5;i++){const q=Q5[i],h=q*h1+h0,kk=q*k1+k0;h0=h1;h1=h;k0=k1;k1=kk;CONV.push({h,k:kk,n:i+1})}}
+const NAME={4:'율리우스력',33:'자랄리 달력',128:'이란 달력'};
+const cfN=a=>a.length===1?F(1,a[0]):F(1,a[0]+' + '+cfN(a.slice(1)));
+const T5={n:3};
+const on5=presets('pre5',CONV,c=>`몫 ${c.n}개`,c=>{T5.n=c.n;draw5()},c=>c.n===T5.n);
+$('tb5').addEventListener('click',e=>{const tr=e.target.closest('tr[data-n]');if(tr){T5.n=+tr.dataset.n;draw5()}});
+const errStr=e=>e<1e-4?e.toFixed(7):e.toFixed(5);
+function draw5(){
+  on5();const c=CONV[T5.n-1],v=c.h/c.k,err=Math.abs(v-Y),qs=Q5.slice(0,T5.n);
+  $('cf5').innerHTML=`365.24219 ≈ 365 + ${cfN(qs)} = 365 + ${F(c.h,c.k)}`;
+  $('calc5').innerHTML=`<div class="row"><span class="lbl">근삿값</span>${F(c.h,c.k)} ≈ ${v.toFixed(7)} &nbsp;<span class="txt">${v>Y?'실제보다 길어요':'실제보다 짧아요'}</span></div>`+
+    `<div class="row"><span class="lbl">오차</span>|${v.toFixed(7)} − 0.24219| ≈ <span class="hi">${errStr(err)}</span>일 / 1년</div>`+
+    `<div class="row"><span class="lbl">하루 어긋남</span>1 ÷ ${errStr(err)} ≈ 약 ${Math.round(1/err).toLocaleString()}년</div>`;
+  const nm=NAME[c.k],st=$('s5');
+  st.className='status'+(nm?' good':'');
+  st.innerHTML=nm?`<b>${c.k}년에 ${c.h}번</b> 윤년을 두면 ${nm}이에요.${c.k===4?' 기원전 45년 율리우스 카이사르가 정했고, 1년에 0.00781일씩 어긋나 16세기 말에는 13일 정도 차이가 났어요(64쪽).':c.k===33?' 페르시아의 오마르 하이얌이 1079년에 만들었어요. 책의 오차 0.00023일과 맞아요(63쪽).':' 연분수를 4단 사용해 365와 128분의 31일까지 근사한 셈이에요(64쪽).'}`:
+    `${c.k}년에 ${c.h}번 윤년. 책에 나온 달력은 아니지만 율리우스력보다 열 배쯤 정확해요.`;
+  const rows=CONV.map(o=>{const vv=o.h/o.k,e=Math.abs(vv-Y);return `<tr data-n="${o.n}" class="${o.n===T5.n?'cur':''}" style="cursor:pointer"><td>${Q5.slice(0,o.n).join(', ')}</td><td>365 + ${F(o.h,o.k)}</td><td>${o.k}년에 ${o.h}번</td><td>${errStr(e)}</td><td>약 ${Math.round(1/e).toLocaleString()}년</td><td>${NAME[o.k]?`<span class="chip">${NAME[o.k]}</span>`:''}</td></tr>`});
+  rows.push(`<tr><td>—</td><td>365 + ${F(97,400)}</td><td>400년에 97번</td><td>0.00031</td><td>약 3,226년</td><td><span class="chip" style="background:#5b6370">그레고리우스력</span></td></tr>`);
+  $('tb5').innerHTML=rows.join('');
+}
+
+// ================= 공통: 연분수 쌓기, 실수 직사각형 자르기 =================
+const nest=(qs,tail)=>qs.length===1?(tail?`${qs[0]} + ${F(1,tail)}`:`${qs[0]}`):`${qs[0]} + ${F(1,nest(qs.slice(1),tail))}`;
+function conv(qs){let h1=1,h0=0,k1=0,k0=1;const o=[];for(const q of qs){const h=q*h1+h0,k=q*k1+k0;h0=h1;h1=h;k0=k1;k1=k;o.push([h,k])}return o}
+function tiles(sv,L,qs,lv){
+  const W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
+  const pad=10,sc=Math.min((W-pad*2)/L,(H-pad*2)/1),ox=(W-L*sc)/2,oy=(H-sc)/2;
+  let x=0,y=0,w=L,h=1,out='';
+  for(let i=0;i<qs.length&&i<=lv;i++){const sd=Math.min(w,h),hor=w>=h;if(sd*sc<0.6)break;
+    for(let j=0;j<qs[i];j++){const px=ox+x*sc,py=oy+y*sc,ps=sd*sc;
+      out+=`<rect x="${px}" y="${py}" width="${ps}" height="${ps}" fill="${col(i)}" fill-opacity="${i===lv?.9:.55}" stroke="#fff" stroke-width="${ps>8?1.6:.5}"/>`;
+      if(hor)x+=sd;else y+=sd}
+    if(hor)w-=qs[i]*sd;else h-=qs[i]*sd}
+  if(w*sc>0.5&&h*sc>0.5)out+=`<rect x="${ox+x*sc}" y="${oy+y*sc}" width="${w*sc}" height="${h*sc}" fill="none" stroke="#1f2328" stroke-dasharray="4 3"/>`;
+  out+=`<rect x="${ox}" y="${oy}" width="${L*sc}" height="${sc}" fill="none" stroke="#1f2328" stroke-width="2"/>`;
+  sv.innerHTML=out;
+}
+
+// ================= TAB 6: √2 =================
+const T6={k:3},Q6=[1,2,2,2,2,2,2,2,2,2];
+const on6=presets('pre6',[0,1,2,3,4,5,6],k=>k===0?'처음 식':`2를 ${k}개`,k=>{T6.k=k;draw6()},k=>k===T6.k);
+function draw6(){
+  on6();const k=T6.k,qs=Q6.slice(0,k+1),[p,q]=conv(qs)[k],v=p/q,e=v-Math.SQRT2,pell=p*p-2*q*q;
+  $('cf6a').innerHTML=`√2 = ${nest([1].concat(Array(k).fill(2)),'1 + √2')}`;
+  $('calc6').innerHTML=`<div class="row"><span class="lbl">꼬리 1 + √2 버리기</span>√2 ≈ ${nest(qs,null)} = <span class="hi">${F(p,q)}</span> ≈ ${v.toFixed(8)}</div>`+
+    `<div class="row"><span class="lbl">차이</span>${F(p,q)} − √2 ≈ ${e>0?'+':'−'}${Math.abs(e).toExponential(2).replace('e-',' × 10<sup>−')+'</sup>'} &nbsp;<span class="txt">${e>0?'√2보다 조금 커요':'√2보다 조금 작아요'}</span></div>`+
+    `<div class="row"><span class="lbl">제곱해 보면</span>${F(p+'²',q+'²')} = ${F(p*p,q*q)} = 2 ${pell>0?'+':'−'} ${F(1,q*q)}</div>`;
+  tiles($('sv6'),Math.SQRT2,Q6,k+1);
+  $('lg6').innerHTML=Array.from({length:k+2},(_,i)=>`<span><i style="background:${col(i)}"></i>${i===0?'한 변 1인 정사각형 1개':`${i}번째로 작은 정사각형 2개`}</span>`).join('');
+  $('cap6').textContent=`정사각형 개수를 차례로 적으면 1, ${Array(k+1).fill(2).join(', ')}, … 점선이 아직 남은 직사각형이에요. 버튼을 눌러 더 잘라 봐도 남은 직사각형은 늘 같은 모양이에요.`;
+}
+new ResizeObserver(()=>{if(cur==='sqrt2')draw6()}).observe($('sv6'));
+
+// ================= TAB 7: 주기적인 연분수 =================
+const T7={n:3};
+function sqrtCF(n,cnt){const a0=Math.floor(Math.sqrt(n));if(a0*a0===n)return null;let m=0,d=1,a=a0,per=0;const t=[a0];
+  while((t.length<cnt||!per)&&t.length<500){m=d*a-m;d=(n-m*m)/d;a=Math.floor((a0+m)/d);t.push(a);if(!per&&a===2*a0)per=t.length-1}
+  return{t,per}}
+const on7=presets('pre7',[2,3,5,7,13,19,61],n=>'√'+n,n=>{T7.n=n;$('pn').value=n;draw7()},n=>n===T7.n);
+$('pn').addEventListener('input',()=>{const n=int($('pn').value,2,999);if(n){T7.n=n;draw7()}});
+function draw7(){
+  on7();const n=T7.n,r=sqrtCF(n,16),st=$('s7');
+  if(!r){const a=Math.sqrt(n);$('cf7').innerHTML=`√${n} = ${a}`;$('tb7').innerHTML='';$('sv7').innerHTML='';st.className='status';st.innerHTML=`${n} = ${a}²인 제곱수라 √${n}은 자연수 ${a}예요. 연분수는 정수 하나로 바로 끝나요.`;return}
+  const{t,per}=r,head=t[0],body=t.slice(1,1+per);
+  $('cf7').innerHTML=`√${n} = ${nest(t.slice(0,Math.min(6,t.length)),'⋯')}<div style="margin-top:8px;font-size:1rem">= [${head}; <span class="ovl">${body.join(', ')}</span>]</div>`;
+  const cs=conv(t.slice(0,7)),s=Math.sqrt(n);
+  $('tb7').innerHTML=cs.map(([p,q],i)=>{const e=p/q-s;return `<tr><td>[${t.slice(0,i+1).join(', ')}]</td><td>${F(p,q)}</td><td>${(p/q).toFixed(8)}</td><td>${e>0?'+':'−'}${Math.abs(e).toExponential(1)}</td></tr>`}).join('');
+  tiles($('sv7'),s,t,6);
+  st.className='status good';
+  st.innerHTML=`마디 길이 <b>${per}</b>: ${body.join(', ')}가 끝없이 되풀이돼요. 마지막 수 ${body[per-1]} = 맨 앞 수 ${head} × 2예요.`;
+}
+new ResizeObserver(()=>{if(cur==='period')draw7()}).observe($('sv7'));
+
+// ================= TAB 8: 원주율 =================
+const PIQ=[3,7,15,1,292,1,1,1,2],PIC=conv(PIQ).slice(0,6),T8={k:3};
+const NM8={1:'약률',3:'밀률'};
+const digits=v=>{const a=v.toFixed(12),b=Math.PI.toFixed(12);let i=2;while(i<a.length&&a[i]===b[i])i++;return i-2};
+const on8=presets('pre8',PIC.map((c,i)=>i),i=>`${F(PIC[i][0],PIC[i][1])}${NM8[i]?' '+NM8[i]:''}`.replace(F(3,1),'3'),i=>{T8.k=i;draw8()},i=>i===T8.k);
+function draw8(){
+  on8();const k=T8.k,[p,q]=PIC[k],v=p/q,e=v-Math.PI,nx=PIQ[k+1];
+  $('cf8').innerHTML=`π ≈ ${nest(PIQ.slice(0,k+1),null)}${k?` = ${F(p,q)}`:''}`;
+  $('calc8').innerHTML=`<div class="row"><span class="lbl">값</span>${k?F(p,q):'3'} = ${v.toFixed(10)}⋯ &nbsp;<span class="txt">π = ${Math.PI.toFixed(10)}⋯</span></div>`+
+    `<div class="row"><span class="lbl">차이</span>${e>0?'+':'−'}${Math.abs(e).toExponential(2).replace('e-',' × 10<sup>−')}</sup> &nbsp;<span class="txt">${e>0?'π보다 커요':'π보다 작아요'}</span></div>`+
+    `<div class="row"><span class="lbl">버린 다음 몫</span><span class="hi">${nx}</span> &nbsp;<span class="txt">${nx>=100?'아주 큰 몫 앞에서 끊어서 버린 꼬리가 아주 작아요':'다음 몫이 작아서 버린 꼬리가 아직 커요'}</span></div>`;
+  $('bars8').innerHTML=PIC.map(([pp,qq],i)=>{const d=digits(pp/qq);return `<div class="bar ${i===k?'cur':''}"><span>${i?F(pp,qq):'3'}</span><div class="t"><i style="width:${Math.max(2,d/10*100)}%;${i===k?'':'opacity:.45'}"></i></div><span>${d}자리</span></div>`}).join('');
+}
+
+// ================= TAB 9: 2차방정식 =================
+const gcdN=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const parseL=v=>v.split(/[\s,;]+/).filter(Boolean).map(Number);
+const P9=[[[1],[2]],[[1],[1]],[[1],[1,2]],[[2],[4]],[[3],[1,1,1,1,6]],[[],[2]],[[0,1],[3]]];
+const lab9=([p,q])=>`[${p.length?p[0]+'; ':''}${p.slice(1).map(x=>x+', ').join('')}<span class="ovl">${q.join(', ')}</span>]`;
+const on9=presets('pre9',P9,lab9,o=>{$('qpre').value=o[0].join(', ');$('qper').value=o[1].join(', ');draw9()},o=>o[0].join(',')===parseL($('qpre').value).join(',')&&o[1].join(',')===parseL($('qper').value).join(','));
+['qpre','qper'].forEach(id=>$(id).addEventListener('input',draw9));
+function poly(a,b,c){const t=[];const term=(k,v)=>{if(!k)return;const s=k<0?'−':'+',m=Math.abs(k);t.push({s,str:(m===1&&v?'':m)+v})};
+  term(a,'x²');term(b,'x');term(c,'');return t.map((o,i)=>i===0?(o.s==='−'?'−':'')+o.str:` ${o.s} ${o.str}`).join('')+' = 0'}
+function sqrtS(D){let k=1,m=D;for(let f=2;f*f<=m;f++)while(m%(f*f)===0){m/=f*f;k*=f}return[k,m]}
+function draw9(){
+  on9();const pre=parseL($('qpre').value),per=parseL($('qper').value),st=$('s9');
+  const bad=per.length<1||per.length>6||pre.length>4||per.some(v=>!(Number.isInteger(v)&&v>=1&&v<=50))||pre.some((v,i)=>!(Number.isInteger(v)&&v>=(i?1:0)&&v<=50));
+  if(bad){$('cf9').innerHTML='';$('calc9').innerHTML='';st.className='status bad';st.textContent='자연수를 쉼표로 구분해 넣어 주세요. 마디는 1~6개, 앞부분은 0~4개, 각 수는 50 이하예요(앞부분 첫 수는 0도 돼요).';return}
+  const cp=conv(per),[P,Q]=cp[cp.length-1],[P1,Q1]=cp.length>1?cp[cp.length-2]:[1,0];
+  const B=Q1-P,Cc=-P1,y=((P-Q1)+Math.sqrt((Q1-P)**2+4*Q*P1))/(2*Q);
+  let a,b,c,x;
+  if(!pre.length){a=Q;b=B;c=Cc;x=y}
+  else{const cr=conv(pre),[R,S]=cr[cr.length-1],[R1,S1]=cr.length>1?cr[cr.length-2]:[1,0];
+    a=Q*S1*S1-B*S*S1+Cc*S*S;b=-2*Q*R1*S1+B*(R1*S+R*S1)-2*Cc*R*S;c=Q*R1*R1-B*R*R1+Cc*R*R;x=(R*y+R1)/(S*y+S1)}
+  let g=gcdN(gcdN(a,b),c)||1;if(a<0)g=-g;a/=g;b/=g;c/=g;
+  const D=b*b-4*a*c,[k,m]=sqrtS(D),r1=(-b+Math.sqrt(D))/(2*a),sg=Math.abs(r1-x)<Math.abs((-b-Math.sqrt(D))/(2*a)-x)?'+':'−';
+  const h=gcdN(gcdN(b,k),2*a),nb=-b/h,kk=k/h,den=2*a/h;
+  const num=`${nb?String(nb).replace("-","−")+' ':''}${nb?sg+' ':(sg==='−'?'−':'')}${kk>1?kk:''}√${m}`;
+  const all=pre.concat(per,per,per,per).slice(0,Math.max(6,pre.length+per.length));
+  $('cf9').innerHTML=`x = ${nest(all,'⋯')}`;
+  // 검산: x의 연분수를 다시 구하기
+  let v=x;const chk=[];for(let i=0;i<10;i++){const q=Math.floor(v+1e-12);chk.push(q);v=1/(v-q)}
+  const want=pre.concat(Array(10).fill(per).flat()).slice(0,10);const ok=chk.every((q,i)=>q===want[i]);
+  $('calc9').innerHTML=`<div class="row"><span class="lbl">2차방정식</span><span class="hi">${poly(a,b,c)}</span></div>`+
+    `<div class="row"><span class="lbl">근의 공식</span>x = ${den===1?num:F(num,den)} ≈ ${x.toFixed(8)}</div>`+
+    `<div class="row sep"><span class="lbl">거꾸로 검산</span>${x.toFixed(6)}⋯ = [${chk[0]}; ${chk.slice(1).join(', ')}, ⋯] <span class="${ok?'okc':'warn'}">${ok?'✓':'?'}</span></div>`;
+  st.className='status good';
+  st.innerHTML=`계수가 모두 정수인 2차방정식이 나왔어요(오일러). 근의 공식의 √${m} 안이 제곱수가 아니라서 x는 무리수예요. 다른 마디를 넣어도 언제나 정수 계수 2차방정식이 나와요.`;
+}
+// 바빌로니아
+const T9={s:6.5,A:7.5};
+$('r9s').oninput=function(){T9.s=+this.value;draw9b()};$('r9a').oninput=function(){T9.A=+this.value;draw9b()};
+const fmt=v=>String(+v.toFixed(4));
+function draw9b(){
+  const{s,A}=T9,h=s/2,h2=h*h,st=$('s9b');$('l9s').textContent=fmt(s);$('l9a').textContent=fmt(A);
+  const sv=$('sv9'),W=sv.clientWidth,H=sv.clientHeight;
+  if(A>h2+1e-9){$('calc9b').innerHTML=`<div class="row"><span class="lbl">절반의 제곱</span>(${fmt(h)})² = ${fmt(h2)} &lt; 넓이 ${fmt(A)}</div>`;st.className='status bad';st.textContent=`합이 ${fmt(s)}인 직사각형 중 넓이가 가장 큰 것은 정사각형(넓이 ${fmt(h2)})이에요. 넓이를 줄이거나 합을 늘려 보세요.`;if(W)sv.innerHTML='';return}
+  const d=Math.sqrt(h2-A),x=h+d,y=h-d;
+  $('calc9b').innerHTML=`<div class="row"><span class="lbl">① 합의 절반</span>${fmt(s)} ÷ 2 = ${fmt(h)}</div>`+
+    `<div class="row"><span class="lbl">② 제곱</span>${fmt(h)}² = ${fmt(h2)} &nbsp;<span class="txt">큰 정사각형</span></div>`+
+    `<div class="row"><span class="lbl">③ 넓이 빼기</span>${fmt(h2)} − ${fmt(A)} = ${fmt(h2-A)} &nbsp;<span class="txt">남는 작은 정사각형</span></div>`+
+    `<div class="row"><span class="lbl">④ 제곱근</span>√${fmt(h2-A)} = ${fmt(d)}</div>`+
+    `<div class="row sep"><span class="lbl">⑤ 늘리고 줄이기</span>가로 ${fmt(h)} + ${fmt(d)} = <span class="hi">${fmt(x)}</span>, &nbsp;세로 ${fmt(h)} − ${fmt(d)} = <span class="hi">${fmt(y)}</span></div>`;
+  st.className='status good';
+  st.innerHTML=s===6.5&&A===7.5?`책의 문제예요. 3<span class="frac"><span>1</span><span>4</span></span>의 제곱 10<span class="frac"><span>9</span><span>16</span></span>에서 7<span class="frac"><span>1</span><span>2</span></span>을 빼면 3<span class="frac"><span>1</span><span>16</span></span>, 그 제곱근이 1<span class="frac"><span>3</span><span>4</span></span>이라 가로 5, 세로 1<span class="frac"><span>1</span><span>2</span></span>이에요.`:`검산: ${fmt(x)} + ${fmt(y)} = ${fmt(x+y)}, &nbsp;${fmt(x)} × ${fmt(y)} = ${fmt(x*y)}`;
+  if(!W||!H)return;
+  const pad=24,sc=Math.min((W-pad*3)/(h+x),(H-pad*2)/h),ox=pad,oy=(H-h*sc)/2,rx=ox+h*sc+pad,ry=oy+(h-y)*sc;
+  let o=`<rect x="${ox}" y="${oy}" width="${h*sc}" height="${h*sc}" fill="rgba(106,79,179,.3)" stroke="#1f2328" stroke-width="1.5"/>`;
+  o+=`<rect x="${ox+(h-d)*sc}" y="${oy}" width="${d*sc}" height="${d*sc}" fill="#c4572b" fill-opacity=".85" stroke="#fff" stroke-width="1.5"/>`;
+  o+=`<rect x="${rx}" y="${ry}" width="${x*sc}" height="${y*sc}" fill="rgba(106,79,179,.3)" stroke="#1f2328" stroke-width="1.5"/>`;
+  o+=`<rect x="${rx+h*sc}" y="${ry}" width="${d*sc}" height="${y*sc}" fill="none" stroke="#6a4fb3" stroke-dasharray="4 3"/>`;
+  const T=(x,y,t,c,an)=>`<text x="${x}" y="${y}" text-anchor="${an||'middle'}" font-family="Times New Roman,serif" font-size="14" font-weight="700" fill="${c||'#1f2328'}">${t}</text>`;
+  o+=T(ox+h*sc/2,oy+h*sc+17,'절반 '+fmt(h))+T(rx+x*sc/2,ry+y*sc+17,'가로 '+fmt(x))+T(rx+x*sc+6,ry+y*sc/2+5,'세로 '+fmt(y),null,'start');
+  if(d*sc>26)o+=T(ox+(h-d/2)*sc,oy+d*sc/2+5,'d','#fff');
+  o+=T(ox+h*sc/2,oy-8,'(절반)² − 넓이 = d²','#5b6370');
+  sv.innerHTML=o;
+}
+new ResizeObserver(()=>{if(cur==='quad')draw9b()}).observe($('sv9'));
+
+// ================= TAB 10: 델로스 =================
+const T10={k:2};
+const P10=[{k:2,l:'2배 (시민들)'},{k:Math.SQRT2,l:'√2배'},{k:Math.cbrt(2),l:'∛2배'}];
+const on10=presets('pre10',P10,o=>o.l,o=>{T10.k=o.k;draw10()},o=>Math.abs(o.k-T10.k)<1e-6);
+$('r10k').oninput=function(){T10.k=+this.value/1000;draw10()};
+function draw10(){
+  on10();const k=T10.k;$('r10k').value=Math.round(k*1000);$('l10k').textContent=k.toFixed(4)+'배';
+  const sq=k*k,cb=k*k*k;
+  $('calc10').innerHTML=`<div class="row"><span class="lbl">정사각형 넓이</span>${k.toFixed(4)}² = <span class="${Math.abs(sq-2)<.005?'okc':'hi'}">${sq.toFixed(4)}</span>배</div>`+
+    `<div class="row"><span class="lbl">정육면체 부피</span>${k.toFixed(4)}³ = <span class="${Math.abs(cb-2)<.005?'okc':'hi'}">${cb.toFixed(4)}</span>배</div>`+
+    `<div class="row sep"><span class="lbl">목표</span>넓이 2배 → 한 변 √2 ≈ 1.4142배, &nbsp;부피 2배 → 한 변 ∛2 ≈ 1.2599배</div>`;
+  const st=$('s10');
+  if(Math.abs(cb-2)<.005){st.className='status good';st.innerHTML='부피가 2배가 됐어요. 한 변을 ∛2 ≈ 1.2599배로 해야 해요. 그런데 이 길이는 자와 컴퍼스로 작도할 수 없어요.'}
+  else if(Math.abs(sq-2)<.005){st.className='status';st.innerHTML='넓이는 2배가 됐지만 부피는 약 2.83배예요. 메논의 문제는 풀리지만 델로스 섬 문제는 아니에요.'}
+  else if(Math.abs(k-2)<1e-6){st.className='status bad';st.innerHTML='델로스 시민들의 제단이에요. 넓이는 4배, 부피는 8배가 되어 버렸어요.'}
+  else{st.className='status';st.innerHTML=`부피가 ${cb.toFixed(2)}배예요. ${cb<2?'조금 더 키워 보세요.':'조금 줄여 보세요.'}`}
+  const sv=$('sv10'),W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
+  const u=Math.min((W/2-40)/2.6,(H-50)/2.7),by=H-28;
+  const sqx=30;let o=`<rect x="${sqx}" y="${by-k*u}" width="${k*u}" height="${k*u}" fill="rgba(106,79,179,.3)" stroke="#6a4fb3" stroke-width="1.5"/>`;
+  o+=`<rect x="${sqx}" y="${by-u}" width="${u}" height="${u}" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  o+=`<text x="${sqx}" y="${by+20}" font-family="Noto Sans KR,sans-serif" font-size="12" fill="#5b6370">넓이 ${sq.toFixed(2)}배</text>`;
+  const cube=(x0,s,fill,dash)=>{const dx=s*.5,dy=s*.35,y0=by;return `<g fill="${fill}" stroke="${dash?'#1f2328':'#c4572b'}" stroke-width="1.5" ${dash?'stroke-dasharray="4 3"':''}>`+
+    `<path d="M${x0} ${y0} h${s} v${-s} h${-s}z"/><path d="M${x0} ${y0-s} l${dx} ${-dy} h${s} l${-dx} ${dy}z"/><path d="M${x0+s} ${y0} l${dx} ${-dy} v${-s} l${-dx} ${dy}z"/></g>`};
+  const cx=W/2+10;o+=cube(cx,k*u,'rgba(196,87,43,.25)')+cube(cx,u,'none',true);
+  o+=`<text x="${cx}" y="${by+20}" font-family="Noto Sans KR,sans-serif" font-size="12" fill="#5b6370">부피 ${cb.toFixed(2)}배</text>`;
+  sv.innerHTML=o;
+}
+new ResizeObserver(()=>{if(cur==='draw')draw10()}).observe($('sv10'));
+
+// ================= TAB 11: 가우스 =================
+const FERMAT=[3,5,17,257,65537];
+function constructible(n){let m=n;while(m%2===0)m/=2;const used=[];for(const p of FERMAT){if(m%p===0){m/=p;if(m%p===0)return{ok:false,why:`같은 소수(${p})를 두 번 곱한 꼴이에요`};used.push(p)}}
+  if(m!==1)return{ok:false,why:`작도할 수 없는 소인수(${factor(m).join(', ')})가 들어 있어요`};return{ok:true,used}}
+function factor(n){const f=[];for(let p=2;p*p<=n;p++)while(n%p===0){f.push(p);n/=p}if(n>1)f.push(n);return f}
+const T11={n:17};
+$('pg11').innerHTML=Array.from({length:18},(_,i)=>i+3).map(n=>`<button data-n="${n}" class="${constructible(n).ok?'y':''}">${n}</button>`).join('');
+$('pg11').addEventListener('click',e=>{const b=e.target.closest('button');if(b){T11.n=+b.dataset.n;draw11()}});
+{const s=Math.sqrt,r=s(17),c=(-1+r+s(34-2*r)+2*s(17+3*r-s(34-2*r)-2*s(34+2*r)))/16;
+ $('calc11').innerHTML=`<div class="row"><span class="lbl">식으로 계산</span>${c.toFixed(12)}</div><div class="row"><span class="lbl">cos(360° ÷ 17)</span>${Math.cos(2*Math.PI/17).toFixed(12)} <span class="okc">✓</span></div>`}
+function draw11(){
+  const n=T11.n,c=constructible(n),st=$('s11');
+  [...$('pg11').children].forEach(b=>b.classList.toggle('on',+b.dataset.n===n));
+  const isP=factor(n).length===1;
+  if(c.ok){st.className='status good';st.innerHTML=n===17?'꼭짓점이 소수 17개인데도 작도할 수 있어요. 가우스가 1796년에 발견했어요. 17 − 1 = 16 = 2⁴이에요.':
+    `정${n}각형은 작도할 수 있어요.${n>12&&n!==16?' 책의 목록에는 없지만 작도할 수 있어요(책 밖 이야기, 아래 생각해 보기 참고).':''}`}
+  else{st.className='status bad';st.innerHTML=`정${n}각형은 작도할 수 없어요.${isP&&n>=7?` ${n} − 1 = ${n-1}, 2의 거듭제곱이 아니에요.`:` ${n} = ${factor(n).join(' × ')}, ${c.why}.`} 증명은 1837년 방첼이 했어요.`}
+  const sv=$('sv11'),W=sv.clientWidth,H=sv.clientHeight;if(!W||!H)return;
+  const R=Math.min(W,H)/2-22,cx=W/2,cy=H/2,pts=Array.from({length:n},(_,i)=>{const t=-Math.PI/2+2*Math.PI*i/n;return[cx+R*Math.cos(t),cy+R*Math.sin(t)]});
+  const p1=pts[1],t1=-Math.PI/2+2*Math.PI/n;
+  let o=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#e4ded3" stroke-dasharray="4 4"/>`;
+  o+=`<polygon points="${pts.map(p=>p.join(',')).join(' ')}" fill="${c.ok?'rgba(47,143,91,.14)':'rgba(194,59,59,.1)'}" stroke="${c.ok?'#2f8f5b':'#c23b3b'}" stroke-width="2"/>`;
+  o+=`<path d="M${cx} ${cy} L${pts[0].join(' ')} M${cx} ${cy} L${p1.join(' ')}" stroke="#6a4fb3" stroke-width="1.5"/>`;
+  const ar=Math.min(34,R*.3);o+=`<path d="M${cx} ${cy-ar} A${ar} ${ar} 0 0 1 ${cx+ar*Math.cos(t1)} ${cy+ar*Math.sin(t1)}" fill="none" stroke="#6a4fb3" stroke-width="2"/>`;
+  o+=pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#1f2328"/>`).join('');
+  o+=`<text x="${cx+8}" y="${cy-ar-6}" font-family="Times New Roman,serif" font-size="13" fill="#6a4fb3" font-weight="700">${(360/n).toFixed(2).replace(/\.?0+$/,'')}°</text>`;
+  sv.innerHTML=o;
+}
+new ResizeObserver(()=>{if(cur==='gauss')draw11()}).observe($('sv11'));
+
+// ================= 탭 =================
+const DRAW={gauss:draw11,egypt:draw1,make:()=>setStep2(S2.s),euclid:draw3,gcd:draw4,cal:draw5,sqrt2:draw6,period:draw7,pi:draw8,quad:()=>{draw9();draw9b()},draw:draw10,summary:()=>{}};
+let cur='egypt';
+function show(t,scroll){
+  if(!DRAW[t])t='egypt';cur=t;
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.id==='t-'+t));
+  document.querySelectorAll('#tabbar button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);if(on&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'center'})});
+  if(location.hash!=='#'+t){try{history.replaceState(null,'','#'+t)}catch(_){}}
+  DRAW[t]();
+  if(scroll)window.scrollTo({top:0,behavior:RM?'auto':'smooth'});
+}
+$('tabbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t,false)});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go,true)));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
+set3(27,7);
+show(location.hash.slice(1)||'egypt',false);
+}
+</script>
+</body>
+</html>

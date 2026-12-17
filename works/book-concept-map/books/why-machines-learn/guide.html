@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>기계는 왜 학습하는가 · 알고리즘과 정리 한눈에</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Nanum+Myeongjo:wght@700;800&display=swap">
+<style>
+/* Layout: one-sheet summary — header, chapter flow strip, themed card grid (formula + one line + link back to the lab); same tokens as the lab series */
+:root{
+  --paper:#F3F5F8; --sheet:#FFFFFF; --ink:#18212F; --ink2:#384356; --muted:#5A6476; --rule:#DCE1E9;
+  --red:#C3243A; --red-soft:#F8DEE2;
+  --blue:#23457C; --blue-soft:#E1E9F5;
+  --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-display:"Nanum Myeongjo","AppleMyungjo","Batang",serif;
+  --f-num:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.75;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 16px 48px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px 16px;margin-bottom:14px}
+.book{font-size:13px;color:var(--muted);margin:0}
+.top h1{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,4.4vw,34px);line-height:1.25;margin:2px 0 0}
+.lead{margin:6px 0 0;color:var(--ink2);max-width:46em}
+.back{font-size:14px;font-weight:500;text-decoration:none;border:1px solid var(--rule);background:var(--sheet);border-radius:999px;padding:7px 14px;white-space:nowrap}
+.back:hover{border-color:var(--ink)}
+.in-viewer .back{display:none}
+
+/* 장의 흐름: 같은 크기의 칸으로 나란히 */
+.flow{list-style:none;margin:0 0 28px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;counter-reset:step}
+.flow a{display:flex;align-items:baseline;gap:8px;height:100%;text-decoration:none;border:1px solid var(--rule);border-radius:6px;padding:9px 12px;background:var(--sheet);line-height:1.35}
+.flow a:hover{border-color:var(--ink)}
+.flow .c{font-family:var(--f-num);font-size:12px;font-weight:600;color:var(--red);white-space:nowrap}
+.flow .t{font-size:14.5px;font-weight:700}
+
+/* 주제: 장 번호 · 제목 한 줄, 질문은 그 아래 */
+.part{margin:0 0 34px}
+.part h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-family:var(--f-display);font-weight:800;font-size:23px;line-height:1.35;margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.part h2 .c{font-family:var(--f-num);font-size:14px;font-weight:600;color:var(--red)}
+.part h2 .q{flex-basis:100%;font-family:var(--f-body);font-size:15px;font-weight:500;color:var(--muted)}
+
+/* 카드: 제목과 쪽수 한 줄 → 식 → 설명 → 실험실 링크. 넓은 화면에서만 두 칸 */
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:18px 20px;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:10px 14px;min-width:0}
+.card>*{grid-column:1/-1;min-width:0}
+.card h3{grid-row:1;grid-column:1;font-size:18.5px;font-weight:700;margin:0;line-height:1.4}
+.card .meta{grid-row:1;grid-column:2;font-family:var(--f-num);font-size:13px;color:var(--muted);white-space:nowrap}
+.card .f{font-family:var(--f-display);font-weight:700;font-size:clamp(16px,2.3vw,18.5px);line-height:1.7;color:var(--ink);background:var(--paper);border-left:3px solid var(--red);border-radius:0 4px 4px 0;padding:8px 14px}
+.card .f b{color:var(--red);font-weight:800}
+.card .f sub,.card .f sup{font-size:.68em;line-height:0}
+/* 분수: 분자 위, 가로줄, 분모 아래 (실험실 시리즈와 같은 방식) */
+.frac{display:inline-flex;flex-direction:column;align-items:center;text-align:center;vertical-align:middle;margin:0 .12em;line-height:1.3}
+.frac>span{padding:0 .28em;white-space:nowrap}
+.frac>span:first-child{border-bottom:1.6px solid currentColor;padding-bottom:2px}
+.frac>span:last-child{padding-top:2px}
+.frac.sm{font-size:.86em}
+.card .f{display:flex;flex-wrap:wrap;align-items:center;gap:0 .3em}
+.card p{margin:0;font-size:16px;line-height:1.75;color:var(--ink2)}
+.card .go{display:flex;flex-wrap:wrap;gap:6px 18px;padding-top:2px}
+.card .go a{font-size:15px;font-weight:700;color:var(--red);text-decoration:none}
+.card .go a:hover{text-decoration:underline;text-underline-offset:3px}
+.card .go a::after{content:" →"}
+@media (max-width:520px){.card{grid-template-columns:1fr}.card .meta{grid-row:auto;grid-column:1}}
+
+.foot{margin:4px 0 0;font-size:14px;color:var(--muted);border-top:1px solid var(--rule);padding-top:12px}
+
+@media print{
+  body{background:#fff;font-size:12.5px}
+  .wrap{max-width:none;padding:0}
+  .back{display:none}
+  .card{break-inside:avoid;padding:8px 10px}
+  .card .f{white-space:normal}
+  .part{break-inside:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="book">『기계는 왜 학습하는가』 아닐 아난타스와미 · 1~12장 한눈에</p>
+      <h1>알고리즘과 정리 한눈에</h1>
+      <p class="lead">이 책에 나오는 알고리즘과 정리를 한 장에 모았다. 카드마다 식 한 줄과 뜻 한 문장이 있고, <b>실험실</b>을 누르면 그 내용을 직접 만져 보는 프로그램으로 간다.</p>
+    </div>
+    <a class="back" href="../../index.html#/book/why-machines-learn" target="_top">← 책 지도로</a>
+  </header>
+
+  <ol class="flow" aria-label="장의 흐름">
+    <li><a href="#p1"><span class="c">1~2장</span><span class="t">직선 하나로 가르기</span></a></li>
+    <li><a href="#p2"><span class="c">3장</span><span class="t">그릇의 바닥</span></a></li>
+    <li><a href="#p3"><span class="c">4장</span><span class="t">확률로 판단</span></a></li>
+    <li><a href="#p4"><span class="c">5장</span><span class="t">가까운 것끼리</span></a></li>
+    <li><a href="#p5"><span class="c">6장</span><span class="t">행렬의 마법</span></a></li>
+    <li><a href="#p6"><span class="c">7장</span><span class="t">커널</span></a></li>
+    <li><a href="#p7"><span class="c">8장</span><span class="t">에너지</span></a></li>
+    <li><a href="#p8"><span class="c">9~10장</span><span class="t">깊은 신경망</span></a></li>
+    <li><a href="#p9"><span class="c">11장</span><span class="t">기계의 눈</span></a></li>
+    <li><a href="#p10"><span class="c">12장</span><span class="t">미지의 땅</span></a></li>
+  </ol>
+
+  <section class="part" id="p1">
+    <h2><span class="c">1~2장</span>직선 하나로 가르기<span class="q">데이터를 직선(초평면) 하나로 나눌 수 있을까?</span></h2>
+    <div class="grid">
+      <article class="card">
+        <span class="meta">1장 · 22~31쪽</span>
+        <h3>MCP 인공 뉴런</h3>
+        <div class="f">x<sub>1</sub> + x<sub>2</sub> + … + x<sub>n</sub> ≥ <b>θ</b> 이면 1, 아니면 0</div>
+        <p>입력을 더해 임곗값 θ를 넘으면 켜진다. θ 하나만 바꿔도 AND가 OR로 바뀌지만, XOR는 직선 하나로 만들 수 없다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/artificial-neuron-lab" target="_top">인공 뉴런 실험실</a></div>
+      </article>
+      <article class="card">
+        <span class="meta">2장 · 34~53쪽</span>
+        <h3>벡터와 점곱</h3>
+        <div class="f">w·x = w<sub>1</sub>x<sub>1</sub> + … + w<sub>n</sub>x<sub>n</sub> = ‖w‖‖x‖cos θ</div>
+        <p>퍼셉트론의 가중합은 점곱이다. 점곱의 부호가 점이 초평면의 어느 쪽에 있는지 알려 준다. 벡터라는 말은 해밀턴의 사원수에서 나왔다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/vector-lab" target="_top">벡터 실험실</a><a href="../../index.html#/book/why-machines-learn/quaternion-lab" target="_top">사원수 실험실</a></div>
+      </article>
+      <article class="card">
+        <span class="meta">2장 · 58~61쪽</span>
+        <h3>퍼셉트론 학습 규칙</h3>
+        <div class="f">y·(w<sup>T</sup>x) ≤ 0 이면  w ← w + <b>y·x</b></div>
+        <p>w = 0에서 출발해, 틀린 점을 만날 때마다 y·x를 더한다. 그때마다 초평면이 틀린 점 쪽으로 돌아간다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/perceptron-training-lab" target="_top">퍼셉트론 훈련 실험실</a></div>
+      </article>
+      <article class="card">
+        <span class="meta">2장 · 64~70쪽</span>
+        <h3>퍼셉트론 수렴 정리</h3>
+        <div class="f">‖w*‖ = 1, ‖x‖ ≤ 1, 여유 γ  ⇒  고치는 횟수 <b>M ≤ <span class="frac"><span>1</span><span>γ²</span></span></b></div>
+        <p>직선으로 나뉘는 데이터라면 퍼셉트론은 반드시 멈춘다. w<sup>T</sup>w*는 고칠 때마다 γ 이상 크고, w<sup>T</sup>w는 1 이하로만 크기 때문이다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/convergence-proof-lab" target="_top">수렴 증명 실험실</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="part" id="p2">
+    <h2><span class="c">3장</span>그릇의 바닥<span class="q">오차가 가장 작은 곳까지 어떻게 내려갈까?</span></h2>
+    <div class="grid">
+      <article class="card">
+        <span class="meta">3장 · 72~85쪽</span>
+        <h3>경사 하강법</h3>
+        <div class="f">x<sub>new</sub> = x<sub>old</sub> − <b>η</b>·f′(x<sub>old</sub>)</div>
+        <p>기울기를 거슬러 조금씩 내려간다. 걸음 크기 η가 너무 크면 바닥을 지나쳐 튕겨 나간다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/gradient-descent-lab" target="_top">경사 하강법 실험실</a></div>
+      </article>
+      <article class="card">
+        <span class="meta">3장 · 72~102쪽 (장 범위)</span>
+        <h3>LMS 알고리즘 (위드로·호프)</h3>
+        <div class="f">w ← w + 2<b>μ</b>·ε·x,  ε = d − w<sup>T</sup>x</div>
+        <p>평균 대신 표본 하나로 기울기를 어림한다. 이 어림값은 불편 추정이라, 흔들리며 걸어도 작은 보폭이면 평균적으로 바닥에 닿는다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/bowl-bottom-lab" target="_top">그릇의 바닥 찾기</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="part" id="p3">
+    <h2><span class="c">4장</span>확률로 판단하기<span class="q">증거를 보고 믿음을 어떻게 고칠까?</span></h2>
+    <div class="grid">
+      <article class="card">
+        <span class="meta">4장 · 103~151쪽 (장 범위)</span>
+        <h3>베이즈 정리</h3>
+        <div class="f">P(H|E) = <span class="frac"><span>P(H)·P(E|H)</span><span>P(E)</span></span></div>
+        <p>사전확률에 증거의 가능도를 곱해 사후확률을 구한다. 몬티홀 문제에서 문을 바꾸면 이길 확률은 <span class="frac sm"><span>2</span><span>3</span></span>이다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/monty-hall-lab" target="_top">몬티홀 문제 실험실</a></div>
+      </article>
+      <article class="card">
+        <span class="meta">4장 · 124~127쪽</span>
+        <h3>MLE와 MAP</h3>
+        <div class="f">MLE: 가능도 최대  ·  MAP: <b>가능도 × 사전확률</b> 최대</div>
+        <p>10번 중 앞면 8번이면 MLE는 0.8이다. 동전에 대한 상식(사전확률)을 보통으로 두면 MAP는 0.7이 된다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/mle-map-coin" target="_top">앞면 8번으로 보는 MLE와 MAP</a></div>
+      </article>
+      <article class="card">
+        <span class="meta">4장 · 134~143쪽</span>
+        <h3>정규분포로 분류하기</h3>
+        <div class="f">P(y|x) ∝ P(x|y)·P(y)</div>
+        <p>종마다 부리 높이의 정규분포를 세우고 사전확률을 곱해 비교한다. 부리 높이 16mm인 펭귄은 젠투일 확률이 0.8이다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/penguin-calc" target="_top">펭귄 분류 계산 풀이</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="part" id="p4">
+    <h2><span class="c">5장</span>가까운 것끼리<span class="q">가까운 이웃을 보면 정체를 알 수 있을까?</span></h2>
+    <div class="grid">
+      <article class="card">
+        <span class="meta">5장 · 152~183쪽 (장 범위)</span>
+        <h3>k-최근접 이웃과 커버·하트 정리</h3>
+        <div class="f">가장 가까운 k개의 <b>다수결</b>로 분류</div>
+        <p>규칙은 이것뿐인데 경계가 꼬불꼬불하게 저절로 생긴다. 데이터가 무한히 많으면 1-NN의 오류는 가장 좋은 분류기 오류의 2배를 넘지 않는다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/knn-lab" target="_top">최근접 이웃 분류 실험실</a></div>
+      </article>
+      <article class="card">
+        <span class="meta">5장 · 152~183쪽 (장 범위)</span>
+        <h3>보로노이 다이어그램</h3>
+        <div class="f">각 점을 <b>가장 가까운 씨앗</b>의 영역으로</div>
+        <p>경계는 두 씨앗까지 거리가 같은 점이고, 셀 셋이 만나는 꼭짓점은 외심이다. 거리를 재는 방법을 바꾸면 지도도 바뀐다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/voronoi-lab" target="_top">보로노이 다이어그램 실험실</a></div>
+      </article>
+      <article class="card">
+        <span class="meta">5장 · 176~183쪽</span>
+        <h3>차원성의 저주</h3>
+        <div class="f">단위 초입방체에 들 확률 = (<span class="frac"><span>1</span><span>2</span></span>)<sup><b>d</b></sup></div>
+        <p>차원이 하나 늘 때마다 공간이 기하급수적으로 넓어진다. 데이터는 텅 빈 공간에 흩어지고 ‘가깝다’는 말이 뜻을 잃는다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/curse-of-dimensionality" target="_top">차원성의 저주</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="part" id="p5">
+    <h2><span class="c">6장</span>행렬에는 마법이 있다<span class="q">많은 축 중 무엇만 남길까?</span></h2>
+    <div class="grid">
+      <article class="card">
+        <span class="meta">6장 · 185~209쪽</span>
+        <h3>주성분 분석 (PCA)</h3>
+        <div class="f">공분산 행렬 C:  C·v = <b>λ</b>·v</div>
+        <p>C의 고유벡터는 데이터 구름의 축 방향이고, 고윳값 λ는 그 방향의 분산이다. 가장 큰 λ의 고유벡터가 제1주성분이다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/pca-lab" target="_top">PCA 실험실</a><a href="../../index.html#/book/why-machines-learn/covariance-matrix-pc" target="_top">공분산 행렬과 주성분</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="part" id="p6">
+    <h2><span class="c">7장</span>커널 밧줄 탈출쇼<span class="q">가장 넓은 길을 내고, 못 나누면 차원을 올린다</span></h2>
+    <div class="grid">
+      <article class="card">
+        <span class="meta">7장 · 214~221쪽</span>
+        <h3>서포트 벡터 머신 (SVM)</h3>
+        <div class="f">y<sub>i</sub>(w·x<sub>i</sub> + b) ≥ 1,  길 폭 = <b><span class="frac"><span>2</span><span>‖w‖</span></span></b></div>
+        <p>‖w‖를 가장 작게 하면 두 무리 사이 길이 가장 넓어진다. 제약이 있는 최적화라 라그랑주 승수법으로 푼다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/svm-margin" target="_top">SVM 마진 실험실</a></div>
+      </article>
+      <article class="card">
+        <span class="meta">7장 · 232~243쪽</span>
+        <h3>커널 트릭</h3>
+        <div class="f">φ(a)·φ(b) = (a·b)² = <b>K(a, b)</b></div>
+        <p>고차원으로 직접 가지 않고도 고차원의 내적을 구한다. 다항 커널 (c + x·y)<sup>d</sup>, RBF 커널은 무한 차원까지 간다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/kernel-trick" target="_top">커널 트릭 실험실</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="part" id="p7">
+    <h2><span class="c">8장</span>물리학의 소소한 도움<span class="q">기억을 에너지의 골짜기로</span></h2>
+    <div class="grid">
+      <article class="card">
+        <span class="meta">8장 · 264~275쪽</span>
+        <h3>홉필드 망</h3>
+        <div class="f">w<sub>ij</sub> ← w<sub>ij</sub> + x<sub>i</sub>x<sub>j</sub>,  E = −<span class="frac"><span>1</span><span>2</span></span>Σ w<sub>ij</sub> s<sub>i</sub> s<sub>j</sub></div>
+        <p>함께 켜지면 함께 묶인다(헤브 학습). 신경세포를 하나씩 고칠 때마다 에너지는 줄거나 그대로라 기억(골짜기)에 닿는다. 저장 용량은 약 0.14n개다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/hopfield-net" target="_top">홉필드 망 실험실</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="part" id="p8">
+    <h2><span class="c">9~10장</span>깊은 신경망<span class="q">층을 쌓으면 무엇이든 배울 수 있을까?</span></h2>
+    <div class="grid">
+      <article class="card">
+        <span class="meta">9장 · 290~303쪽</span>
+        <h3>보편 근사 정리 (시벤코, 1989)</h3>
+        <div class="f">σ(z) = <span class="frac"><span>1</span><span>1 + e<sup>−z</sup></span></span>,  f(x) ≈ <b>Σ α<sub>i</sub>·σ(w<sub>i</sub>x + b<sub>i</sub>)</b></div>
+        <p>시그모이드 두 개를 빼면 직사각형이 된다. 은닉 신경세포가 충분히 많으면 어떤 연속함수든 원하는 만큼 가깝게 어림할 수 있다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/sigmoid-approx" target="_top">시그모이드로 함수 어림하기</a></div>
+      </article>
+      <article class="card">
+        <span class="meta">10장 · 320~343쪽</span>
+        <h3>역전파</h3>
+        <div class="f"><span class="frac"><span>∂L</span><span>∂w</span></span> = <span class="frac"><span>∂L</span><span>∂y</span></span>·<span class="frac"><span>∂y</span><span>∂z</span></span>·<span class="frac"><span>∂z</span><span>∂w</span></span>,  σ′ = σ(1 − σ)</div>
+        <p>출력의 오차를 연쇄 규칙으로 거꾸로 전해 모든 가중치의 기울기를 구하고, 경사 하강법으로 고친다. 직선 하나로 못 푸는 XOR를 2층 신경망이 푼다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/backprop" target="_top">역전파 실험실</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="part" id="p9">
+    <h2><span class="c">11장</span>기계의 눈<span class="q">뇌의 시각 피질에서 합성곱 신경망까지</span></h2>
+    <div class="grid">
+      <article class="card">
+        <span class="meta">11장 · 356~361쪽</span>
+        <h3>단순 세포와 복합 세포 (허블·비셀)</h3>
+        <div class="f">단순: 모두 켜져야 · 복합: <b>하나만</b> 켜져도</div>
+        <p>각 신경세포는 시야의 작은 조각(수용 영역)만 본다. 단순 세포는 특정 방향의 선에, 복합 세포는 그 선이 어디에 있든 반응한다(위치 불변성).</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/machine-eye" target="_top">기계의 눈 실험실</a></div>
+      </article>
+      <article class="card">
+        <span class="meta">11장 · 368~381쪽</span>
+        <h3>합성곱 신경망 (르넷)</h3>
+        <div class="f">출력 크기 = <span class="frac"><span>i − k</span><span><b>s</b></span></span> + 1</div>
+        <p>작은 커널을 얹고 곱해서 더한다. 28×28 이미지에 5×5 커널이면 24×24, 최대 풀링으로 12×12가 된다. 층을 쌓을수록 수용 영역이 넓어진다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/cnn-lab" target="_top">합성곱 신경망 실험실</a></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="part" id="p10">
+    <h2><span class="c">12장</span>미지의 땅<span class="q">훈련 데이터를 다 맞힌 다음에는 무슨 일이 일어날까?</span></h2>
+    <div class="grid">
+      <article class="card">
+        <span class="meta">12장 · 393~399쪽</span>
+        <h3>편향–분산 상충관계</h3>
+        <div class="f">시험 위험 = <b>편향²</b> + <b>분산</b> + σ²</div>
+        <p>모형이 너무 단순하면 편향이 크고(미적합), 너무 복잡하면 데이터마다 곡선이 출렁여 분산이 크다(과적합). U자 곡선의 바닥이 골디락스 구역이다. σ²는 어떤 모형도 줄일 수 없는 잡음이다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/terra-incognita" target="_top">미지의 땅 실험실</a></div>
+      </article>
+      <article class="card">
+        <span class="meta">12장 · 391~392, 414쪽</span>
+        <h3>그로킹과 이중 하강</h3>
+        <div class="f">매개변수 p = 데이터 n (내삽 문턱값)에서 치솟고, p &gt; n이면 다시 내려감</div>
+        <p>모듈로 97 덧셈을 오래 훈련한 신경망은 답을 외운 뒤에야 규칙을 익혔다(그로킹). 용량을 문턱값 너머로 키우면 시험 위험이 다시 떨어진다. 왜 그런지는 아직 미지의 땅이다.</p>
+        <div class="go"><a href="../../index.html#/book/why-machines-learn/terra-incognita" target="_top">미지의 땅 실험실</a></div>
+      </article>
+    </div>
+  </section>
+
+  <p class="foot">쪽수는 번역본(까치, 2025) 기준이다. ‘장 범위’로 적힌 카드는 실험실에 정확한 쪽수가 없어서 장 전체 쪽수를 적었다.</p>
+</div>
+<script>
+/* 책 개념 지도의 뷰어 안에서 열렸으면, 링크를 눌렀을 때 앱을 새로 불러오지 않고 주소(#)만 바꾼다. 따로 열었으면 보통 링크로 동작한다. */
+(function(){
+  var top=null;
+  try{ if(window.top!==window && window.top.location.hash!==undefined) top=window.top; }catch(e){ top=null; }
+  if(!top) return;
+  document.documentElement.classList.add('in-viewer');
+  document.querySelectorAll('a[target="_top"]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      var h=a.getAttribute('href'), i=h.indexOf('#');
+      if(i<0) return;
+      try{ top.location.hash=h.slice(i); e.preventDefault(); }catch(err){}
+    });
+  });
+})();
+</script>
+</body>
+</html>

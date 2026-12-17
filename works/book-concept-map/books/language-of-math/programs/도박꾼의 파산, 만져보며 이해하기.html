@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>도박꾼의 파산, 만져보며 이해하기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 미지의 땅·홉필드 망·역전파 자료와 같은 학습 노트 톤
+   IDEA: 책 옆에 펼쳐 두는 실험 노트, 이번엔 동전을 직접 던져 보는 판돈 기록장
+   PICTURE: 연속 승리 막대, 판돈의 오르내림 경로, 확률의 계단, 판돈 크기별 곡선, 체질×습관 지도
+   COLOUR/TYPE: 기존 자료와 동일 (보라 강조, Noto Sans/Serif KR)
+   LAYOUT: 720px 한 단, 상단 탭 */
+:root{color-scheme:light;--bg:#f7f4ee;--card:#fff;--ink:#1f2328;--muted:#5b6370;--line:#e4ded3;--on:#c4572b;--off:#2f5d9e;--accent:#6a4fb3;--neg:#c23b3b;--ok:#2f8f5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;line-height:1.75;font-size:16px;word-break:keep-all;overflow-x:clip}
+header{max-width:720px;margin:0 auto;padding:24px 16px 6px}
+.eyebrow{color:var(--accent);font-weight:700;font-size:.85rem}
+h1{font-family:'Noto Serif KR',serif;font-size:1.45rem;line-height:1.4;margin:.15em 0 .2em}
+.sub{color:var(--muted);font-size:.9rem;margin:0}
+.tabs{position:sticky;top:0;z-index:5;background:rgba(247,244,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:720px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.tabs .in::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border-radius:999px;padding:6px 13px;font-size:.88rem;background:#fff}
+.tabs button .n{color:var(--accent);font-weight:700;margin-right:4px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs button.on .n{color:#cdbcf5}
+main{max-width:720px;margin:0 auto;padding:6px 16px 80px}
+.tab{display:none}.tab.on{display:block}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;margin:14px 0}
+h2{font-family:'Noto Serif KR',serif;font-size:1.22rem;line-height:1.45;margin:0 0 .5em}
+h3{font-size:1.02rem;margin:1.4em 0 .3em;color:var(--accent)}
+p{margin:.55em 0}
+ul,ol{padding-left:1.2em;margin:.35em 0}
+canvas{width:100%;display:block;border-radius:12px;background:#fbfaf7;border:1px solid var(--line);touch-action:none;margin-top:10px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#f3efe7;color:var(--ink);padding:7px 12px;border-radius:10px;cursor:pointer;min-height:40px}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seglabel{font-size:.85rem;color:var(--muted);margin:12px 0 0}
+.slider{margin:10px 0 2px}
+.slider label{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);gap:8px}
+.slider label b{color:var(--ink);font-weight:500;white-space:nowrap;font-family:'Times New Roman',serif;font-size:1.05rem}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.status{font-size:.93rem;padding:10px 12px;border-radius:10px;background:#f3efe7;margin-top:10px;line-height:1.7}
+.status.good{background:#e6f2ea;color:#1f5a38}
+.status.bad{background:#f8e5e3;color:#8e2a2a}
+.key{background:#f1ecfa;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0 4px}
+.note{background:#eef3f9;border-radius:10px;padding:8px 12px;font-size:.88rem;color:#2c4a6e;margin:10px 0}
+.m{font-family:'Times New Roman',Times,serif;font-style:italic;white-space:nowrap;font-size:1.06em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.9em;font-style:normal}
+.frac>span:first-child{border-bottom:1.3px solid currentColor;padding:0 .25em}
+.eq{display:block;white-space:nowrap;text-align:center;margin:.7em 0;font-family:'Times New Roman',Times,serif;font-size:1.12rem;overflow-x:auto;padding:2px 0}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fdfcf9}
+summary{cursor:pointer;font-weight:500;font-size:.95rem}
+details.think{border-color:#efd8ad;background:#fff8ea}
+details.think summary{color:#8a5a12}
+details.think summary b{color:#b5731b;margin-right:4px}
+.small{font-size:.86rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:6px 6px;text-align:center}
+th{background:#f3efe7;font-weight:500}
+td.l{text-align:left}
+tr.cur td{background:#f1ecfa}
+.navrow{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
+.navrow button{background:#fff}
+.flow{display:flex;flex-direction:column;gap:6px;margin:.6em 0}
+.flow div{background:#f3efe7;border-radius:10px;padding:8px 12px;font-size:.93rem}
+.flow div b{color:var(--accent)}
+.chain{display:flex;flex-direction:column;gap:0;margin:.8em 0}
+.chain .node{background:#fff;border:1.5px solid var(--accent);border-radius:12px;padding:8px 12px;font-size:.92rem}
+.chain .node b{color:var(--accent)}
+.chain .arr{text-align:center;color:var(--muted);font-size:.82rem;padding:3px 0;line-height:1.4}
+.calc{background:#fbfaf7;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-family:'Times New Roman',Times,serif;font-size:1.02rem;line-height:2.1;overflow-x:auto}
+.calc .row{white-space:normal;line-height:1.9;margin:5px 0}
+.calc .row.sep{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.calc .lbl{display:inline-block;min-width:5.6em;color:var(--muted);font-family:'Noto Sans KR',sans-serif;font-size:.8rem}
+.calc .hi{color:var(--accent);font-weight:700}
+.calc .warn{color:var(--neg);font-weight:700}
+.calc .okc{color:var(--ok);font-weight:700}
+.calc .txt{font-family:'Noto Sans KR',sans-serif;font-size:.86rem;white-space:normal}
+.story{background:#fbfaf7;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:.93rem;margin:10px 0}
+.story b{color:var(--on)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{font-size:.85rem;padding:6px 10px;min-height:38px;background:#fff}
+.presets button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.legend i.d{border-top-style:dashed}
+.legend i.dot{width:10px;height:10px;border:0;border-radius:50%}
+.legend i.box{width:14px;height:10px;border:0;border-radius:3px}
+.cmp{margin-top:10px}
+.cmp .r{display:grid;grid-template-columns:3.2em minmax(0,1fr) 4.4em;gap:8px;align-items:center;font-size:.85rem;margin:4px 0}
+.cmp .t{height:12px;background:#f3efe7;border-radius:6px;overflow:hidden;position:relative}
+.cmp .t i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.cmp .v{font-family:'Times New Roman',serif;text-align:right;white-space:nowrap}
+.sdots{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.sdots button{width:40px;height:40px;padding:0;border-radius:50%;background:#fff;font-family:'Times New Roman',serif;font-size:1rem}
+.sdots button.done{background:#f1ecfa;border-color:#cdbcf5}
+.sdots button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stp{display:none}.stp.on{display:block}
+.stp h3{margin-top:.9em}
+.ask{background:#fff8ea;border:1px solid #efd8ad;border-radius:10px;padding:8px 12px;font-size:.93rem;color:#6e4610;margin:8px 0}
+.ask b{color:#b5731b;margin-right:4px}
+.terms{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:.92rem;margin:.6em 0;align-items:baseline}
+.terms dt{font-family:'Times New Roman',serif;font-style:italic;white-space:nowrap;color:var(--accent);font-weight:700}
+.terms dd{margin:0}
+#sn3 .small{align-self:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">제1장 불확실한 정보를 가지고 판단한다 · 20–23쪽</div>
+  <h1>도박꾼의 파산, 만져보며 이해하기</h1>
+  <p class="sub">연속해서 이길 확률 → 판돈의 오르내림 → 공식 유도 → 3퍼센트의 차이 → 인생의 동전</p>
+</header>
+
+<nav class="tabs"><div class="in" id="tabbar">
+  <button data-t="streak"><span class="n">1</span>연속 승리</button>
+  <button data-t="walk"><span class="n">2</span>판돈의 오르내림</button>
+  <button data-t="proof"><span class="n">3</span>공식 유도</button>
+  <button data-t="edge"><span class="n">4</span>3퍼센트의 차이</button>
+  <button data-t="life"><span class="n">5</span>인생의 동전</button>
+  <button data-t="summary"><span class="n">6</span>정리</button>
+</div></nav>
+
+<main>
+<!-- ============ TAB 1 ============ -->
+<div class="tab" id="t-streak">
+<section>
+  <h2>연속해서 몇 번이고 이길 수 있을까</h2>
+  <div class="story">앞면이 나올 확률이 <b>p</b>, 뒷면이 나올 확률이 <b>q = 1 − p</b>인 동전으로 내기를 해요. 앞면이면 이기고 뒷면이면 져요. 두 번 연속 이길 확률은 <span class="m">p × p = p²</span>, <span class="m">n</span>번 연속이면 <span class="m">pⁿ</span>이에요(20쪽).</div>
+  <div class="slider"><label><span>한 번 이길 확률 p</span><b id="l1p"></b></label><input type="range" id="r1p" min="30" max="95" value="50"></div>
+  <div class="slider"><label><span>연속 횟수 n</span><b id="l1n"></b></label><input type="range" id="r1n" min="1" max="20" value="5"></div>
+  <canvas id="c1"></canvas>
+  <div class="legend"><span><i class="box" style="background:#c4572b"></i>n번 연속으로 이길 확률</span><span><i class="box" style="background:rgba(106,79,179,.35)"></i>그보다 짧은 연속</span><span><i class="d" style="border-color:#bdb5a8"></i>절반(0.5)</span></div>
+  <div class="calc" id="calc1"></div>
+  <div class="status" id="s1"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>p = 0.9처럼 아주 유리한 동전이면 연속 20번은 쉬울까?</summary>
+    <div class="calc">
+      <div class="row"><span class="lbl">계산</span>0.9<sup>20</sup> = 0.9<sup>10</sup> × 0.9<sup>10</sup> ≈ 0.349 × 0.349 ≈ <span class="hi">0.122</span></div>
+    </div>
+    <p>열 번에 아홉 번 이기는 동전으로도 20연승은 8번에 1번꼴이에요. <span class="m">p</span>가 1보다 작은 한, 연속 횟수가 늘면 <span class="m">pⁿ</span>은 등비수열처럼 일정한 비율로 줄어 결국 0에 가까워져요.</p>
+  </details>
+  <div class="key"><b>그래서 질문을 바꿔요</b>: ‘연속으로 이기기’는 거의 불가능하니, 이기고 지기를 섞어 가며 <b>목표 금액에 먼저 닿을 확률</b>을 물어야 해요. 다음 탭에서 실제로 걸어 봐요.</div>
+</section>
+<div class="navrow"><span></span><button data-go="walk">다음: 판돈의 오르내림 →</button></div>
+</div>
+
+<!-- ============ TAB 2 ============ -->
+<div class="tab" id="t-walk">
+<section>
+  <h2>1원씩 걸고, N원이 되면 그만둔다</h2>
+  <div class="story"><b>m원</b>을 가지고 1원씩 걸어요. 이기면 1원을 얻고 지면 1원을 잃어요. 도박은 그만두는 시점이 중요하니 <b>N원</b>이 되면 그만두고, 그 전에 <b>0원</b>이 되면 파산이에요. 이겨서 돌아갈 확률을 <span class="m">P(m, N)</span>이라 써요(20쪽).</div>
+  <div class="presets" id="pre2"></div>
+  <div class="slider"><label><span>처음 가진 돈 m</span><b id="l2m"></b></label><input type="range" id="r2m" min="1" max="119" value="10"></div>
+  <div class="slider"><label><span>목표 금액 N</span><b id="l2N"></b></label><input type="range" id="r2N" min="2" max="120" value="20"></div>
+  <div class="slider"><label><span>앞면(이길) 확률 p</span><b id="l2p"></b></label><input type="range" id="r2p" min="40" max="60" value="50"></div>
+  <canvas id="c2"></canvas>
+  <div class="legend"><span><i style="border-color:#1f2328"></i>방금 한 판</span><span><i style="border-color:rgba(47,143,91,.6)"></i>목표 도달</span><span><i style="border-color:rgba(194,59,59,.55)"></i>파산</span></div>
+  <div class="controls"><button class="primary" id="b2one">한 번 해 보기</button><button id="b2many">100번 더 해 보기</button><button id="b2clr">기록 지우기</button></div>
+  <div class="calc" id="calc2"></div>
+  <div class="cmp" id="cmp2"></div>
+  <div class="status" id="s2"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>공정한 동전(p = 0.5)으로 10원을 20원으로 만들 확률은 왜 딱 절반일까?</summary>
+    <p>10원은 0원과 20원의 <b>정가운데</b>예요. 공정한 동전이면 위로 한 칸, 아래로 한 칸이 똑같이 일어나니 어느 쪽 벽에 먼저 닿을지도 대칭이에요. 출발점을 30원(목표 40원)으로 옮기면 목표에 더 가까우니 확률이 <span class="frac"><span>30</span><span>40</span></span> = 0.75로 커져요. 공정할 때는 <b>출발점이 전체 길이의 몇 분의 몇 위치에 있는지</b>가 곧 확률이에요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="streak">← 이전</button><button data-go="proof">다음: 공식 유도 →</button></div>
+</div>
+
+<!-- ============ TAB 3 ============ -->
+<div class="tab" id="t-proof">
+<section>
+  <h2>한 단계씩 유도하기</h2>
+  <p>책은 공식이 간단하게 도출되지만 길어진다며 유도를 웹페이지로 미뤘어요(20쪽). 고등학교 <b>수열</b>만으로 끝까지 갈 수 있어요. 계산이 깔끔하도록 <span class="m">p = <span class="frac"><span>1</span><span>3</span></span>, q = <span class="frac"><span>2</span><span>3</span></span>, N = 4</span>인 동전을 옆에 두고 따라가요. 책처럼 손님에게 <b>불리한</b> 동전이에요.</p>
+  <div class="sdots" id="sd3"></div>
+  <canvas id="c3s"></canvas>
+
+  <div class="stp" data-s="1">
+    <h3>1단계 · 무엇을 구하나</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>0원으로 시작하면 목표에 닿을 확률은? 처음부터 4원(목표)을 가지고 있다면?</div>
+    <p>가진 돈이 <span class="m">k</span>원일 때, 0원보다 N원에 <b>먼저</b> 닿을 확률을 <span class="m">P<sub>k</sub></span>라 해요. 우리가 원하는 답은 <span class="m">P<sub>m</sub> = P(m, N)</span>이에요. 양 끝은 바로 알 수 있어요.</p>
+    <span class="eq">P<sub>0</sub> = 0, &nbsp;&nbsp; P<sub>N</sub> = 1</span>
+    <dl class="terms">
+      <dt>P₀ = 0</dt><dd>이미 파산했으니 게임이 끝났어요. 목표에 닿을 길이 없어요.</dd>
+      <dt>P<sub>N</sub> = 1</dt><dd>이미 목표 금액이라 그만두면 돼요. 확실히 이긴 거예요.</dd>
+    </dl>
+    <div class="calc">
+      <div class="row"><span class="lbl">예시 N = 4</span>P<sub>0</sub> = 0, &nbsp;P<sub>1</sub> = ?, &nbsp;P<sub>2</sub> = ?, &nbsp;P<sub>3</sub> = ?, &nbsp;P<sub>4</sub> = 1</div>
+      <div class="row"><span class="txt">모르는 값이 3개예요. 식이 3개 필요해요. 그림의 점선 막대가 아직 모르는 높이예요.</span></div>
+    </div>
+  </div>
+
+  <div class="stp" data-s="2">
+    <h3>2단계 · 첫 판으로 나누기</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>2원을 가진 사람이 목표에 닿는 이야기는 다음 <b>한 판</b>의 결과에 따라 어떤 두 갈래로 나뉠까?</div>
+    <div class="flow">
+      <div><b>이김</b> (확률 p) → 3원이 됨 → 거기서부터 목표에 닿을 확률 P<sub>3</sub></div>
+      <div><b>짐</b> (확률 q) → 1원이 됨 → 거기서부터 목표에 닿을 확률 P<sub>1</sub></div>
+    </div>
+    <span class="eq">P<sub>k</sub> = p · P<sub>k+1</sub> + q · P<sub>k−1</sub> &nbsp;&nbsp;(1 ≤ k ≤ N − 1)</span>
+    <dl class="terms">
+      <dt>p · P<sub>k+1</sub></dt><dd>첫 판에 이기고, <b>그다음</b> k + 1원에서 목표에 닿을 확률. 두 일이 잇달아 일어나니 곱해요(곱셈정리).</dd>
+      <dt>q · P<sub>k−1</sub></dt><dd>첫 판에 지고, 그다음 k − 1원에서 목표에 닿을 확률.</dd>
+      <dt>+</dt><dd>첫 판에 이기면서 동시에 질 수는 없어요(배반사건). 두 갈래를 더해요.</dd>
+    </dl>
+    <div class="note">동전은 지난 결과를 기억하지 않아요(독립시행). 그래서 3원에 <b>어떻게</b> 도착했든 거기서부터의 확률은 똑같이 P<sub>3</sub>예요. 확률과 통계의 전확률 공식에서 ‘첫 판에 이김’으로 경우를 나눈 것과 같아요.</div>
+    <div class="calc">
+      <div class="row"><span class="lbl">k = 1</span>P<sub>1</sub> = <span class="frac"><span>1</span><span>3</span></span>P<sub>2</sub> + <span class="frac"><span>2</span><span>3</span></span>P<sub>0</sub> = <span class="frac"><span>1</span><span>3</span></span>P<sub>2</sub></div>
+      <div class="row"><span class="lbl">k = 2</span>P<sub>2</sub> = <span class="frac"><span>1</span><span>3</span></span>P<sub>3</sub> + <span class="frac"><span>2</span><span>3</span></span>P<sub>1</sub></div>
+      <div class="row"><span class="lbl">k = 3</span>P<sub>3</sub> = <span class="frac"><span>1</span><span>3</span></span>P<sub>4</sub> + <span class="frac"><span>2</span><span>3</span></span>P<sub>2</sub> = <span class="frac"><span>1</span><span>3</span></span> + <span class="frac"><span>2</span><span>3</span></span>P<sub>2</sub></div>
+      <div class="row"><span class="txt">N = 4면 이 연립방정식을 바로 풀어도 돼요. 하지만 책처럼 N = 100이면 식이 99개예요. 모든 k에 통하는 <b>규칙</b>을 찾아요.</span></div>
+    </div>
+  </div>
+
+  <div class="stp" data-s="3">
+    <h3>3단계 · 왼쪽에도 p와 q 만들기</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>오른쪽은 p가 붙은 항과 q가 붙은 항으로 나뉘어 있어요. 왼쪽의 P<sub>k</sub> 하나도 그렇게 쪼갤 수 있을까?</div>
+    <p><span class="m">p + q = 1</span>을 쓰면 돼요. 1을 곱해도 값은 그대로이니</p>
+    <span class="eq">P<sub>k</sub> = (p + q)P<sub>k</sub> = p · P<sub>k</sub> + q · P<sub>k</sub></span>
+    <span class="eq">p · P<sub>k</sub> + q · P<sub>k</sub> = p · P<sub>k+1</sub> + q · P<sub>k−1</sub></span>
+    <p>그림처럼 막대 P<sub>2</sub> 하나를 <b>p만큼</b>과 <b>q만큼</b>으로 나눈 셈이에요. 이제 양쪽 모두 ‘p 묶음’과 ‘q 묶음’을 가져요.</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">k = 2</span><span class="frac"><span>1</span><span>3</span></span>P<sub>2</sub> + <span class="frac"><span>2</span><span>3</span></span>P<sub>2</sub> = <span class="frac"><span>1</span><span>3</span></span>P<sub>3</sub> + <span class="frac"><span>2</span><span>3</span></span>P<sub>1</sub></div>
+    </div>
+  </div>
+
+  <div class="stp" data-s="4">
+    <h3>4단계 · 같은 문자끼리 모으기</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>p 묶음은 p 묶음끼리, q 묶음은 q 묶음끼리 한쪽으로 모으면 어떤 ‘차’가 나타날까?</div>
+    <div class="calc">
+      <div class="row"><span class="lbl">이항</span>q · P<sub>k</sub> − q · P<sub>k−1</sub> = p · P<sub>k+1</sub> − p · P<sub>k</sub></div>
+      <div class="row"><span class="lbl">묶기</span><span class="hi">q(P<sub>k</sub> − P<sub>k−1</sub>) = p(P<sub>k+1</sub> − P<sub>k</sub>)</span></div>
+    </div>
+    <dl class="terms">
+      <dt>P<sub>k+1</sub> − P<sub>k</sub></dt><dd>k원에서 k + 1원으로 한 칸 오를 때 늘어나는 확률. <b>위 계단</b>의 높이예요.</dd>
+      <dt>P<sub>k</sub> − P<sub>k−1</sub></dt><dd>k − 1원에서 k원으로 오르는 <b>아래 계단</b>의 높이예요.</dd>
+    </dl>
+    <div class="key"><b>지렛대로 보기</b>: k원 자리를 받침점으로 두고, 아래쪽 팔 끝에 무게 q, 위쪽 팔 끝에 무게 p를 매단다고 생각해요. 팔 길이는 각 계단의 높이예요. 식은 ‘무게 × 팔 길이’가 양쪽에서 같다는 균형 조건이에요. 무거운 쪽은 팔이 짧아야 균형이 맞아요. 불리한 동전이면 q가 무거우니 <b>아래 계단이 낮고 위 계단이 높아요</b>.</div>
+    <div class="calc">
+      <div class="row"><span class="lbl">k = 2</span><span class="frac"><span>2</span><span>3</span></span>(P<sub>2</sub> − P<sub>1</sub>) = <span class="frac"><span>1</span><span>3</span></span>(P<sub>3</sub> − P<sub>2</sub>)</div>
+      <div class="row"><span class="lbl">양변 × 3</span>P<sub>3</sub> − P<sub>2</sub> = <span class="hi">2</span>(P<sub>2</sub> − P<sub>1</sub>) &nbsp;<span class="txt">위 계단이 아래 계단의 2배</span></div>
+    </div>
+  </div>
+
+  <div class="stp" data-s="5">
+    <h3>5단계 · 계단 높이는 등비수열</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>계단 높이에 이름을 붙이고 4단계 식을 다시 쓰면, 계단 높이끼리 어떤 수열을 이룰까?</div>
+    <p>k번째 계단의 높이를 <span class="m">d<sub>k</sub> = P<sub>k</sub> − P<sub>k−1</sub></span>로 두면 4단계 식은 <span class="m">q · d<sub>k</sub> = p · d<sub>k+1</sub></span>이에요. 양변을 p로 나누면</p>
+    <span class="eq">d<sub>k+1</sub> = <span class="frac"><span>q</span><span>p</span></span> · d<sub>k</sub> = r · d<sub>k</sub>, &nbsp;&nbsp; r = <span class="frac"><span>q</span><span>p</span></span></span>
+    <dl class="terms">
+      <dt>r = q ÷ p</dt><dd>질 확률이 이길 확률의 몇 배인지. 다음 계단은 언제나 바로 앞 계단의 r배예요.</dd>
+      <dt>d<sub>k</sub> = d₁ r<sup>k−1</sup></dt><dd>첫째항 d₁, 공비 r인 <b>등비수열</b>의 일반항이에요.</dd>
+    </dl>
+    <div class="calc">
+      <div class="row"><span class="lbl">공비</span>r = <span class="frac"><span>2</span><span>3</span></span> ÷ <span class="frac"><span>1</span><span>3</span></span> = 2</div>
+      <div class="row"><span class="lbl">계단 4개</span>d₁, &nbsp;d₂ = 2d₁, &nbsp;d₃ = 4d₁, &nbsp;d₄ = <span class="hi">8d₁</span></div>
+    </div>
+    <div class="note">r &gt; 1(불리)이면 위로 갈수록 계단이 높아지고, r &lt; 1(유리)이면 낮아지고, r = 1(공정)이면 모두 같아요. d₁은 아직 몰라요.</div>
+  </div>
+
+  <div class="stp" data-s="6">
+    <h3>6단계 · 계단을 쌓아 P<sub>m</sub> 만들기</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>0원 층에서 m원 층까지의 높이 P<sub>m</sub>은 계단 높이 d₁, d₂, …를 어떻게 하면 될까?</div>
+    <div class="calc">
+      <div class="row"><span class="lbl">쌓기</span>P<sub>m</sub> = P<sub>0</sub> + d₁ + d₂ + ⋯ + d<sub>m</sub></div>
+      <div class="row"><span class="lbl">P₀ = 0, 일반항</span>= d₁(1 + r + r² + ⋯ + r<sup>m−1</sup>)</div>
+      <div class="row"><span class="lbl">등비수열의 합</span>= <span class="hi">d₁ · <span class="frac"><span>r<sup>m</sup> − 1</span><span>r − 1</span></span></span> &nbsp;<span class="txt">(r ≠ 1)</span></div>
+    </div>
+    <div class="calc">
+      <div class="row"><span class="lbl">예시</span>P₁ = d₁</div>
+      <div class="row"><span class="lbl"></span>P₂ = d₁ + 2d₁ = 3d₁</div>
+      <div class="row"><span class="lbl"></span>P₃ = 3d₁ + 4d₁ = 7d₁</div>
+      <div class="row"><span class="lbl"></span>P₄ = 7d₁ + 8d₁ = 15d₁</div>
+      <div class="row sep"><span class="lbl">공식으로</span>P₄ = d₁ · <span class="frac"><span>2⁴ − 1</span><span>2 − 1</span></span> = 15d₁ <span class="okc">✓</span></div>
+    </div>
+    <details class="think"><summary><b>먼저 생각해 보기</b>등비수열의 합 공식은 어떻게 나올까?</summary>
+      <div class="calc">
+        <div class="row"><span class="lbl">S</span>S = 1 + r + r² + ⋯ + r<sup>m−1</sup></div>
+        <div class="row"><span class="lbl">rS</span>rS = &nbsp;&nbsp;&nbsp;&nbsp;r + r² + ⋯ + r<sup>m−1</sup> + r<sup>m</sup></div>
+        <div class="row"><span class="lbl">빼기</span>rS − S = r<sup>m</sup> − 1 &nbsp;→&nbsp; S = <span class="frac"><span>r<sup>m</sup> − 1</span><span>r − 1</span></span></div>
+        <div class="row"><span class="lbl">r = 2, m = 4</span>1 + 2 + 4 + 8 = 15 = <span class="frac"><span>16 − 1</span><span>2 − 1</span></span></div>
+      </div>
+      <p>가운데 항이 모두 지워지고 양 끝만 남아요. 계단으로 말하면, 계단 전체를 r배로 키워 한 칸 위로 올린 뒤 원래 계단과 겹쳐 보는 셈이에요.</p>
+    </details>
+  </div>
+
+  <div class="stp" data-s="7">
+    <h3>7단계 · 꼭대기 조건으로 d₁ 찾기</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>아직 d₁을 몰라요. 1단계에서 정해 두고 지금까지 <b>한 번도 쓰지 않은</b> 조건이 있어요. 무엇일까?</div>
+    <p>바로 <span class="m">P<sub>N</sub> = 1</span>이에요. 6단계 식에 <span class="m">m = N</span>을 넣어요.</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">m = N</span>P<sub>N</sub> = d₁ · <span class="frac"><span>r<sup>N</sup> − 1</span><span>r − 1</span></span> = 1</div>
+      <div class="row"><span class="lbl">d₁ 구하기</span><span class="hi">d₁ = <span class="frac"><span>r − 1</span><span>r<sup>N</sup> − 1</span></span></span></div>
+      <div class="row sep"><span class="lbl">예시</span>15d₁ = 1 &nbsp;→&nbsp; d₁ = <span class="frac"><span>1</span><span>15</span></span></div>
+    </div>
+    <p>그림으로 보면, 높이 1인 벽을 <b>1 : 2 : 4 : 8</b> 비율의 계단 4개로 나누는 일이에요. 전체 15칸 가운데 맨 아래 계단이 1칸이에요.</p>
+  </div>
+
+  <div class="stp" data-s="8">
+    <h3>8단계 · 공식 완성과 검산</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>6단계 식에 7단계의 d₁을 넣으면 무엇이 약분될까?</div>
+    <div class="calc">
+      <div class="row"><span class="lbl">대입</span>P<sub>m</sub> = <span class="frac"><span>r − 1</span><span>r<sup>N</sup> − 1</span></span> × <span class="frac"><span>r<sup>m</sup> − 1</span><span>r − 1</span></span></div>
+      <div class="row"><span class="lbl">r − 1 약분</span>= <span class="frac"><span>r<sup>m</sup> − 1</span><span>r<sup>N</sup> − 1</span></span></div>
+      <div class="row"><span class="lbl">분자·분모 × (−1)</span>= <span class="frac"><span>1 − r<sup>m</sup></span><span>1 − r<sup>N</sup></span></span> = <span class="hi"><span class="frac"><span>1 − (q ÷ p)<sup>m</sup></span><span>1 − (q ÷ p)<sup>N</sup></span></span></span> &nbsp;<span class="txt">← 책 20쪽의 공식</span></div>
+    </div>
+    <div class="calc">
+      <div class="row"><span class="lbl">예시 결과</span>P₁ = <span class="frac"><span>2 − 1</span><span>15</span></span> = <span class="frac"><span>1</span><span>15</span></span>, &nbsp;P₂ = <span class="frac"><span>4 − 1</span><span>15</span></span> = <span class="frac"><span>1</span><span>5</span></span>, &nbsp;P₃ = <span class="frac"><span>8 − 1</span><span>15</span></span> = <span class="frac"><span>7</span><span>15</span></span></div>
+      <div class="row sep"><span class="lbl">2단계 식 검산</span><span class="frac"><span>1</span><span>3</span></span> · <span class="frac"><span>7</span><span>15</span></span> + <span class="frac"><span>2</span><span>3</span></span> · <span class="frac"><span>1</span><span>15</span></span> = <span class="frac"><span>7</span><span>45</span></span> + <span class="frac"><span>2</span><span>45</span></span> = <span class="frac"><span>9</span><span>45</span></span> = <span class="frac"><span>1</span><span>5</span></span> = P₂ <span class="okc">✓</span></div>
+    </div>
+    <div class="calc">
+      <div class="row"><span class="lbl">책 숫자</span>p = 0.47, &nbsp;r = <span class="frac"><span>0.53</span><span>0.47</span></span> ≈ 1.128</div>
+      <div class="row"><span class="lbl">거듭제곱</span>r<sup>10</sup> ≈ 3.325, &nbsp;r<sup>20</sup> ≈ 11.05</div>
+      <div class="row"><span class="lbl">P(10, 20)</span><span class="frac"><span>3.325 − 1</span><span>11.05 − 1</span></span> = <span class="frac"><span>2.325</span><span>10.05</span></span> ≈ <span class="hi">0.231</span> &nbsp;<span class="txt">(21쪽의 0.23 <span class="okc">✓</span>)</span></div>
+    </div>
+    <p>가운데인 2원에서 출발해도 이 불리한 동전으로는 목표에 닿을 확률이 <span class="frac"><span>1</span><span>5</span></span>뿐이에요. 공정한 동전이었다면 <span class="frac"><span>2</span><span>4</span></span> = <span class="frac"><span>1</span><span>2</span></span>였을 거예요. 아래 계단이 낮게 깔려 있어서예요.</p>
+  </div>
+
+  <div class="navrow" id="sn3"><button id="b3prev">← 이전 단계</button><span class="small" id="sc3"></span><button class="primary" id="b3next">다음 단계 →</button></div>
+</section>
+
+<section>
+  <h2>다른 p와 N에서도 확인하기</h2>
+  <p>2단계 식과 5단계의 등비수열이 어떤 동전, 어떤 목표에서도 성립하는지 확인해요. 막대 <span class="m">P<sub>k</sub></span>의 주황색 부분이 계단 높이 <span class="m">d<sub>k</sub></span>예요. 막대를 누르면 그 자리의 식을 숫자로 검산해요.</p>
+  <div class="slider"><label><span>앞면 확률 p</span><b id="l3p"></b></label><input type="range" id="r3p" min="40" max="60" value="47"></div>
+  <div class="slider"><label><span>목표 금액 N</span><b id="l3N"></b></label><input type="range" id="r3N" min="4" max="20" value="10"></div>
+  <canvas id="c3"></canvas>
+  <div class="legend"><span><i class="box" style="background:rgba(106,79,179,.3)"></i>P<sub>k</sub></span><span><i class="box" style="background:#c4572b"></i>계단 높이 d<sub>k</sub> = P<sub>k</sub> − P<sub>k−1</sub></span><span><i class="d" style="border-color:#8a8378"></i>공정한 동전일 때 k ÷ N</span></div>
+  <div class="calc" id="calc3"></div>
+  <div class="status" id="s3"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>p = q = <span class="frac"><span>1</span><span>2</span></span>이면 왜 0 ÷ 0이 되고, 그때 답은 어떻게 구할까?</summary>
+    <p><span class="m">r = 1</span>이면 공식의 분자 <span class="m">1 − 1<sup>m</sup></span>과 분모 <span class="m">1 − 1<sup>N</sup></span>이 모두 0이에요(20쪽). 그런데 ③으로 돌아가면 계단 높이가 <b>모두 같아요</b>(d<sub>k+1</sub> = d<sub>k</sub>).</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">계단 높이 일정</span>P<sub>m</sub> = m · d<sub>1</sub>, &nbsp;P<sub>N</sub> = N · d<sub>1</sub> = 1</div>
+      <div class="row"><span class="lbl">결과</span>d<sub>1</sub> = <span class="frac"><span>1</span><span>N</span></span> &nbsp;→&nbsp; P(m, N) = <span class="hi"><span class="frac"><span>m</span><span>N</span></span></span></div>
+      <div class="row"><span class="lbl">극한으로 봐도</span><span class="frac"><span>r<sup>m</sup> − 1</span><span>r<sup>N</sup> − 1</span></span> = <span class="frac"><span>1 + r + ⋯ + r<sup>m−1</sup></span><span>1 + r + ⋯ + r<sup>N−1</sup></span></span> &nbsp;→&nbsp; <span class="frac"><span>m</span><span>N</span></span> &nbsp;<span class="txt">(r → 1)</span></div>
+    </div>
+    <p>이 섹션의 슬라이더를 p = 0.50에 놓으면 막대 끝이 점선 <span class="m">k ÷ N</span>과 정확히 겹쳐요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="walk">← 이전</button><button data-go="edge">다음: 3퍼센트의 차이 →</button></div>
+</div>
+
+<!-- ============ TAB 4 ============ -->
+<div class="tab" id="t-edge">
+<section>
+  <h2>동전에 3퍼센트 손을 쓰면</h2>
+  <div class="story">도박장 주인이 동전을 <b>p = 0.47, q = 0.53</b>으로 살짝 바꾸면, 10원을 20원으로 만들 확률이 50%에서 약 <b>23%</b>로 떨어져요. 50원을 100원으로 만들려면 <b>0.25%</b>, 이길 가망이 거의 없어요. 반대로 손님에게 p = 0.53이면 <b>99.75%</b>로 이겨요(21–22쪽).</div>
+  <p>가진 돈을 <b>배로</b> 불리는 경우(<span class="m">N = 2m</span>)만 보면 공식이 아주 깔끔해져요.</p>
+  <span class="eq">P(m, 2m) = <span class="frac"><span>1</span><span>r<sup>m</sup> + 1</span></span>, &nbsp;&nbsp; r = <span class="frac"><span>q</span><span>p</span></span></span>
+  <div class="presets" id="pre4"></div>
+  <div class="slider"><label><span>앞면 확률 p</span><b id="l4p"></b></label><input type="range" id="r4p" min="400" max="600" value="470"></div>
+  <div class="slider"><label><span>처음 판돈 m (목표 2m)</span><b id="l4m"></b></label><input type="range" id="r4m" min="1" max="100" value="50"></div>
+  <canvas id="c4"></canvas>
+  <div class="legend"><span><i style="border-color:#c4572b"></i>이 동전</span><span><i class="d" style="border-color:#2f5d9e"></i>앞뒤를 바꾼 동전 (p와 q 교환)</span><span><i class="d" style="border-color:#bdb5a8"></i>공정한 동전 0.5</span></div>
+  <div class="calc" id="calc4"></div>
+  <div class="status" id="s4"></div>
+  <table>
+    <thead><tr><th>동전</th><th>p</th><th>P(10, 20)</th><th>P(50, 100)</th></tr></thead>
+    <tbody id="tb4"></tbody>
+  </table>
+  <div class="note">책은 미국식 룰렛을 <span class="m">p = <span class="frac"><span>18</span><span>38</span></span> ≈ 0.47</span>로 반올림해 계산했어요(21쪽). 정확한 값 0.4737로 다시 하면 P(50, 100) ≈ 0.51%, 파산 확률은 약 99.49%예요. 숫자는 조금 달라도 ‘거의 확실히 진다’는 결론은 같아요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>P(m, 2m)은 왜 <span class="frac"><span>1</span><span>r<sup>m</sup> + 1</span></span>로 줄어들까?</summary>
+    <div class="calc">
+      <div class="row"><span class="lbl">N = 2m 대입</span>P(m, 2m) = <span class="frac"><span>r<sup>m</sup> − 1</span><span>r<sup>2m</sup> − 1</span></span></div>
+      <div class="row"><span class="lbl">a² − b²</span>r<sup>2m</sup> − 1 = (r<sup>m</sup> − 1)(r<sup>m</sup> + 1)</div>
+      <div class="row"><span class="lbl">약분</span>= <span class="hi"><span class="frac"><span>1</span><span>r<sup>m</sup> + 1</span></span></span></div>
+      <div class="row"><span class="lbl">책 예시</span>r = <span class="frac"><span>0.53</span><span>0.47</span></span> ≈ 1.128, &nbsp;r<sup>10</sup> ≈ 3.32 → <span class="frac"><span>1</span><span>4.32</span></span> ≈ 0.23</div>
+    </div>
+    <p>앞뒤를 바꾼 동전은 <span class="m">r</span> 대신 <span class="frac"><span>1</span><span>r</span></span>을 쓰니 <span class="frac"><span>r<sup>m</sup></span><span>r<sup>m</sup> + 1</span></span>이 되고, 두 확률을 더하면 정확히 1이에요. 0.0025와 0.9975가 서로 짝인 이유예요(21쪽).</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>판돈 m이 클수록 왜 결과가 극단으로 치달을까?</summary>
+    <p><span class="m">r<sup>m</sup></span>은 <span class="m">m</span>에 대한 <b>지수함수</b>예요. r = 1.128이면 m = 10에서 3.3, m = 50에서 약 406이에요. 다르게 보면, 한 판의 평균 이득은 <span class="m">p − q = −0.06</span>원이라 <span class="m">n</span>판 뒤 평균은 −0.06<span class="m">n</span>원씩 꾸준히 줄지만, 운에 따른 흔들림은 약 <span class="m">√n</span>원 정도로만 커져요. 판이 길어질수록 꾸준한 손해가 운을 이겨요.</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>(책 밖 이야기) p = 0.47에서 50원을 한 번에 다 걸면?</summary>
+    <p>한 판에 이기면 100원이니 확률 <b>47%</b>예요. 1원씩 천천히 걸면 0.25%였죠. 불리한 도박에서 판을 길게 끌면 위 탭의 ‘꾸준한 손해’가 쌓여요. 반대로 유리할 때는 천천히, 여유 있게 거는 쪽이 99.75%로 훨씬 좋아요. 책이 ‘아주 조금이라도 유리할 때 천천히 여유를 가지고’라고 조건을 단 이유예요(22쪽).</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="proof">← 이전</button><button data-go="life">다음: 인생의 동전 →</button></div>
+</div>
+
+<!-- ============ TAB 5 ============ -->
+<div class="tab" id="t-life">
+<section>
+  <h2>타고난 판돈 m, 매일의 동전 p</h2>
+  <div class="story">책은 건강하게 오래 사는 일을 동전 던지기로 돈을 불리는 일에 비유해요. <b>장수할 체질로 태어난 것</b>은 처음 가진 돈 <span class="m">m</span>이 큰 것이고, <b>매일 건강에 신경 쓰는 것</b>은 앞면이 나올 확률 <span class="m">p</span>를 올리는 것이에요(23쪽).</div>
+  <p>목표를 <span class="m">N = 100</span>으로 고정하고, 출발점 <span class="m">m</span>과 동전 <span class="m">p</span>에 따라 목표에 닿을 확률 <span class="m">P(m, 100)</span>을 색으로 칠했어요. 지도를 눌러 보세요.</p>
+  <div class="presets" id="pre5"></div>
+  <div class="slider"><label><span>매일의 동전 p (습관)</span><b id="l5p"></b></label><input type="range" id="r5p" min="440" max="560" value="470"></div>
+  <div class="slider"><label><span>처음 가진 돈 m (타고난 체질)</span><b id="l5m"></b></label><input type="range" id="r5m" min="1" max="99" value="80"></div>
+  <canvas id="c5"></canvas>
+  <div class="legend"><span><i class="box" style="background:#c4572b"></i>목표에 거의 못 닿음</span><span><i class="box" style="background:#efe9dc"></i>반반</span><span><i class="box" style="background:#2f8f5b"></i>거의 확실히 닿음</span><span><i class="d" style="border-color:#1f2328"></i>P = 0.5인 경계</span></div>
+  <div class="calc" id="calc5"></div>
+  <div class="status" id="s5"></div>
+  <div class="key"><b>숫자로 확인한 책의 말</b>: 하나하나의 스텝이 아주 조금만 유리하거나 불리해도 나중에 큰 차이로 이어져요(23쪽). 지도에서 경계선이 p = 0.47 근처와 0.53 근처 사이에서 <b>가파르게</b> 서 있는 걸 보세요. 가로(p)로 0.01만 움직여도 색이 확 바뀌지만, 세로(m)로 한참 움직여도 잘 안 바뀌어요.</div>
+  <div class="note">비유는 비유예요. 실제 건강은 독립된 동전 던지기가 아니고, 수명에 정해진 목표 N이 있는 것도 아니에요. 이 지도가 보여 주는 건 ‘작은 유불리가 반복되며 쌓이는 구조’예요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>m = 80, p = 0.47과 m = 20, p = 0.53의 확률이 서로 짝을 이루는 이유는?</summary>
+    <p>p = 0.53으로 20원에서 출발하는 도박꾼을 거울에 비춰 보면, 상대편(도박장)은 p = 0.47로 80원에서 출발해 100원을 노리는 셈이에요. 한쪽이 목표에 닿는 사건과 다른 쪽이 파산하는 사건이 같은 사건이니</p>
+    <span class="eq">P<sub>0.53</sub>(20, 100) + P<sub>0.47</sub>(80, 100) = 1</span>
+    <p>실제로 0.9095 + 0.0905 = 1이에요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="edge">← 이전</button><button data-go="summary">다음: 정리 →</button></div>
+</div>
+
+<!-- ============ TAB 6 ============ -->
+<div class="tab" id="t-summary">
+<section>
+  <h2>개념이 이어지는 길</h2>
+  <div class="chain">
+    <div class="node"><b>연속 승리</b> · pⁿ은 n이 커지면 0에 가까워짐<br><span class="small">연속으로 이기는 전략은 없다</span></div>
+    <div class="arr">↓ 질문을 바꾸면</div>
+    <div class="node"><b>도박꾼의 파산</b> · m원에서 시작해 N원과 0원 중 어디에 먼저 닿을까<br><span class="small">1원씩 오르내리는 무작위 걷기</span></div>
+    <div class="arr">↓ 첫 판으로 나누면</div>
+    <div class="node"><b>계단 높이는 등비수열</b> · d<sub>k+1</sub> = r · d<sub>k</sub><br><span class="small">P(m, N) = (1 − r<sup>m</sup>) ÷ (1 − r<sup>N</sup>), 공정하면 m ÷ N</span></div>
+    <div class="arr">↓ 배로 불리기(N = 2m)에 적용하면</div>
+    <div class="node"><b>3퍼센트의 차이</b> · P(m, 2m) = 1 ÷ (r<sup>m</sup> + 1)<br><span class="small">판돈이 클수록 작은 유불리가 결과를 결정</span></div>
+    <div class="arr">↓ 삶에 비유하면</div>
+    <div class="node"><b>인생의 동전</b> · 타고난 m보다 매일의 p<br><span class="small">습관이 중요한 정도를 숫자로 확인</span></div>
+  </div>
+  <h3>한 줄씩 정리</h3>
+  <div class="flow">
+    <div><b>1.</b> p &lt; 1이면 pⁿ은 n이 커질수록 작아진다. 연속해서 몇 번이고 이길 수는 없다.</div>
+    <div><b>2.</b> m원으로 시작해 N원이 되면 그만둘 때, 이겨서 돌아갈 확률은 P(m, N) = (1 − r<sup>m</sup>) ÷ (1 − r<sup>N</sup>), r = q ÷ p.</div>
+    <div><b>3.</b> 공정한 동전이면 P(m, N) = m ÷ N. 10원을 20원으로 만들 확률은 반반이다.</div>
+    <div><b>4.</b> p = 0.47이면 50원을 100원으로 만들 확률이 0.25%. 조금이라도 불리한 도박은 해서는 안 된다.</div>
+    <div><b>5.</b> p = 0.53이면 99.75%. 조금이라도 유리할 때 충분한 돈으로 천천히 걸면 거의 확실히 이긴다.</div>
+    <div><b>6.</b> 매 단계의 작은 유불리가 쌓여 큰 차이가 된다. 수학은 그 크기를 숫자로 보여 준다.</div>
+  </div>
+  <h3>고등학교 수학과 만나는 곳</h3>
+  <table>
+    <thead><tr><th>이 단원의 개념</th><th>고등학교 수학</th></tr></thead>
+    <tbody>
+      <tr><td class="l">pⁿ이 점점 작아짐</td><td class="l">지수함수, 등비수열 (수학Ⅰ)</td></tr>
+      <tr><td class="l">첫 판만 보고 나누기</td><td class="l">독립시행, 확률의 곱셈정리 (확률과 통계)</td></tr>
+      <tr><td class="l">P<sub>k+1</sub> − P<sub>k</sub> = r(P<sub>k</sub> − P<sub>k−1</sub>)</td><td class="l">수열의 귀납적 정의, 계차수열 (수학Ⅰ)</td></tr>
+      <tr><td class="l">계단 쌓기</td><td class="l">등비수열의 합 (수학Ⅰ)</td></tr>
+      <tr><td class="l">p = q일 때 0 ÷ 0</td><td class="l">함수의 극한 (수학Ⅱ)</td></tr>
+      <tr><td class="l">P(m, 2m) = 1 ÷ (r<sup>m</sup> + 1)</td><td class="l">인수분해 a² − b² = (a − b)(a + b)</td></tr>
+      <tr><td class="l">시뮬레이션과 이론값 비교</td><td class="l">통계적 확률, 큰수의 법칙 (확률과 통계)</td></tr>
+    </tbody>
+  </table>
+  <h3>생각해 볼 질문</h3>
+  <details class="think"><summary><b>Q1</b>공정한 동전으로 30원을 가지고 100원을 목표로 하면?</summary>
+    <div class="calc"><div class="row"><span class="lbl">계산</span>P(30, 100) = <span class="frac"><span>30</span><span>100</span></span> = <span class="hi">0.3</span></div></div>
+  </details>
+  <details class="think"><summary><b>Q2</b>공정한 동전에서 게임이 끝날 때 가진 돈의 기댓값은?</summary>
+    <div class="calc"><div class="row"><span class="lbl">계산</span>N × <span class="frac"><span>m</span><span>N</span></span> + 0 × (1 − <span class="frac"><span>m</span><span>N</span></span>) = <span class="hi">m</span></div></div>
+    <p>처음 가진 돈 그대로예요. 공정한 게임에서는 언제 그만두는 전략을 쓰든 기댓값이 변하지 않아요. ‘N원이 되면 그만둔다’는 전략은 이길 확률을 바꿀 뿐 평균 이득을 만들지 못해요.</p>
+  </details>
+  <details class="think"><summary><b>Q3</b>p = 0.47일 때 한 판의 기댓값은? 카지노 입장에서 생각해 보세요.</summary>
+    <div class="calc"><div class="row"><span class="lbl">계산</span>0.47 × (+1) + 0.53 × (−1) = <span class="warn">−0.06</span>원</div></div>
+    <p>손님 한 명이 100판을 하면 평균 6원, 손님이 많고 판이 많을수록 카지노의 수입은 큰수의 법칙에 따라 거의 정확히 판 수 × 0.06원이 돼요. 카지노 경영이 돈을 버는 이유예요(21쪽).</p>
+  </details>
+  <details class="think"><summary><b>Q4</b>블랙잭에서 카드를 기억해 p = 0.51이 되면 50원을 100원으로 만들 확률은?</summary>
+    <div class="calc">
+      <div class="row"><span class="lbl">r</span><span class="frac"><span>0.49</span><span>0.51</span></span> ≈ 0.9608, &nbsp;r<sup>50</sup> ≈ 0.135</div>
+      <div class="row"><span class="lbl">결과</span>P(50, 100) = <span class="frac"><span>1</span><span>0.135 + 1</span></span> ≈ <span class="hi">0.881</span></div>
+    </div>
+    <p>카지노가 정한 p = 0.495였다면 약 27%예요. p를 0.015 올렸을 뿐인데 확률이 3배 넘게 뛰어요. 책 속 동료 연구자가 주말마다 용돈을 번 비결이에요(22쪽).</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="life">← 이전</button><span></span></div>
+</div>
+</main>
+
+<script>
+{
+const DPR=Math.min(window.devicePixelRatio||1,2), PAD=14;
+const $=id=>document.getElementById(id);
+const ON='#c4572b', POS='#6a4fb3', OFF='#2f5d9e', INK='#1f2328', OK='#2f8f5b', MUT='#5b6370';
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fit(cv,ratio){ const w=cv.clientWidth||600, h=Math.round(w*ratio); cv.style.height=h+'px'; cv.width=Math.round(w*DPR); cv.height=Math.round(h*DPR); const ctx=cv.getContext('2d'); ctx.setTransform(DPR,0,0,DPR,0,0); return {ctx,W:w,H:h}; }
+const f=(v,d=3)=>{ if(!isFinite(v)) return '∞'; if(Math.abs(v)>=1e5) return v.toExponential(2).replace('e+',' × 10^'); return v.toFixed(d).replace('-','−'); };
+const pc=v=>{ const x=v*100; if(x===0) return '0%'; if(x<0.01) return x.toExponential(1)+'%'; if(x<1||(x>99&&x<100)) return x.toFixed(2)+'%'; return x.toFixed(1)+'%'; };
+const FR=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function txt(ctx,x,y,s,col,font,align){ ctx.font=font||'12px Noto Sans KR'; ctx.fillStyle=col; ctx.textAlign=align||'left'; ctx.textBaseline='middle'; ctx.fillText(s,x,y); ctx.textAlign='left'; ctx.textBaseline='alphabetic'; }
+function dot(ctx,x,y,r,fill,stroke){ ctx.beginPath(); ctx.arc(x,y,r,0,7); if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=1.6; ctx.stroke(); } }
+function frame(ctx,W,H,xr,yr,o){ o=o||{}; const L=o.L??PAD, R=W-(o.R??PAD), T=o.T??PAD, B=H-(o.B??PAD);
+  const X=x=>L+(x-xr[0])/(xr[1]-xr[0])*(R-L), Y=y=>B-(y-yr[0])/(yr[1]-yr[0])*(B-T);
+  ctx.strokeStyle='rgba(31,35,40,.3)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(L,T); ctx.lineTo(L,B); ctx.lineTo(R,B); ctx.stroke();
+  return {X,Y,L,R,T,B}; }
+function hline(ctx,F,y,col,dash,lw){ ctx.strokeStyle=col; ctx.lineWidth=lw||1.2; ctx.setLineDash(dash||[]); ctx.beginPath(); ctx.moveTo(F.L,F.Y(y)); ctx.lineTo(F.R,F.Y(y)); ctx.stroke(); ctx.setLineDash([]); }
+// 이겨서 돌아갈 확률 P(m, N)
+function PW(m,N,p){ if(m<=0) return 0; if(m>=N) return 1; if(Math.abs(p-0.5)<1e-9) return m/N; const r=(1-p)/p;
+  if(r>1){ const s=1/r; return (Math.pow(s,N-m)-Math.pow(s,N))/(1-Math.pow(s,N)); } return (1-Math.pow(r,m))/(1-Math.pow(r,N)); }
+function presetBind(id,list,label,apply,isOn){ $(id).innerHTML=list.map((q,i)=>`<button data-i="${i}">${label(q)}</button>`).join('');
+  $(id).addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) apply(list[+b.dataset.i]); });
+  return ()=>$(id).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',isOn(list[i]))); }
+
+// ================= TAB 1 =================
+const T1={p:0.5,n:5};
+$('r1p').oninput=function(){ T1.p=+this.value/100; draw1(); };
+$('r1n').oninput=function(){ T1.n=+this.value; draw1(); };
+function draw1(){
+  const {p,n}=T1, v=Math.pow(p,n);
+  $('l1p').textContent=p.toFixed(2)+' (q = '+(1-p).toFixed(2)+')'; $('l1n').textContent=n+'번';
+  const {ctx,W,H}=fit($('c1'),0.5), F=frame(ctx,W,H,[0.4,20.6],[0,1],{L:38,B:26});
+  [0,0.5,1].forEach(y=>txt(ctx,F.L-6,F.Y(y),String(y),MUT,'11px Times New Roman','right'));
+  [1,5,10,15,20].forEach(k=>txt(ctx,F.X(k),F.B+12,k+'번',MUT,'11px Noto Sans KR','center'));
+  hline(ctx,F,0.5,'#bdb5a8',[4,4]);
+  const bw=(F.X(1)-F.X(0))*0.68;
+  for(let k=1;k<=20;k++){ const y=Math.pow(p,k); ctx.fillStyle=k===n?ON:(k<n?'rgba(106,79,179,.35)':'rgba(106,79,179,.13)'); ctx.fillRect(F.X(k)-bw/2,F.Y(y),bw,F.B-F.Y(y)); }
+  const yl=Math.max(F.Y(v)-10,F.T+8); txt(ctx,F.X(n),yl,f(v,v<0.01?4:3),ON,'700 13px Times New Roman',n>17?'right':'center');
+  $('calc1').innerHTML=
+    `<div class="row"><span class="lbl">한 번 이김</span>p = ${p.toFixed(2)}</div>`+
+    `<div class="row"><span class="lbl">두 번 연속</span>p × p = p² = ${f(p*p,4)}</div>`+
+    `<div class="row"><span class="lbl">${n}번 연속</span>p<sup>${n}</sup> = ${p.toFixed(2)}<sup>${n}</sup> = <span class="hi">${f(v,v<0.001?6:4)}</span> &nbsp;<span class="txt">(${pc(v)})</span></div>`+
+    `<div class="row"><span class="lbl">한 번이라도 짐</span>1 − p<sup>${n}</sup> = ${f(1-v,4)}</div>`;
+  const half=Math.log(0.5)/Math.log(p), st=$('s1');
+  st.className=v<0.05?'status bad':'status';
+  st.innerHTML=`한 번 더 이길 때마다 확률이 ${p.toFixed(2)}배로 줄어요. 약 <b>${half.toFixed(1)}번</b> 더 이길 때마다 절반이 돼요. ${v<0.05?`${n}연승은 ${Math.round(1/v).toLocaleString()}번 시도에 한 번꼴이에요.`:''}`;
+}
+
+// ================= TAB 2 =================
+const T2={m:10,N:20,p:0.5,paths:[],wins:0,trials:0,live:null,raf:0};
+const PRE2=[{m:10,N:20,p:0.5},{m:10,N:20,p:0.47},{m:50,N:100,p:0.47},{m:50,N:100,p:0.53}];
+const on2=presetBind('pre2',PRE2,q=>`P(${q.m}, ${q.N}), p = ${q.p.toFixed(2)}`,q=>{ Object.assign(T2,q); clear2(); draw2(); },q=>q.m===T2.m&&q.N===T2.N&&Math.abs(q.p-T2.p)<1e-9);
+function clear2(){ cancelAnimationFrame(T2.raf); T2.live=null; T2.paths=[]; T2.wins=0; T2.trials=0; }
+$('r2m').oninput=function(){ T2.m=+this.value; if(T2.N<=T2.m) T2.N=T2.m+1; clear2(); draw2(); };
+$('r2N').oninput=function(){ T2.N=+this.value; if(T2.m>=T2.N) T2.m=T2.N-1; clear2(); draw2(); };
+$('r2p').oninput=function(){ T2.p=+this.value/100; clear2(); draw2(); };
+function sim(){ const {m,N,p}=T2, a=[m]; let x=m,s=0; while(x>0&&x<N&&s<400000){ x+=Math.random()<p?1:-1; a.push(x); s++; } return a; }
+function thin(a){ const st=Math.max(1,Math.ceil(a.length/600)), t=[], x=[]; for(let i=0;i<a.length;i+=st){ t.push(i); x.push(a[i]); } if(t[t.length-1]!==a.length-1){ t.push(a.length-1); x.push(a[a.length-1]); } return {t,x,len:a.length-1,win:a[a.length-1]>=T2.N}; }
+function record(a){ const q=thin(a); T2.trials++; if(q.win) T2.wins++; T2.paths.push(q); if(T2.paths.length>100) T2.paths.shift(); }
+$('b2one').onclick=()=>{ cancelAnimationFrame(T2.raf); if(T2.live){ record(T2.live.a); T2.live=null; }
+  const a=sim(); if(RM){ record(a); draw2(); return; }
+  T2.live={a,i:0,spf:Math.max(1,Math.ceil(a.length/100))};
+  const step=()=>{ const L=T2.live; if(!L) return; L.i=Math.min(L.a.length-1,L.i+L.spf); draw2(); if(L.i>=L.a.length-1){ record(L.a); T2.live=null; draw2(); } else T2.raf=requestAnimationFrame(step); };
+  step(); };
+$('b2many').onclick=()=>{ cancelAnimationFrame(T2.raf); if(T2.live){ record(T2.live.a); T2.live=null; } for(let i=0;i<100;i++) record(sim()); draw2(); };
+$('b2clr').onclick=()=>{ clear2(); draw2(); };
+function draw2(){
+  const {m,N,p}=T2, q=1-p, th=PW(m,N,p);
+  $('r2m').value=m; $('r2N').value=N; $('r2p').value=Math.round(p*100);
+  $('l2m').textContent=m+'원'; $('l2N').textContent=N+'원'; $('l2p').textContent=p.toFixed(2)+' (q = '+q.toFixed(2)+')'; on2();
+  let xmax=20; T2.paths.forEach(o=>{ if(o.len>xmax) xmax=o.len; }); if(T2.live) xmax=Math.max(xmax,T2.live.a.length-1);
+  const {ctx,W,H}=fit($('c2'),0.62), F=frame(ctx,W,H,[0,xmax],[0,N],{L:40,B:26,R:16});
+  ctx.fillStyle='rgba(47,143,91,.08)'; ctx.fillRect(F.L,F.T-PAD+4,F.R-F.L,F.Y(N)-F.T+PAD-4);
+  hline(ctx,F,N,OK,null,1.6); hline(ctx,F,0,'#c23b3b',null,1.6); hline(ctx,F,m,'#bdb5a8',[3,4]);
+  txt(ctx,F.L-6,F.Y(N),N+'원',OK,'600 11px Noto Sans KR','right'); txt(ctx,F.L-6,F.Y(0),'0원',ON,'600 11px Noto Sans KR','right'); txt(ctx,F.L-6,F.Y(m),m+'원',MUT,'11px Noto Sans KR','right');
+  txt(ctx,F.R,F.B+12,xmax.toLocaleString()+'판',MUT,'11px Noto Sans KR','right'); txt(ctx,(F.L+F.R)/2,F.B+12,'판 수 →',MUT,'11px Noto Sans KR','center');
+  const draw=(o,col,lw)=>{ ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.beginPath(); o.t.forEach((t,i)=>{ const X=F.X(t), Y=F.Y(o.x[i]); i?ctx.lineTo(X,Y):ctx.moveTo(X,Y); }); ctx.stroke(); };
+  const nP=T2.paths.length;
+  T2.paths.forEach((o,i)=>{ const last=i===nP-1&&!T2.live; draw(o,last?INK:(o.win?'rgba(47,143,91,.28)':'rgba(194,59,59,.22)'),last?2.2:1.1); });
+  if(T2.live){ const L=T2.live, st=Math.max(1,Math.ceil(L.i/600)), t=[], x=[]; for(let i=0;i<=L.i;i+=st){ t.push(i); x.push(L.a[i]); } t.push(L.i); x.push(L.a[L.i]); draw({t,x},INK,2.2); dot(ctx,F.X(L.i),F.Y(L.a[L.i]),5,ON,'#fff'); }
+  else if(nP){ const o=T2.paths[nP-1]; dot(ctx,F.X(o.len),F.Y(o.x[o.x.length-1]),5,o.win?OK:ON,'#fff'); }
+  const fair=Math.abs(p-0.5)<1e-9, r=q/p;
+  $('calc2').innerHTML=fair?
+    `<div class="row"><span class="lbl">공정한 동전</span>p = q = ${FR(1,2)} &nbsp;→&nbsp; P(${m}, ${N}) = ${FR('m','N')} = ${FR(m,N)} = <span class="hi">${f(th,4)}</span></div>`:
+    `<div class="row"><span class="lbl">비율</span>r = ${FR('q','p')} = ${FR(q.toFixed(2),p.toFixed(2))} ≈ ${f(r,4)}</div>`+
+    `<div class="row"><span class="lbl">공식</span>P(${m}, ${N}) = ${FR('1 − r<sup>'+m+'</sup>','1 − r<sup>'+N+'</sup>')} = ${FR(f(1-Math.pow(r,m),4),f(1-Math.pow(r,N),4))} = <span class="hi">${f(th,4)}</span></div>`+
+    `<div class="row"><span class="lbl">파산</span>1 − P(${m}, ${N}) = ${f(1-th,4)}</div>`;
+  const ex=T2.trials?T2.wins/T2.trials:0;
+  $('cmp2').innerHTML=`<div class="r"><span>이론</span><span class="t"><i style="width:${th*100}%;background:${POS}"></i></span><span class="v">${pc(th)}</span></div>`+
+    `<div class="r"><span>실험</span><span class="t"><i style="width:${ex*100}%;background:${ON}"></i></span><span class="v">${T2.trials?pc(ex):'–'}</span></div>`;
+  const st=$('s2');
+  if(!T2.trials){ st.className='status'; st.innerHTML=T2.live?'동전을 던지는 중…':`버튼을 눌러 실제로 걸어 보세요. 이론대로라면 ${m}원으로 ${N}원을 만들 확률은 <b>${pc(th)}</b>예요.`; }
+  else { const se=Math.sqrt(th*(1-th)/T2.trials); st.className=T2.trials>=100?'status good':'status';
+    st.innerHTML=`${T2.trials.toLocaleString()}번 중 <b>${T2.wins.toLocaleString()}번</b> 목표에 닿았어요(${pc(ex)}). 이론값 ${pc(th)}. `+
+      (T2.trials<100?'아직 횟수가 적어 들쭉날쭉해요. 100번씩 더 해 보세요.':Math.abs(ex-th)<=2.5*se+1e-9?'횟수가 늘수록 실험값이 이론값에 가까워져요(큰수의 법칙).':'이론값과 조금 떨어져 있지만, 더 해 보면 가까워져요.'); }
+}
+
+// ================= TAB 3 =================
+const T3={p:0.47,N:10,k:5};
+$('r3p').oninput=function(){ T3.p=+this.value/100; draw3(); };
+$('r3N').oninput=function(){ T3.N=+this.value; T3.k=clamp(T3.k,1,T3.N-1); draw3(); };
+$('c3').addEventListener('pointerdown',e=>{ const r=$('c3').getBoundingClientRect(), W=r.width, L=40, R=W-PAD; const k=Math.round((e.clientX-r.left-L)/(R-L)*(T3.N+1)-0.5); T3.k=clamp(k,1,T3.N-1); draw3(); });
+function draw3(){
+  const {p,N}=T3, q=1-p, k=T3.k, r=q/p, P=Array.from({length:N+1},(_,i)=>PW(i,N,p));
+  $('l3p').textContent=p.toFixed(2)+' (r = '+f(r,3)+')'; $('l3N').textContent=N+'원'; $('r3N').value=N; $('r3p').value=Math.round(p*100);
+  const {ctx,W,H}=fit($('c3'),0.6), F=frame(ctx,W,H,[-0.5,N+0.5],[0,1],{L:40,B:26});
+  [0,0.5,1].forEach(y=>txt(ctx,F.L-6,F.Y(y),String(y),MUT,'11px Times New Roman','right'));
+  const bw=(F.X(1)-F.X(0))*0.7;
+  for(let i=0;i<=N;i++){ const x=F.X(i)-bw/2, prev=i?P[i-1]:0;
+    ctx.fillStyle=i===k?'rgba(106,79,179,.5)':'rgba(106,79,179,.22)'; ctx.fillRect(x,F.Y(prev),bw,F.B-F.Y(prev));
+    if(i>0){ ctx.fillStyle=ON; ctx.fillRect(x,F.Y(P[i]),bw,F.Y(prev)-F.Y(P[i])); }
+    if(N<=12||i%2===0||i===k) txt(ctx,F.X(i),F.B+12,String(i),i===k?INK:MUT,(i===k?'700 ':'')+'11px Times New Roman','center'); }
+  ctx.strokeStyle='#8a8378'; ctx.setLineDash([5,4]); ctx.lineWidth=1.4; ctx.beginPath(); ctx.moveTo(F.X(0),F.Y(0)); ctx.lineTo(F.X(N),F.Y(1)); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle=INK; ctx.lineWidth=2; ctx.strokeRect(F.X(k)-bw/2-2,F.Y(P[k])-2,bw+4,F.B-F.Y(P[k])+2);
+  [k-1,k+1].forEach(j=>dot(ctx,F.X(j),F.Y(P[j]),4,'#fff',INK));
+  txt(ctx,F.R,F.T+4,'k (가진 돈) →',MUT,'11px Noto Sans KR','right');
+  const lhs=p*P[k+1]+q*P[k-1], d1=P[k]-P[k-1], d2=P[k+1]-P[k];
+  $('calc3').innerHTML=
+    `<div class="row"><span class="lbl">선택한 칸</span>P<sub>${k}</sub> = <span class="hi">${f(P[k],4)}</span></div>`+
+    `<div class="row"><span class="lbl">식 확인</span>p · P<sub>${k+1}</sub> + q · P<sub>${k-1}</sub> = ${p.toFixed(2)} × ${f(P[k+1],4)} + ${q.toFixed(2)} × ${f(P[k-1],4)} = <span class="okc">${f(lhs,4)}</span> ✓</div>`+
+    `<div class="row sep"><span class="lbl">계단 높이</span>d<sub>${k}</sub> = ${f(d1,4)}, &nbsp;d<sub>${k+1}</sub> = ${f(d2,4)}</div>`+
+    `<div class="row"><span class="lbl">비</span>d<sub>${k+1}</sub> ÷ d<sub>${k}</sub> = ${f(d2/d1,4)} = ${FR('q','p')} = r</div>`;
+  const st=$('s3');
+  if(Math.abs(p-0.5)<1e-9){ st.className='status good'; st.innerHTML=`p = q이면 r = 1이라 계단 높이가 모두 ${FR(1,N)}로 같아요. 막대 끝이 점선 k ÷ N에 딱 붙어요.`; }
+  else if(p<0.5){ st.className='status bad'; st.innerHTML=`r = ${f(r,3)} &gt; 1: 오른쪽으로 갈수록 계단이 r배씩 높아져요. 첫 계단은 ${f(P[1],4)}로 아주 낮고, 마지막 계단 하나가 ${f(1-P[N-1],3)}나 돼요. 가운데 ${Math.floor(N/2)}원에서도 확률은 ${f(P[Math.floor(N/2)],3)}에 그쳐요.`; }
+  else { st.className='status good'; st.innerHTML=`r = ${f(r,3)} &lt; 1: 계단이 오른쪽으로 갈수록 낮아져요. 처음 몇 계단에서 확률이 크게 올라가서, 가운데 ${Math.floor(N/2)}원에서 이미 ${f(P[Math.floor(N/2)],3)}이에요.`; }
+}
+
+
+// ---- 단계별 유도 (p = 1/3, N = 4) ----
+const S3={s:1,n:8,seen:1};
+const PS=[0,1/15,3/15,7/15,1], DS=['','d₁','2d₁','4d₁','8d₁'], CS=['','d₁','3d₁','7d₁','15d₁'], FS=[['0',''],['1','15'],['1','5'],['7','15'],['1','']];
+function ftx(ctx,x,y,a,b,col,sz){ ctx.font=`700 ${sz}px Times New Roman`; ctx.fillStyle=col; ctx.textAlign='center'; ctx.textBaseline='middle';
+  if(!b){ ctx.fillText(a,x,y); ctx.textAlign='left'; ctx.textBaseline='alphabetic'; return; }
+  const w=Math.max(ctx.measureText(a).width,ctx.measureText(b).width)+4; ctx.fillText(a,x,y-sz*0.62); ctx.fillText(b,x,y+sz*0.62);
+  ctx.strokeStyle=col; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(x-w/2,y); ctx.lineTo(x+w/2,y); ctx.stroke(); ctx.textAlign='left'; ctx.textBaseline='alphabetic'; }
+function arrow(ctx,x0,y0,x1,y1,cy,col,label){ ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=1.8; ctx.beginPath(); ctx.moveTo(x0,y0); ctx.quadraticCurveTo((x0+x1)/2,cy,x1,y1); ctx.stroke();
+  const ang=Math.atan2(y1-cy,x1-(x0+x1)/2); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x1-9*Math.cos(ang-0.4),y1-9*Math.sin(ang-0.4)); ctx.lineTo(x1-9*Math.cos(ang+0.4),y1-9*Math.sin(ang+0.4)); ctx.closePath(); ctx.fill();
+  txt(ctx,(x0+x1)/2,(y0+y1)/4+cy/2-14,label,col,'600 12px Noto Sans KR','center'); }
+function draw3s(){
+  const s=S3.s, {ctx,W,H}=fit($('c3s'),0.56), F=frame(ctx,W,H,[-0.5,4.5],[0,1],{L:40,B:26,T:30});
+  [0,1].forEach(y=>txt(ctx,F.L-6,F.Y(y),String(y),MUT,'11px Times New Roman','right'));
+  for(let k=0;k<=4;k++) txt(ctx,F.X(k),F.B+12,k+'원',MUT,'11px Noto Sans KR','center');
+  const slot=F.X(1)-F.X(0), bw=slot*0.42, known=k=>k===0||k===4||s>=7, small=W<480;
+  for(let k=1;k<=4;k++){ const x=F.X(k)-bw/2, top=F.Y(PS[k]), bot=F.B;
+    if(known(k)){ ctx.fillStyle='rgba(106,79,179,.22)'; ctx.fillRect(x,top,bw,bot-top); }
+    else { ctx.fillStyle='rgba(106,79,179,.07)'; ctx.fillRect(x,top,bw,bot-top); ctx.strokeStyle='rgba(106,79,179,.55)'; ctx.setLineDash([4,3]); ctx.lineWidth=1.2; ctx.strokeRect(x,top,bw,bot-top); ctx.setLineDash([]); }
+    if(s===3&&k===2){ ctx.fillStyle='rgba(106,79,179,.45)'; ctx.fillRect(x,top,bw/3,bot-top); ctx.fillStyle='rgba(47,93,158,.35)'; ctx.fillRect(x+bw/3,top,bw*2/3,bot-top);
+      txt(ctx,x+bw/6,bot-12,'p',POS,'italic 700 13px Times New Roman','center'); txt(ctx,x+bw*2/3,bot-12,'q',OFF,'italic 700 13px Times New Roman','center'); }
+    if(s>=5){ const y0=F.Y(PS[k-1]); ctx.fillStyle=ON; ctx.fillRect(x,top,bw,Math.max(1.5,y0-top)); txt(ctx,x+bw+4,(top+y0)/2,DS[k],ON,'700 12px Times New Roman'); }
+    if(s===4&&(k===2||k===3)){ const y0=F.Y(PS[k-1]); ctx.fillStyle=k===3?ON:OFF; ctx.fillRect(x,top,bw,Math.max(2,y0-top)); txt(ctx,x+bw+4,(top+y0)/2,k===3?(small?'위×p':'위 계단 × p'):(small?'아래×q':'아래 계단 × q'),k===3?ON:OFF,'600 11px Noto Sans KR'); }
+    // 위쪽 라벨
+    const ly=top-12;
+    if(k===2&&s===2) txt(ctx,F.X(k),F.B-12,'P₂ ?',INK,'700 12px Times New Roman','center');
+    else if(k<4&&s<=4) txt(ctx,F.X(k),ly,'P'+'₀₁₂₃₄'[k]+' ?',POS,'700 13px Times New Roman','center');
+    else if(s===6&&k>=1) txt(ctx,F.X(k),ly,CS[k],INK,'700 13px Times New Roman','center');
+    else if(s===7&&k===4) txt(ctx,F.X(k),ly,'15d₁ = 1',INK,'700 13px Times New Roman','center');
+    else if(s>=8&&k<4) ftx(ctx,F.X(k),top-20,FS[k][0],FS[k][1],INK,12);
+  }
+  if(s<=5||s===8) txt(ctx,F.X(4),F.Y(1)-12,'P₄ = 1',INK,'700 13px Times New Roman','center');
+  txt(ctx,F.X(0),F.Y(0)-10,'P₀ = 0',INK,'700 12px Times New Roman','center');
+  if(s===2||s===3){ ctx.strokeStyle=INK; ctx.lineWidth=2; ctx.strokeRect(F.X(2)-bw/2-2,F.Y(PS[2])-2,bw+4,F.B-F.Y(PS[2])+2); }
+  if(s===2){ const y2=F.Y(PS[2])-4; arrow(ctx,F.X(2)+bw/2-2,y2,F.X(3),F.Y(PS[3])-24,F.T+6,OK,'이김 p'); arrow(ctx,F.X(2)-bw/2+2,y2,F.X(1),F.Y(PS[1])-24,F.T+26,ON,'짐 q'); }
+  if(s===7){ ctx.strokeStyle=INK; ctx.lineWidth=1; ctx.beginPath(); const xr=F.X(4)+bw/2+28; ctx.moveTo(xr,F.Y(1)); ctx.lineTo(xr,F.B); ctx.stroke(); }
+}
+function setStep(n){ S3.s=clamp(n,1,S3.n); S3.seen=Math.max(S3.seen,S3.s);
+  document.querySelectorAll('.stp').forEach(el=>el.classList.toggle('on',+el.dataset.s===S3.s));
+  $('sd3').querySelectorAll('button').forEach((b,i)=>{ b.classList.toggle('on',i+1===S3.s); b.classList.toggle('done',i+1<=S3.seen&&i+1!==S3.s); });
+  $('b3prev').disabled=S3.s===1; $('b3next').disabled=S3.s===S3.n; $('sc3').textContent=S3.s+' / '+S3.n; draw3s(); }
+$('sd3').innerHTML=Array.from({length:S3.n},(_,i)=>`<button aria-label="${i+1}단계">${i+1}</button>`).join('');
+$('sd3').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setStep([...$('sd3').children].indexOf(b)+1); });
+$('b3prev').onclick=()=>setStep(S3.s-1);
+$('b3next').onclick=()=>{ setStep(S3.s+1); $('sd3').scrollIntoView({block:'start',behavior:RM?'auto':'smooth'}); };
+
+// ================= TAB 4 =================
+const T4={p:0.47,m:50};
+const PRE4=[{p:0.5,l:'공정한 동전'},{p:0.47,l:'손 쓴 동전'},{p:18/38,l:'룰렛'},{p:0.495,l:'블랙잭'},{p:0.51,l:'카드 기억'},{p:0.53,l:'유리한 동전'}];
+const pStr=p=>Math.abs(p-18/38)<1e-9?'18 ÷ 38':String(+p.toFixed(3));
+const on4=presetBind('pre4',PRE4,q=>q.l,q=>{ T4.p=q.p; draw4(); },q=>Math.abs(q.p-T4.p)<1e-9);
+$('r4p').oninput=function(){ T4.p=+this.value/1000; draw4(); };
+$('r4m').oninput=function(){ T4.m=+this.value; draw4(); };
+$('tb4').addEventListener('click',e=>{ const tr=e.target.closest('tr[data-i]'); if(tr){ T4.p=PRE4[+tr.dataset.i].p; draw4(); } });
+function draw4(){
+  const {p,m}=T4, q=1-p, r=q/p, rm=Math.pow(r,m), v=PW(m,2*m,p);
+  $('r4p').value=Math.round(p*1000); $('r4m').value=m; on4();
+  $('l4p').textContent=(Math.abs(p-18/38)<1e-9?'0.4737':p.toFixed(3))+' (q = '+q.toFixed(3)+')'; $('l4m').textContent=m+'원 → '+(2*m)+'원';
+  const {ctx,W,H}=fit($('c4'),0.58), F=frame(ctx,W,H,[0,100],[0,1],{L:40,B:26});
+  [0,0.5,1].forEach(y=>txt(ctx,F.L-6,F.Y(y),(y*100)+'%',MUT,'11px Times New Roman','right'));
+  [1,25,50,75,100].forEach(x=>txt(ctx,F.X(x),F.B+12,x+'원',MUT,'11px Noto Sans KR','center'));
+  hline(ctx,F,0.5,'#bdb5a8',[3,4]);
+  const ln=(pp,col,dash,lw)=>{ ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.setLineDash(dash||[]); ctx.beginPath(); for(let x=1;x<=100;x++){ const X=F.X(x), Y=F.Y(PW(x,2*x,pp)); x>1?ctx.lineTo(X,Y):ctx.moveTo(X,Y); } ctx.stroke(); ctx.setLineDash([]); };
+  if(Math.abs(p-0.5)>1e-9) ln(q,OFF,[6,4],1.8);
+  ln(p,ON,null,2.6);
+  ctx.strokeStyle='rgba(31,35,40,.4)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(F.X(m),F.T); ctx.lineTo(F.X(m),F.B); ctx.stroke();
+  dot(ctx,F.X(m),F.Y(v),5.5,ON,'#fff');
+  txt(ctx,F.R,F.T+4,'처음 판돈 m →',MUT,'11px Noto Sans KR','right');
+  $('calc4').innerHTML=(Math.abs(p-0.5)<1e-9?
+    `<div class="row"><span class="lbl">공정한 동전</span>r = 1 &nbsp;→&nbsp; P(${m}, ${2*m}) = ${FR(m,2*m)} = <span class="hi">0.5</span></div>`:
+    `<div class="row"><span class="lbl">비율</span>r = ${FR(q.toFixed(3),p.toFixed(3))} ≈ ${f(r,4)}</div>`+
+    `<div class="row"><span class="lbl">r<sup>m</sup></span>${f(r,4)}<sup>${m}</sup> ≈ ${rm>=1000?Math.round(rm).toLocaleString():f(rm,4)}</div>`+
+    `<div class="row"><span class="lbl">배로 만들기</span>P(${m}, ${2*m}) = ${FR(1,'r<sup>'+m+'</sup> + 1')} ≈ <span class="${v<0.5?'warn':'okc'}">${f(v,4)}</span> &nbsp;<span class="txt">(${pc(v)})</span></div>`)+
+    `<div class="row"><span class="lbl">파산</span>${pc(1-v)}</div>`;
+  const st=$('s4');
+  if(Math.abs(p-0.5)<1e-9){ st.className='status'; st.innerHTML='공정한 동전이면 판돈 크기와 상관없이 언제나 반반이에요. 곡선이 0.5에 납작하게 붙어 있어요.'; }
+  else if(p<0.5){ st.className='status bad'; st.innerHTML=`한 판에 겨우 ${((0.5-p)*100).toFixed(1)}%p 불리할 뿐인데, ${m}원을 배로 만들 확률이 50%에서 <b>${pc(v)}</b>로 떨어져요. 판돈 m을 키울수록 곡선이 0으로 빨려 들어가요.`; }
+  else { st.className='status good'; st.innerHTML=`한 판에 겨우 ${((p-0.5)*100).toFixed(1)}%p 유리할 뿐인데, ${m}원을 배로 만들 확률이 <b>${pc(v)}</b>예요. 판돈이 충분하면 운이 엄청나게 나쁘지 않은 한 이겨요.`; }
+  $('tb4').innerHTML=PRE4.map((o,i)=>`<tr data-i="${i}" class="${Math.abs(o.p-p)<1e-9?'cur':''}" style="cursor:pointer"><td class="l">${o.l}</td><td>${pStr(o.p)}</td><td>${pc(PW(10,20,o.p))}</td><td>${pc(PW(50,100,o.p))}</td></tr>`).join('');
+}
+
+// ================= TAB 5 =================
+const T5={p:0.47,m:80}, N5=100, PX=[0.44,0.56];
+const PRE5=[{m:80,p:0.47,l:'체질 좋음 · 습관 나쁨'},{m:20,p:0.53,l:'체질 약함 · 습관 좋음'},{m:50,p:0.5,l:'반반'},{m:50,p:0.51,l:'조금만 신경 쓰기'}];
+const on5=presetBind('pre5',PRE5,q=>q.l,q=>{ T5.p=q.p; T5.m=q.m; draw5(); },q=>q.m===T5.m&&Math.abs(q.p-T5.p)<1e-9);
+$('r5p').oninput=function(){ T5.p=+this.value/1000; draw5(); };
+$('r5m').oninput=function(){ T5.m=+this.value; draw5(); };
+const G5={L:44,B:30,R:PAD,T:PAD};
+$('c5').addEventListener('pointerdown',e=>{ const r=$('c5').getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top, L=G5.L, R=r.width-G5.R, T=G5.T, B=r.height-G5.B;
+  if(x<L||x>R||y<T||y>B) return; T5.p=Math.round((PX[0]+(x-L)/(R-L)*(PX[1]-PX[0]))*1000)/1000; T5.m=clamp(Math.round(0.5+(B-y)/(B-T)*99),1,99); draw5(); });
+const lerp=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const colP=v=>{ const lo=[196,87,43], mid=[239,233,220], hi=[47,143,91], c=v<0.5?lerp(lo,mid,v*2):lerp(mid,hi,(v-0.5)*2); return `rgb(${c})`; };
+function draw5(){
+  const {p,m}=T5, v=PW(m,N5,p);
+  $('r5p').value=Math.round(p*1000); $('r5m').value=m; on5();
+  $('l5p').textContent=p.toFixed(3); $('l5m').textContent=m+'원 (목표 100원)';
+  const {ctx,W,H}=fit($('c5'),0.72), F=frame(ctx,W,H,[PX[0],PX[1]],[0.5,99.5],G5);
+  const nc=Math.max(30,Math.round((F.R-F.L)/7)), cw=(F.R-F.L)/nc, rh=(F.B-F.T)/99;
+  for(let i=0;i<nc;i++){ const pp=PX[0]+(i+0.5)/nc*(PX[1]-PX[0]); for(let mm=1;mm<=99;mm++){ ctx.fillStyle=colP(PW(mm,N5,pp)); ctx.fillRect(F.L+i*cw,F.Y(mm+0.5),cw+0.6,rh+0.6); } }
+  // P = 0.5 경계
+  ctx.strokeStyle=INK; ctx.lineWidth=1.6; ctx.setLineDash([5,4]); ctx.beginPath(); let pen=false;
+  for(let i=0;i<=120;i++){ const pp=PX[0]+i/120*(PX[1]-PX[0]); let mc=null; for(let mm=1;mm<=99;mm++){ const a=PW(mm-1,N5,pp), b=PW(mm,N5,pp); if(a<0.5&&b>=0.5){ mc=mm-1+(0.5-a)/(b-a); break; } }
+    if(mc===null){ pen=false; continue; } const X=F.X(pp), Y=F.Y(mc); pen?ctx.lineTo(X,Y):ctx.moveTo(X,Y); pen=true; }
+  ctx.stroke(); ctx.setLineDash([]);
+  [0.44,0.47,0.50,0.53,0.56].forEach(x=>txt(ctx,F.X(x),F.B+12,x.toFixed(2),MUT,'11px Times New Roman','center'));
+  [1,50,99].forEach(y=>txt(ctx,F.L-6,F.Y(y),String(y),MUT,'11px Times New Roman','right'));
+  txt(ctx,(F.L+F.R)/2,H-6,'매일의 동전 p (습관) →',MUT,'11px Noto Sans KR','center');
+  ctx.save(); ctx.translate(11,(F.T+F.B)/2); ctx.rotate(-Math.PI/2); txt(ctx,0,0,'타고난 m →',MUT,'11px Noto Sans KR','center'); ctx.restore();
+  const X=F.X(p), Y=F.Y(m); dot(ctx,X,Y,8,'rgba(255,255,255,.85)',INK); dot(ctx,X,Y,3,INK);
+  const vm=PW(Math.min(99,m+10),N5,p), vp=PW(m,N5,Math.min(0.99,p+0.01));
+  $('calc5').innerHTML=
+    `<div class="row"><span class="lbl">지금</span>P(${m}, 100) &nbsp;(p = ${p.toFixed(3)}) = <span class="${v<0.5?'warn':'okc'}">${pc(v)}</span></div>`+
+    `<div class="row sep"><span class="lbl">m을 10 늘리면</span>P(${Math.min(99,m+10)}, 100) = ${pc(vm)} &nbsp;<span class="txt">(${vm>=v?'+':'−'}${(Math.abs(vm-v)*100).toFixed(1)}%p)</span></div>`+
+    `<div class="row"><span class="lbl">p를 0.01 올리면</span>P(${m}, 100) &nbsp;(p = ${(p+0.01).toFixed(3)}) = ${pc(vp)} &nbsp;<span class="txt">(+${((vp-v)*100).toFixed(1)}%p)</span></div>`;
+  const st=$('s5');
+  if(p<0.5&&m>=60){ st.className='status bad'; st.innerHTML=`출발점이 ${m}원으로 목표에 꽤 가까운데도 동전이 조금 불리하니 목표에 닿을 확률이 ${pc(v)}뿐이에요. 타고난 여유가 작은 불리함을 이기지 못해요.`; }
+  else if(p>0.5&&m<=40){ st.className='status good'; st.innerHTML=`출발점은 ${m}원으로 낮지만 동전이 조금 유리하니 목표에 닿을 확률이 ${pc(v)}예요. 매일의 작은 유리함이 출발점의 차이를 뒤집어요.`; }
+  else { st.className='status'; st.innerHTML=`같은 자리에서 m을 10 늘리면 ${(Math.abs(vm-v)*100).toFixed(1)}%p, p를 0.01 올리면 ${((vp-v)*100).toFixed(1)}%p 달라져요. 어느 쪽이 더 큰 차이를 만드는지 여러 점을 눌러 비교해 보세요.`; }
+}
+
+// ================= 탭 =================
+const DRAW={streak:draw1,walk:draw2,proof:()=>{ setStep(S3.s); draw3(); },edge:draw4,life:draw5,summary:()=>{}};
+let cur='streak';
+function show(t,scroll){
+  if(!DRAW[t]) t='streak'; cur=t;
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.id==='t-'+t));
+  document.querySelectorAll('#tabbar button').forEach(b=>{ const on=b.dataset.t===t; b.classList.toggle('on',on); if(on&&b.scrollIntoView) b.scrollIntoView({block:'nearest',inline:'center'}); });
+  if(location.hash!=='#'+t){ try{ history.replaceState(null,'','#'+t); }catch(_){ } }
+  DRAW[t]();
+  if(scroll) window.scrollTo({top:0,behavior:'smooth'});
+}
+$('tabbar').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) show(b.dataset.t,false); });
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go,true)));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
+let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>DRAW[cur](),80); });
+show(location.hash.slice(1)||'streak',false);
+}
+</script>
+</body>
+</html>

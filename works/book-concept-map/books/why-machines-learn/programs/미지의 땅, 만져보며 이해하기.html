@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>미지의 땅, 만져보며 이해하기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 홉필드 망·역전파·합성곱 신경망 자료와 같은 학습 노트 톤
+   IDEA: 책 옆에 펼쳐 두는 실험 노트, 이번엔 오차 곡선을 직접 그려 보는 모눈종이
+   PICTURE: 시계판, 덧셈표, 곡선 맞추기, 분류 경계, U자와 이중 하강 곡선
+   COLOUR/TYPE: 기존 자료와 동일 (보라 강조, Noto Sans/Serif KR)
+   LAYOUT: 720px 한 단, 상단 탭 */
+:root{color-scheme:light;--bg:#f7f4ee;--card:#fff;--ink:#1f2328;--muted:#5b6370;--line:#e4ded3;--on:#c4572b;--off:#2f5d9e;--accent:#6a4fb3;--neg:#c23b3b;--ok:#2f8f5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;line-height:1.75;font-size:16px;word-break:keep-all;overflow-x:clip}
+header{max-width:720px;margin:0 auto;padding:24px 16px 6px}
+.eyebrow{color:var(--accent);font-weight:700;font-size:.85rem}
+h1{font-family:'Noto Serif KR',serif;font-size:1.45rem;line-height:1.4;margin:.15em 0 .2em}
+.sub{color:var(--muted);font-size:.9rem;margin:0}
+.tabs{position:sticky;top:0;z-index:5;background:rgba(247,244,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:720px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.tabs .in::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border-radius:999px;padding:6px 13px;font-size:.88rem;background:#fff}
+.tabs button .n{color:var(--accent);font-weight:700;margin-right:4px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs button.on .n{color:#cdbcf5}
+main{max-width:720px;margin:0 auto;padding:6px 16px 80px}
+.tab{display:none}.tab.on{display:block}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;margin:14px 0}
+h2{font-family:'Noto Serif KR',serif;font-size:1.22rem;line-height:1.45;margin:0 0 .5em}
+h3{font-size:1.02rem;margin:1.4em 0 .3em;color:var(--accent)}
+p{margin:.55em 0}
+ul,ol{padding-left:1.2em;margin:.35em 0}
+canvas{width:100%;display:block;border-radius:12px;background:#fbfaf7;border:1px solid var(--line);touch-action:none;margin-top:10px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#f3efe7;color:var(--ink);padding:7px 12px;border-radius:10px;cursor:pointer;min-height:40px}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:6px}
+.seg button{flex:1;border:0;border-radius:0;background:#f3efe7;font-size:.85rem;padding:8px 2px;min-width:0}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:#fff}
+.seglabel{font-size:.85rem;color:var(--muted);margin:12px 0 0}
+.slider{margin:10px 0 2px}
+.slider label{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);gap:8px}
+.slider label b{color:var(--ink);font-weight:500;white-space:nowrap;font-family:'Times New Roman',serif;font-size:1.05rem}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.status{font-size:.93rem;padding:10px 12px;border-radius:10px;background:#f3efe7;margin-top:10px;line-height:1.7}
+.status.good{background:#e6f2ea;color:#1f5a38}
+.status.bad{background:#f8e5e3;color:#8e2a2a}
+.key{background:#f1ecfa;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0 4px}
+.note{background:#eef3f9;border-radius:10px;padding:8px 12px;font-size:.88rem;color:#2c4a6e;margin:10px 0}
+.m{font-family:'Times New Roman',Times,serif;font-style:italic;white-space:nowrap;font-size:1.06em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.9em;font-style:normal}
+.frac>span:first-child{border-bottom:1.3px solid currentColor;padding:0 .25em}
+.eq{display:block;white-space:nowrap;text-align:center;margin:.7em 0;font-family:'Times New Roman',Times,serif;font-size:1.12rem;overflow-x:auto;padding:2px 0}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fdfcf9}
+summary{cursor:pointer;font-weight:500;font-size:.95rem}
+details.think{border-color:#efd8ad;background:#fff8ea}
+details.think summary{color:#8a5a12}
+details.think summary b{color:#b5731b;margin-right:4px}
+.small{font-size:.86rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:6px 6px;text-align:center}
+th{background:#f3efe7;font-weight:500}
+td.l{text-align:left}
+.navrow{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
+.navrow button{background:#fff}
+.flow{display:flex;flex-direction:column;gap:6px;margin:.6em 0}
+.flow div{background:#f3efe7;border-radius:10px;padding:8px 12px;font-size:.93rem}
+.flow div b{color:var(--accent)}
+.chain{display:flex;flex-direction:column;gap:0;margin:.8em 0}
+.chain .node{background:#fff;border:1.5px solid var(--accent);border-radius:12px;padding:8px 12px;font-size:.92rem}
+.chain .node b{color:var(--accent)}
+.chain .arr{text-align:center;color:var(--muted);font-size:.82rem;padding:3px 0;line-height:1.4}
+.calc{background:#fbfaf7;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-family:'Times New Roman',Times,serif;font-size:1.02rem;line-height:2.1;overflow-x:auto}
+.calc .row{white-space:normal;line-height:1.7;margin:5px 0}
+.calc .row.sep{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.calc .lbl{display:inline-block;min-width:5.6em;color:var(--muted);font-family:'Noto Sans KR',sans-serif;font-size:.8rem}
+.calc .hi{color:var(--accent);font-weight:700}
+.calc .warn{color:var(--neg);font-weight:700}
+.calc .okc{color:var(--ok);font-weight:700}
+.calc .txt{font-family:'Noto Sans KR',sans-serif;font-size:.86rem;white-space:normal}
+.story{background:#fbfaf7;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:.93rem;margin:10px 0}
+.story b{color:var(--on)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{font-size:.85rem;padding:6px 10px;min-height:38px;background:#fff}
+.presets button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.legend i.d{border-top-style:dashed}
+.legend i.dot{width:10px;height:10px;border:0;border-radius:50%}
+.erows{margin-top:10px}
+.erow{display:grid;grid-template-columns:2.6em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:.85rem;margin:2px 0;cursor:pointer}
+.erow .d{font-family:'Times New Roman',serif;text-align:center}
+.erow .t{position:relative;height:9px;background:#f3efe7;border-radius:4px;overflow:hidden;margin:1px 0}
+.erow .t i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.erow .t.tr i{background:#cdbcf5}.erow .t.te i{background:var(--on)}
+.erow .v{font-family:'Times New Roman',serif;text-align:right;white-space:nowrap;line-height:1.2;font-size:.82rem}
+.erow.cur{background:#f1ecfa;border-radius:6px}
+.erow.best .d{color:var(--ok);font-weight:700}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">미지의 땅 · 391–399, 414쪽</div>
+  <h1>미지의 땅, 만져보며 이해하기</h1>
+  <p class="sub">모듈로 97과 그로킹 → 과적합 → 분류의 골디락스 → 편향–분산 상충관계 → 이중 하강</p>
+</header>
+
+<nav class="tabs"><div class="in" id="tabbar">
+  <button data-t="grok"><span class="n">1</span>그로킹</button>
+  <button data-t="fit"><span class="n">2</span>과적합</button>
+  <button data-t="cls"><span class="n">3</span>분류와 골디락스</button>
+  <button data-t="bv"><span class="n">4</span>편향–분산</button>
+  <button data-t="dd"><span class="n">5</span>이중 하강</button>
+  <button data-t="summary"><span class="n">6</span>정리</button>
+</div></nav>
+
+<main>
+<!-- ============ TAB 1 ============ -->
+<div class="tab" id="t-grok">
+<section>
+  <h2>시계판 위의 덧셈: 모듈로 97</h2>
+  <div class="story">2020년 무렵 오픈AI 연구진이 작은 신경망에게 <b>모듈로 97 덧셈</b>을 가르치고 있었어요. 그런데 한 연구원이 휴가를 떠나며 훈련을 끄는 걸 깜박했고, 돌아와 보니 신경망이 답을 외운 수준을 넘어 <b>덧셈의 규칙 자체</b>를 익힌 것처럼 보였어요. 연구진은 이 현상을 하인라인의 소설 『낯선 땅 이방인』에서 따온 말로 <b>그로킹</b>(grokking)이라 불렀어요(391–392쪽).</div>
+  <p>모듈로 97 덧셈의 답은 언제나 0부터 96 사이예요. 96을 넘으면 시계 바늘처럼 처음으로 돌아가요.</p>
+  <span class="eq">합 = <i>x</i> + (97의 배수), &nbsp;0 ≤ <i>x</i> ≤ 96</span><span class="eq">⇒&nbsp; 합<sub>mod 97</sub> = <i>x</i></span>
+  <div class="presets" id="pre1"></div>
+  <div class="slider"><label><span>첫째 수 a</span><b id="l1a"></b></label><input type="range" id="r1a" min="0" max="96" value="40"></div>
+  <div class="slider"><label><span>둘째 수 b</span><b id="l1b"></b></label><input type="range" id="r1b" min="0" max="96" value="59"></div>
+  <canvas id="c1"></canvas>
+  <div class="legend"><span><i style="border-color:#6a4fb3"></i>0에서 a까지</span><span><i style="border-color:#c4572b"></i>a에서 b만큼 더 돌기</span></div>
+  <div class="calc" id="calc1"></div>
+</section>
+
+<section>
+  <h2>답을 외운 모형과 규칙을 익힌 모형</h2>
+  <p>가능한 문제는 97 × 97 = <b>9,409개</b>예요. 아래 표는 세로가 <span class="m">a</span>, 가로가 <span class="m">b</span>이고, 칸의 색이 답 <span class="m">(a + b) mod 97</span>이에요. 신경망은 이 가운데 일부만 훈련 데이터로 보고, 나머지 칸이 시험 문제가 돼요.</p>
+  <div class="slider"><label><span>훈련에 쓴 칸의 비율</span><b id="l1f"></b></label><input type="range" id="r1f" min="20" max="90" step="5" value="50"></div>
+  <p class="seglabel">어떤 표를 볼까요?</p>
+  <div class="seg" id="mode1"><button data-v="all">정답표</button><button data-v="memo" class="on">외운 모형</button><button data-v="grok">그로킹한 모형</button></div>
+  <canvas id="c1t"></canvas>
+  <p class="small">칸을 누르면 그 문제를 자세히 보여 줘요. 회색 칸 = 훈련 때 한 번도 못 본 문제.</p>
+  <div class="calc" id="calc1t"></div>
+  <div class="status" id="s1t"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>표의 절반만 보고 나머지 절반을 맞힐 수 있는 이유는?</summary>
+    <p>정답표의 <b>대각선 줄무늬</b>를 보세요. <span class="m">a</span>가 1 늘고 <span class="m">b</span>가 1 줄면 합은 그대로라 색도 같아요. 9,409칸이 제멋대로가 아니라 규칙 <b>하나</b>로 만들어진 표예요. 외운 모형은 9,409칸 중 본 칸만 알지만, 규칙을 알아낸 모형은 처음 보는 칸도 채워요. 이것이 ‘일반화’예요.</p>
+  </details>
+</section>
+
+<section>
+  <h2>그로킹은 어떤 모습으로 나타날까</h2>
+  <p class="small">아래는 정확도가 변하는 <b>모양만</b> 그린 개념 그림이에요(로그 눈금). 실제 수치는 파워 외의 2022년 논문 「Grokking」에 있어요.</p>
+  <canvas id="c1g"></canvas>
+  <div class="legend"><span><i class="d" style="border-color:#6a4fb3"></i>훈련 정확도</span><span><i style="border-color:#c4572b"></i>시험 정확도</span><span><i class="d" style="border-color:#bdb5a8"></i>찍기 수준 <span class="frac"><span>1</span><span>97</span></span> ≈ 1%</span></div>
+  <div class="status" id="s1g"></div>
+  <div class="key"><b>이상한 점</b>: 표준 이론대로라면 훈련 정확도가 100%에 닿고 시험 정확도가 바닥이면 ‘과적합’, 거기서 멈춰야 해요. 그런데 훨씬 더 오래 훈련하자 시험 정확도가 뒤늦게 치솟았어요. 논문은 훈련 데이터 비율이 작을수록 이 도약이 더 늦게 온다고 보고했어요. 위 슬라이더로 비율을 바꿔 보세요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>(책 밖 이야기) 그로킹한 신경망 안에는 무엇이 들어 있었을까?</summary>
+    <p>2023년 닐 난다 등은 모듈로 113 덧셈을 그로킹한 작은 트랜스포머를 뜯어봤어요. 신경망은 수 <span class="m">a</span>를 위 시계판처럼 <b>원 위의 각</b> <span class="m">ωa</span>로 바꾸고(<span class="m">ω = 2πk ÷ 113</span>), <b>삼각함수 덧셈정리</b>로 두 각을 더하고 있었어요.</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">덧셈정리</span>cos ω(a + b) = cos ωa cos ωb − sin ωa sin ωb</div>
+      <div class="row"><span class="lbl">답 고르기</span>후보 c마다 cos ω(a + b − c)를 계산 → <span class="hi">c ≡ a + b</span>일 때 최대 1</div>
+    </div>
+    <p>시계판에서 ‘a만큼 돌고 b만큼 더 돌기’가 곧 각의 덧셈이고, 한 바퀴(97 또는 113)를 넘으면 처음으로 돌아오는 성질을 cos와 sin이 저절로 처리해 줘요. 사람이 알려 준 적 없는 방법이에요.</p>
+  </details>
+</section>
+<div class="navrow"><span></span><button data-go="fit">다음: 과적합 →</button></div>
+</div>
+
+<!-- ============ TAB 2 ============ -->
+<div class="tab" id="t-fit">
+<section>
+  <h2>의자를 외운 모형</h2>
+  <div class="story">파워의 예(393쪽): 훈련 데이터에는 다리 네 개짜리 <b>나무·금속 의자</b>(‘의자’)와 다리가 안 보이는 소파(‘의자 아님’)만 있어요. 시험 데이터에는 <b>플라스틱 의자</b>가 섞여 있어요. 매개변수가 아주 많은 모형은 ‘다리 넷’뿐 아니라 ‘나무나 금속’까지 외워서 플라스틱 의자를 놓칠 수 있어요. 불필요한 세부까지 학습했으니 <b>과적합</b>이에요.</div>
+  <p>같은 문제를 xy 평면에서 보면(394–396쪽): 훈련 데이터 점들을 보고 곡선을 찾아, <b>처음 보는</b> 점도 잘 맞히는 것이 목표예요. 모형의 복잡도는 다항식의 차수 <span class="m">d</span>로 조절해요. 매개변수(계수)는 <span class="m">d + 1</span>개예요.</p>
+  <p class="seglabel">참 관계</p>
+  <div class="seg" id="truth2"><button data-v="line" class="on">직선 + 잡음 (책)</button><button data-v="curve">곡선 + 잡음</button></div>
+  <div class="slider"><label><span>다항식 차수 d</span><b id="l2d"></b></label><input type="range" id="r2d" min="1" max="9" value="1"></div>
+  <canvas id="c2"></canvas>
+  <div class="legend"><span><i class="dot" style="background:#6a4fb3"></i>훈련 점 10개</span><span><i class="dot" style="background:#f0b79c"></i>시험 점</span><span><i class="d" style="border-color:#8a8378"></i>참 관계</span><span><i style="border-color:#c4572b"></i>모형</span></div>
+  <div class="controls"><button class="primary" id="b2new">새 훈련 데이터</button><button id="b2test">시험 점 보기</button><button id="b2ood">플라스틱 의자 (분포 밖)</button></div>
+  <div class="calc" id="calc2"></div>
+  <div class="status" id="s2"></div>
+  <p class="small">이 데이터에서 차수별 오차 (줄을 누르면 그 차수로 바뀌어요)</p>
+  <div class="erows" id="er2"></div>
+  <div class="legend"><span><i style="border-color:#cdbcf5"></i>훈련 오차</span><span><i style="border-color:#c4572b"></i>시험 오차</span><span style="color:#2f8f5b">초록 숫자 = 시험 오차 최소</span></div>
+  <div class="note">책은 직선 모형도 시험 데이터의 잡음 때문에 오류를 저지른다고 해요(395쪽). 정확히는, 참 관계가 직선이면 시험 오차는 잡음의 분산 <span class="m">σ² = 0.0625</span> 아래로는 <b>어떤 모형도</b> 내려갈 수 없어요. 직선 모형은 그 바닥에 거의 닿아요. ‘곡선 + 잡음’에서는 직선이 정말로 모자라요(미적합).</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>차수 9에서 훈련 오차가 정확히 0이 되는 이유는?</summary>
+    <p>9차 다항식의 계수는 10개, 점도 10개예요. ‘10개 점을 모두 지난다’는 조건은 미지수 10개짜리 일차 연립방정식이고, x좌표가 모두 다르면 해가 <b>딱 하나</b> 있어요(라그랑주 보간). 그래서 곡선이 잡음까지 그대로 따라가요. 책의 넷째 그래프가 이 상황이에요.</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>플라스틱 의자는 왜 ‘분포 밖’일까?</summary>
+    <p>훈련 데이터와 시험 데이터는 같은 기저 분포에서 뽑았다고 가정해요. 훈련 점이 없던 x 구간(오른쪽 끝 밖)에서 뽑은 시험 점은 그 가정을 깨요. 책도 괄호 속에서 이것이 논란거리라고 말해요(395쪽). 버튼을 눌러 보면 고차 다항식은 이 구간에서 엉뚱한 방향으로 날아가요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="grok">← 이전</button><button data-go="cls">다음: 분류와 골디락스 →</button></div>
+</div>
+
+<!-- ============ TAB 3 ============ -->
+<div class="tab" id="t-cls">
+<section>
+  <h2>생사를 가르는 분류 경계</h2>
+  <div class="story">마취 중인 환자의 EEG를 2초 간격으로 잘라 주성분 분석(6장)을 하면, 의식이 있을 때와 없을 때의 점이 두 군집을 이뤄요. 새 EEG 신호로 <b>의식 상태를 예측</b>해야 마취제 양을 정할 수 있어요. 예측이 틀리면 심각한 결과가 생기죠. 연구진은 환자 10명 중 <b>7명</b>의 데이터로 훈련하고 <b>3명</b>의 데이터로 시험했어요(396–397쪽).</div>
+  <p class="small">아래 점은 책 그림을 흉내 낸 가상 데이터예요. 두 군집이 겹치니 어떤 직선도 훈련 오류를 0으로 만들 수 없어요.</p>
+  <p class="seglabel">모형</p>
+  <div class="seg" id="model3"><button data-v="knn" class="on">k-최근접 이웃</button><button data-v="lin">직선 경계</button></div>
+  <div class="slider" id="ks3"><label><span>이웃 수 k (작을수록 복잡)</span><b id="l3k"></b></label><input type="range" id="r3k" min="1" max="79" step="2" value="15"></div>
+  <canvas id="c3"></canvas>
+  <div class="legend"><span><i class="dot" style="background:#2f5d9e"></i>의식 있음</span><span><span style="color:#c4572b">▲</span> 의식 없음</span><span>속 빈 모양 = 시험 데이터</span></div>
+  <div class="controls"><button id="b3test">시험 데이터 보기</button><button id="b3new">새 데이터</button></div>
+  <div class="calc" id="calc3"></div>
+  <div class="status" id="s3"></div>
+  <h3>복잡도에 따른 오류율</h3>
+  <canvas id="c3e"></canvas>
+  <div class="legend"><span><i class="d" style="border-color:#6a4fb3"></i>훈련 오류율</span><span><i style="border-color:#c4572b"></i>시험 오류율</span><span><i class="d" style="border-color:#2f8f5b"></i>직선 경계의 시험 오류율</span></div>
+  <div class="key"><b>골디락스 원칙</b>: 모형이 너무 단순하면 경계가 실제 모양을 못 따라가 훈련 오류도 시험 오류도 높아요. 너무 복잡하면(k = 1) 훈련 데이터의 사소한 편차까지 추적해서 훈련은 완벽, 시험은 엉망이에요. 그 사이 어딘가, <b>너무 뜨겁지도 차갑지도 않은</b> 곳을 찾아야 해요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>k = 1이면 훈련 오류율이 왜 정확히 0일까?</summary>
+    <p>훈련 점 하나를 분류할 때 가장 가까운 이웃은 <b>자기 자신</b>(거리 0)이에요. 그러니 늘 자기 라벨을 그대로 답해요. 훈련 오류 0은 실력이 아니라 ‘답지를 보고 푼’ 결과예요.</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>왜 2초 간격 데이터를 무작위로 나누지 않고 환자 단위로 7명, 3명을 나눴을까?</summary>
+    <p>(책의 설명은 아니고 덧붙이는 생각) 같은 환자의 연속된 2초 조각들은 서로 아주 닮았어요. 무작위로 나누면 시험 조각의 ‘쌍둥이’가 훈련에 들어가 시험이 너무 쉬워져요. 실제로 쓸 때 만나는 건 <b>처음 보는 환자</b>이니, 시험도 처음 보는 환자로 해야 정직해요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="fit">← 이전</button><button data-go="bv">다음: 편향–분산 →</button></div>
+</div>
+
+<!-- ============ TAB 4 ============ -->
+<div class="tab" id="t-bv">
+<section>
+  <h2>기계 학습에서 가장 유명한 곡선</h2>
+  <p>책 399쪽 그래프예요. x축은 <b>가설 부류의 용량</b>: 모형이 표현할 수 있는 함수들의 집합(예: <span class="m">d</span>차 이하 다항식 전체)이 얼마나 큰지예요. 매개변수가 적으면 낮고, 많으면 높아요. y축은 훈련 중이나 시험 중에 오류를 저지를 <b>위험</b>이에요.</p>
+  <p>책의 그림을 실제로 만들어 봐요. 곡선 + 잡음 데이터(점 12개)를 <b>300번</b> 새로 뽑아 매번 <span class="m">d</span>차 다항식을 맞추고, 그 300개 곡선이 어떻게 흩어지는지 봐요.</p>
+  <div class="slider"><label><span>다항식 차수 d (용량)</span><b id="l4d"></b></label><input type="range" id="r4d" min="0" max="9" value="1"></div>
+  <canvas id="c4"></canvas>
+  <div class="legend"><span><i style="border-color:rgba(106,79,179,.35)"></i>데이터마다 맞춘 곡선 20개</span><span><i style="border-color:#6a4fb3"></i>300개 곡선의 평균</span><span><i class="d" style="border-color:#1f2328"></i>참 곡선</span></div>
+  <div class="calc" id="calc4"></div>
+  <canvas id="c4u"></canvas>
+  <div class="legend"><span><i style="border-color:#c4572b"></i>시험 위험</span><span><i class="d" style="border-color:#6a4fb3"></i>훈련 위험</span><span><i style="border-color:#2f5d9e"></i>편향²</span><span><i style="border-color:#2f8f5b"></i>분산</span></div>
+  <div class="status" id="s4"></div>
+  <div class="key"><b>편향–분산 분해</b>. 입력 <span class="m">x</span>에서 참값 <span class="m">f(x)</span>, 잡음 분산 <span class="m">σ²</span>, 데이터마다 달라지는 모형의 예측 <span class="m">ĝ(x)</span>에 대해
+    <span class="eq">E[(Y − ĝ(x))²] = (f(x) − E[ĝ(x)])² + V(ĝ(x)) + σ²</span>
+    <ul>
+      <li><b>편향²</b>: 평균 곡선이 참 곡선에서 벗어난 정도. 모형이 너무 단순하면 큼 (미적합: 높은 편향, 낮은 분산)</li>
+      <li><b>분산</b>: 데이터를 바꿀 때마다 곡선이 출렁이는 정도. 모형이 너무 복잡하면 큼 (과적합: 높은 분산, 낮은 편향)</li>
+      <li><b>σ²</b>: 잡음. 어떤 모형도 줄일 수 없는 바닥</li>
+    </ul></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>이 분해는 어떻게 나올까? 확률과 통계의 V(X) = E(X²) − {E(X)}²를 떠올려 보세요.</summary>
+    <div class="calc">
+      <div class="row"><span class="lbl">① 잡음 분리</span>Y = f + ε, &nbsp;E(ε) = 0, &nbsp;V(ε) = σ², ε와 ĝ는 독립</div>
+      <div class="row"><span class="lbl">② 전개</span>E[(f + ε − ĝ)²] = E[(f − ĝ)²] + 2E[ε]E[f − ĝ] + E[ε²]</div>
+      <div class="row"><span class="lbl">③ 가운데 0</span>= E[(f − ĝ)²] + σ²</div>
+      <div class="row"><span class="lbl">④ 평균 μ = E[ĝ]</span>E[(f − ĝ)²] = (f − μ)² + E[(ĝ − μ)²] = <span class="hi">편향² + 분산</span></div>
+    </div>
+    <p>④는 <span class="m">f − ĝ = (f − μ) + (μ − ĝ)</span>로 쪼개 제곱하면 교차항의 기댓값이 0이 되는 것으로 보여요. <span class="m">E(X²) = V(X) + {E(X)}²</span>와 같은 계산이에요.</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>훈련 위험은 왜 끝없이 내려갈까?</summary>
+    <p>차수를 올리면 가설 부류가 커져요. <span class="m">d</span>차 이하 다항식은 모두 <span class="m">d + 1</span>차 이하 다항식이기도 하니, 큰 부류에서 찾은 최선은 작은 부류의 최선보다 훈련 데이터에 <b>나쁠 수 없어요</b>. 점 12개라면 11차에서 0이 돼요. 하지만 시험 위험은 분산이 터지면서 다시 올라가요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="cls">← 이전</button><button data-go="dd">다음: 이중 하강 →</button></div>
+</div>
+
+<!-- ============ TAB 5 ============ -->
+<div class="tab" id="t-dd">
+<section>
+  <h2>U자 곡선 너머: 이중 하강</h2>
+  <p>오늘날 가장 성공한 신경망은 매개변수가 수억에서 수조 개에 이르러, 훈련 데이터 개수와 맞먹거나 넘어서요(393쪽). 이 책을 쓸 무렵 조밀 연결 LLM은 매개변수가 <b>5,000억 개 이상</b>이었어요(414쪽). 표준 이론대로라면 엄청나게 과적합해야 하는데, 실제로는 잘 일반화해요.</p>
+  <p>414쪽 그림처럼 용량을 계속 키우면 시험 위험이 <b>내삽 문턱값</b>(훈련 데이터를 정확히 지나기 시작하는 지점)에서 치솟았다가 <b>다시 내려가요</b>. 왼쪽은 고전적 ML(빈 매개변수화), 오른쪽은 현대 ML(과 매개변수화) 구역이에요.</p>
+  <p class="small">직접 확인해요. 점 <b>15개</b>에 매개변수 <span class="m">p</span>개짜리 다항식을 맞춰요. <span class="m">p</span>가 15를 넘으면 모든 점을 지나는 곡선이 무수히 많은데, 그중 <b>계수 벡터의 길이(노름)가 가장 짧은</b> 것을 골라요.</p>
+  <div class="slider"><label><span>매개변수 개수 p</span><b id="l5p"></b></label><input type="range" id="r5p" min="1" max="60" value="5"></div>
+  <div class="presets" id="pre5"></div>
+  <canvas id="c5"></canvas>
+  <div class="controls"><button id="b5new">새 데이터</button></div>
+  <div class="calc" id="calc5"></div>
+  <canvas id="c5u"></canvas>
+  <div class="legend"><span><i style="border-color:#c4572b"></i>시험 위험 (40번 평균, 로그 눈금)</span><span><i class="d" style="border-color:#6a4fb3"></i>훈련 위험</span><span><i class="d" style="border-color:#1f2328"></i>내삽 문턱값 p = 15</span></div>
+  <div class="status" id="s5"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>왜 하필 p = 15에서 폭발할까?</summary>
+    <p>방정식(점) 15개, 미지수(계수) 15개면 모든 점을 지나는 해가 <b>딱 하나</b>뿐이에요. 고를 여지가 없으니 잡음 섞인 점까지 억지로 지나려고 계수가 엄청나게 커지고, 점과 점 사이에서 곡선이 크게 출렁여요. 위 계산의 노름을 보세요.</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>p가 더 커지면 왜 다시 좋아질까? 방정식 1개, 미지수 2개로 생각해 봐요.</summary>
+    <p><span class="m">w₁ + 2w₂ = 5</span>의 해는 직선 위의 모든 점이라 무수히 많아요. 그중 노름 <span class="m">√(w₁² + w₂²)</span>이 가장 작은 해는 원점에서 이 직선에 내린 <b>수선의 발</b>이에요.</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">법선 벡터</span>(1, 2) 방향으로 (w₁, w₂) = t(1, 2)</div>
+      <div class="row"><span class="lbl">대입</span>t + 4t = 5 &nbsp;→&nbsp; t = 1</div>
+      <div class="row"><span class="lbl">최소 노름 해</span>(w₁, w₂) = <span class="hi">(1, 2)</span>, &nbsp;노름 √5 ≈ 2.24</div>
+    </div>
+    <p>미지수가 늘수록 해 집합이 넓어지고, 그 안에서 고를 수 있는 ‘가장 얌전한 해’는 오히려 더 얌전해져요. 여기서는 높은 차수 항일수록 계수에 작은 배율 <span class="frac"><span>1</span><span>k + 1</span></span>을 곱해 두어서 ‘노름이 짧다 = 곡선이 부드럽다’가 되게 했어요. 이 배율 없이 하면 두 번째 하강이 약해져요. <b>무엇을 얌전하다고 볼지</b>가 결과를 정해요.</p>
+  </details>
+  <div class="key"><b>아직 미지의 땅</b>: 이 실험에서는 ‘최소 노름 해를 고른다’고 우리가 정했어요. 심층 신경망은 그런 규칙 없이 경사 하강법으로 훈련되는데도 비슷하게 행동해요. 왜 그런 해를 찾아가는지, 그로킹은 왜 일어나는지는 수학자들이 아직 지도를 그리는 중이에요. 이 장의 제목이 ‘미지의 땅’인 이유예요.</div>
+</section>
+<div class="navrow"><button data-go="bv">← 이전</button><button data-go="summary">다음: 정리 →</button></div>
+</div>
+
+<!-- ============ TAB 6 ============ -->
+<div class="tab" id="t-summary">
+<section>
+  <h2>개념이 이어지는 길</h2>
+  <div class="chain">
+    <div class="node"><b>그로킹</b> · 외우는 것을 넘어 규칙을 익힘<br><span class="small">훈련 정확도 100% 한참 뒤에 시험 정확도가 치솟음</span></div>
+    <div class="arr">↓ 왜 이상한가? 표준 이론은 이렇게 말하니까</div>
+    <div class="node"><b>과적합</b> · 잡음과 불필요한 세부까지 학습<br><span class="small">훈련 오차는 0, 처음 보는 데이터에서는 엉망</span></div>
+    <div class="arr">↓ 회귀에서도 분류에서도</div>
+    <div class="node"><b>골디락스 원칙</b> · 너무 단순도, 너무 복잡도 아닌 중간<br><span class="small">k-최근접 이웃의 k, 다항식의 차수</span></div>
+    <div class="arr">↓ 수식으로 쓰면</div>
+    <div class="node"><b>편향–분산 상충관계</b> · 시험 위험 = 편향² + 분산 + σ²<br><span class="small">U자 곡선, 그 바닥이 골디락스 구역</span></div>
+    <div class="arr">↓ 그런데 용량을 더 키우면</div>
+    <div class="node"><b>이중 하강</b> · 내삽 문턱값에서 치솟고 다시 내려감<br><span class="small">과 매개변수화된 현대 ML의 구역</span></div>
+  </div>
+  <h3>한 줄씩 정리</h3>
+  <div class="flow">
+    <div><b>1.</b> 모듈로 97 덧셈은 시계판 위의 덧셈이다. 표 9,409칸이 규칙 하나로 만들어진다.</div>
+    <div><b>2.</b> 그로킹: 훈련을 아주 오래 하자 신경망이 답을 외운 상태를 지나 규칙을 익혔다.</div>
+    <div><b>3.</b> 모형이 너무 복잡하면 훈련 데이터의 잡음까지 학습해 처음 보는 데이터에서 실패한다(과적합).</div>
+    <div><b>4.</b> 너무 단순하면 데이터의 실제 모양조차 못 따라간다(미적합).</div>
+    <div><b>5.</b> 고전적 결론은 U자 곡선의 바닥, 골디락스 구역에서 멈추라는 것이다.</div>
+    <div><b>6.</b> 거대 신경망은 그 결론을 거스른다. 이중 하강과 그로킹은 아직 완전히 설명되지 않았다.</div>
+  </div>
+  <h3>고등학교 수학과 만나는 곳</h3>
+  <table>
+    <thead><tr><th>이 장의 개념</th><th>고등학교 수학</th></tr></thead>
+    <tbody>
+      <tr><td class="l">모듈로 97 덧셈</td><td class="l">나머지, 정수의 나눗셈 (합 = 97q + x)</td></tr>
+      <tr><td class="l">그로킹한 신경망의 속</td><td class="l">호도법, 삼각함수 덧셈정리</td></tr>
+      <tr><td class="l">훈련 오차 0인 9차 다항식</td><td class="l">점 n개를 지나는 n − 1차 다항식은 유일</td></tr>
+      <tr><td class="l">편향–분산 분해</td><td class="l">E(X), V(X) = E(X²) − {E(X)}²</td></tr>
+      <tr><td class="l">최소 노름 해</td><td class="l">원점에서 직선(평면)까지의 수선의 발</td></tr>
+      <tr><td class="l">k-최근접 이웃</td><td class="l">두 점 사이의 거리</td></tr>
+    </tbody>
+  </table>
+  <h3>생각해 볼 질문</h3>
+  <details class="think"><summary><b>Q1</b>(88 + 75) mod 97은?</summary>
+    <div class="calc"><div class="row"><span class="lbl">계산</span>88 + 75 = 163 = 66 + (1 × 97) &nbsp;⇒&nbsp; <span class="hi">66</span></div></div>
+  </details>
+  <details class="think"><summary><b>Q2</b>훈련 오차와 시험 오차 중 하나만 보고 모형을 골라야 한다면?</summary>
+    <p>시험 오차예요. 훈련 오차는 용량을 키우면 늘 줄어드니, 그걸로 고르면 언제나 가장 복잡한 모형을 고르게 돼요. 단, 시험 데이터로 모형을 계속 고르다 보면 시험 데이터에도 맞춰지므로 실제로는 훈련·검증·시험 세 부분으로 나눠요.</p>
+  </details>
+  <details class="think"><summary><b>Q3</b>그로킹과 이중 하강의 닮은 점은?</summary>
+    <p>둘 다 ‘훈련 데이터를 완벽히 맞힌 뒤(내삽)에도 무언가가 계속 좋아진다’는 현상이에요. 그로킹은 훈련 <b>시간</b>을, 이중 하강은 모형 <b>크기</b>를 늘릴 때 나타나요. 고전 이론은 둘 다 ‘거기서 멈추라’고 말했던 구역이에요.</p>
+  </details>
+  <details class="think"><summary><b>Q4</b>4탭에서 점을 12개에서 100개로 늘리면 U자 곡선은 어떻게 변할까?</summary>
+    <p>분산이 줄어 오른쪽 오르막이 늦게, 완만하게 시작돼요. 데이터가 많으면 더 복잡한 모형을 감당할 수 있어 골디락스 구역이 오른쪽으로 옮겨 가요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="dd">← 이전</button><span></span></div>
+</div>
+</main>
+
+<script>
+{
+const DPR=Math.min(window.devicePixelRatio||1,2), PAD=14;
+const $=id=>document.getElementById(id);
+const ON='#c4572b', POS='#6a4fb3', OFF='#2f5d9e', INK='#1f2328', OK='#2f8f5b', MUT='#5b6370';
+function fit(cv,ratio){ const w=cv.clientWidth||600, h=Math.round(w*ratio); cv.style.height=h+'px'; cv.width=Math.round(w*DPR); cv.height=Math.round(h*DPR); const ctx=cv.getContext('2d'); ctx.setTransform(DPR,0,0,DPR,0,0); return {ctx,W:w,H:h}; }
+const f=(v,d=3)=>{ if(!isFinite(v)) return '∞'; if(Math.abs(v)>=1e4) return v.toExponential(1).replace('e+',' × 10^'); if(Math.abs(v)<0.5*Math.pow(10,-d)) v=0; return v.toFixed(d).replace('-','−'); };
+const FR=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function txt(ctx,x,y,s,col,font,align){ ctx.font=font||'12px Noto Sans KR'; ctx.fillStyle=col; ctx.textAlign=align||'left'; ctx.textBaseline='middle'; ctx.fillText(s,x,y); ctx.textAlign='left'; ctx.textBaseline='alphabetic'; }
+function segBind(id,fn){ $(id).addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!$(id).contains(b)) return; $(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); fn(b.dataset.v); }); }
+function rng(seed){ let a=seed>>>0; return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
+function gauss(R){ const u=R()||1e-12, v=R(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); }
+function solve(A,b){ const n=b.length; A=A.map(r=>r.slice()); b=b.slice();
+  for(let i=0;i<n;i++){ let p=i; for(let r=i+1;r<n;r++) if(Math.abs(A[r][i])>Math.abs(A[p][i])) p=r; [A[i],A[p]]=[A[p],A[i]]; [b[i],b[p]]=[b[p],b[i]];
+    const d=A[i][i]||1e-300; for(let r=i+1;r<n;r++){ const m=A[r][i]/d; if(!m) continue; for(let c=i;c<n;c++) A[r][c]-=m*A[i][c]; b[r]-=m*b[i]; } }
+  const x=new Array(n).fill(0); for(let i=n-1;i>=0;i--){ let s=b[i]; for(let c=i+1;c<n;c++) s-=A[i][c]*x[c]; x[i]=s/(A[i][i]||1e-300); } return x; }
+// 최소제곱(p ≤ n) 또는 최소 노름 해(p > n)
+function fitMin(Phi,y,lam){ const n=Phi.length,p=Phi[0].length;
+  if(p<=n){ const G=[],r=[]; for(let i=0;i<p;i++){ G.push(new Array(p).fill(0)); let s=0; for(let k=0;k<n;k++) s+=Phi[k][i]*y[k]; r.push(s); }
+    for(let i=0;i<p;i++) for(let j=i;j<p;j++){ let s=0; for(let k=0;k<n;k++) s+=Phi[k][i]*Phi[k][j]; G[i][j]=G[j][i]=s+(i===j?lam:0); } return solve(G,r); }
+  const K=[]; for(let i=0;i<n;i++) K.push(new Array(n).fill(0));
+  for(let i=0;i<n;i++) for(let j=i;j<n;j++){ let s=0; for(let c=0;c<p;c++) s+=Phi[i][c]*Phi[j][c]; K[i][j]=K[j][i]=s+(i===j?lam:0); }
+  const a=solve(K,y), w=new Array(p).fill(0); for(let c=0;c<p;c++){ let s=0; for(let i=0;i<n;i++) s+=Phi[i][c]*a[i]; w[c]=s; } return w; }
+// 르장드르 다항식 특성 (decay: 높은 차수에 1/(k+1) 배율)
+function leg(p,x,decay){ const r=[]; let a=1,b=x; for(let k=0;k<p;k++){ let v; if(k===0) v=1; else if(k===1) v=x; else { v=((2*k-1)*x*b-(k-1)*a)/k; a=b; b=v; } r.push(v*Math.sqrt(2*k+1)*(decay?1/(k+1):1)); } return r; }
+const predict=(w,p,x,decay)=>{ const r=leg(p,x,decay); let s=0; for(let j=0;j<p;j++) s+=r[j]*w[j]; return s; };
+const FC=x=>Math.sin(Math.PI*x)+0.4*x;
+function jitterX(R,n){ const X=[]; for(let i=0;i<n;i++) X.push(-1+2*(i+0.5+0.6*(R()-0.5))/n); return X; }
+// 좌표계 + 축
+function frame(ctx,W,H,xr,yr,o){ o=o||{}; const L=o.L??PAD, R=W-PAD, T=PAD, B=H-(o.B??PAD);
+  const X=x=>L+(x-xr[0])/(xr[1]-xr[0])*(R-L), Y=y=>B-(y-yr[0])/(yr[1]-yr[0])*(B-T);
+  if(o.axes!==false){ ctx.strokeStyle='rgba(31,35,40,.25)'; ctx.lineWidth=1; ctx.beginPath(); if(yr[0]<0&&yr[1]>0){ ctx.moveTo(L,Y(0)); ctx.lineTo(R,Y(0)); } if(xr[0]<0&&xr[1]>0){ ctx.moveTo(X(0),T); ctx.lineTo(X(0),B); } ctx.stroke(); }
+  return {X,Y,L,R,T,B}; }
+function curve(ctx,F,fn,x0,x1,col,lw,dash,yr){ ctx.save(); ctx.beginPath(); ctx.rect(F.L,F.T,F.R-F.L,F.B-F.T); ctx.clip(); ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.setLineDash(dash||[]); ctx.beginPath(); const N=240; let pen=false;
+  for(let i=0;i<=N;i++){ const x=x0+(x1-x0)*i/N; let y=fn(x); if(!isFinite(y)){ pen=false; continue; } y=clamp(y,yr[0]-5,yr[1]+5); if(!pen){ ctx.moveTo(F.X(x),F.Y(y)); pen=true; } else ctx.lineTo(F.X(x),F.Y(y)); } ctx.stroke(); ctx.restore(); }
+function dot(ctx,x,y,r,fill,stroke){ ctx.beginPath(); ctx.arc(x,y,r,0,7); if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=1.6; ctx.stroke(); } }
+
+// ================= TAB 1 =================
+const P=97, T1={a:40,b:59,frac:50,mode:'memo',sel:[40,59]};
+const PRE1=[[22,28],[40,59],[96,1],[88,75],[50,50]];
+$('pre1').innerHTML=PRE1.map((p,i)=>`<button data-i="${i}">${p[0]} + ${p[1]}</button>`).join('');
+$('pre1').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; [T1.a,T1.b]=PRE1[+b.dataset.i]; T1.sel=[T1.a,T1.b]; draw1(); draw1t(); });
+$('r1a').oninput=function(){ T1.a=+this.value; T1.sel=[T1.a,T1.b]; draw1(); draw1t(); };
+$('r1b').oninput=function(){ T1.b=+this.value; T1.sel=[T1.a,T1.b]; draw1(); draw1t(); };
+const ang=k=>-Math.PI/2+2*Math.PI*k/P;
+function draw1(){
+  const {a,b}=T1, s=a+b, q=Math.floor(s/P), x=s%P;
+  $('r1a').value=a; $('r1b').value=b; $('l1a').textContent=a; $('l1b').textContent=b;
+  $('pre1').querySelectorAll('button').forEach((el,i)=>el.classList.toggle('on',PRE1[i][0]===a&&PRE1[i][1]===b));
+  const {ctx,W,H}=fit($('c1'),0.78), cx=W/2, cy=H/2, R=Math.min(W,H)/2-34;
+  ctx.strokeStyle='#e4ded3'; ctx.lineWidth=10; ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.stroke();
+  for(let k=0;k<P;k++){ const t=ang(k), big=k%10===0; ctx.strokeStyle=big?'#8a8378':'#cfc8bb'; ctx.lineWidth=big?1.6:1; ctx.beginPath(); ctx.moveTo(cx+(R+6)*Math.cos(t),cy+(R+6)*Math.sin(t)); ctx.lineTo(cx+(R+(big?14:10))*Math.cos(t),cy+(R+(big?14:10))*Math.sin(t)); ctx.stroke();
+    if(big) txt(ctx,cx+(R+25)*Math.cos(t),cy+(R+25)*Math.sin(t),String(k),MUT,'11px Times New Roman','center'); }
+  const arc=(k0,k1,rr,col)=>{ if(k1<=k0) return; ctx.strokeStyle=col; ctx.lineWidth=7; ctx.lineCap='round'; ctx.beginPath(); ctx.arc(cx,cy,rr,ang(k0),ang(k1)); ctx.stroke(); ctx.lineCap='butt'; };
+  arc(0,a,R,'rgba(106,79,179,.85)');
+  if(a+b<=P) arc(a,a+b,R-12,'rgba(196,87,43,.85)'); else { arc(a,P,R-12,'rgba(196,87,43,.85)'); arc(0,a+b-P,R-24,'rgba(196,87,43,.85)'); }
+  const pt=(k,rr)=>[cx+rr*Math.cos(ang(k)),cy+rr*Math.sin(ang(k))];
+  const [x0,y0]=pt(0,R); dot(ctx,x0,y0,5,INK);
+  const [xa,ya]=pt(a,R); dot(ctx,xa,ya,6,POS,'#fff');
+  const [xr,yr]=pt(x,a+b>P?R-24:R-12); dot(ctx,xr,yr,7,ON,'#fff');
+  ctx.strokeStyle='rgba(196,87,43,.5)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(xr,yr); ctx.stroke();
+  txt(ctx,cx,cy-12,`${a} + ${b} mod 97`,MUT,'13px Noto Sans KR','center');
+  txt(ctx,cx,cy+14,String(x),ON,'700 28px Times New Roman','center');
+  $('calc1').innerHTML=
+    `<div class="row"><span class="lbl">① 그냥 더하기</span>합 = ${a} + ${b} = ${s}</div>`+
+    `<div class="row"><span class="lbl">② 97로 나누기</span>${s} = <span class="hi">${x}</span> + (${q} × 97) &nbsp;<span class="txt">(몫 ${q}, 나머지 ${x})</span></div>`+
+    `<div class="row"><span class="lbl">③ 결과</span>⇒ 합<sub>mod 97</sub> = <span class="hi">${x}</span> &nbsp;<span class="txt">${q?'(시계판을 한 바퀴 넘어 처음으로 돌아옴)':'(96을 넘지 않아 그대로)'}</span></div>`;
+}
+// 덧셈표
+let TRAIN=null;
+function makeTrain(){ const R=rng(97), ord=Array.from({length:P*P},(_,i)=>i); for(let i=ord.length-1;i>0;i--){ const j=Math.floor(R()*(i+1)); [ord[i],ord[j]]=[ord[j],ord[i]]; } TRAIN=new Uint16Array(P*P); ord.forEach((c,i)=>TRAIN[c]=i); }
+makeTrain();
+const inTrain=(a,b)=>TRAIN[a*P+b]<Math.round(P*P*T1.frac/100);
+const hue=v=>`hsl(${Math.round(360*v/P)},58%,62%)`;
+segBind('mode1',v=>{ T1.mode=v; draw1t(); });
+$('r1f').oninput=function(){ T1.frac=+this.value; draw1t(); draw1g(); };
+$('c1t').addEventListener('pointerdown',e=>{ const r=$('c1t').getBoundingClientRect(), L=22, cs=(r.width-L-4)/P; const b=Math.floor((e.clientX-r.left-L)/cs), a=Math.floor((e.clientY-r.top-L)/cs); if(a<0||b<0||a>=P||b>=P) return; T1.sel=[a,b]; T1.a=a; T1.b=b; draw1(); draw1t(); });
+function draw1t(){
+  $('l1f').textContent=T1.frac+'%';
+  const cv=$('c1t'), W0=cv.clientWidth||600, L=22, cs=(W0-L-4)/P, {ctx}=fit(cv,(L+cs*P+4)/W0);
+  const nTr=Math.round(P*P*T1.frac/100);
+  for(let a=0;a<P;a++) for(let b=0;b<P;b++){ const v=(a+b)%P, tr=TRAIN[a*P+b]<nTr; ctx.fillStyle=(T1.mode==='memo'&&!tr)?'#e9e4da':hue(v); ctx.fillRect(L+b*cs,L+a*cs,cs+0.4,cs+0.4); }
+  for(let k=0;k<P;k+=24){ txt(ctx,L+k*cs+cs/2,10,String(k),MUT,'10px Times New Roman','center'); txt(ctx,10,L+k*cs+cs/2,String(k),MUT,'10px Times New Roman','center'); }
+  txt(ctx,W0-6,10,'b →',MUT,'11px Noto Sans KR','right');
+  const [sa,sb]=T1.sel; ctx.strokeStyle=INK; ctx.lineWidth=2; ctx.strokeRect(L+sb*cs-2,L+sa*cs-2,cs+4,cs+4);
+  const v=(sa+sb)%P, tr=inTrain(sa,sb);
+  let ans;
+  if(T1.mode==='all') ans=`정답 <span class="hi">${v}</span>`;
+  else if(T1.mode==='grok') ans=`모형의 답 <span class="okc">${v}</span> <span class="txt">(${tr?'훈련 때 본 문제':'처음 보는 문제도 규칙으로 맞힘'})</span>`;
+  else ans=tr?`모형의 답 <span class="okc">${v}</span> <span class="txt">(훈련 때 본 문제라 외워 둠)</span>`:`모형의 답 <span class="warn">?</span> <span class="txt">(처음 보는 문제: 찍으면 맞힐 확률 ${FR(1,97)})</span>`;
+  $('calc1t').innerHTML=`<div class="row"><span class="lbl">문제</span>(${sa} + ${sb}) mod 97 &nbsp;<span class="txt">${tr?'훈련 칸':'시험 칸'}</span></div><div class="row"><span class="lbl">답</span>${ans}</div>`;
+  const st=$('s1t'), nTe=P*P-nTr, acc=(nTr+nTe/P)/(P*P)*100;
+  if(T1.mode==='memo'){ st.className='status bad'; st.innerHTML=`훈련 칸 <b>${nTr.toLocaleString()}개</b>는 다 맞히지만(훈련 정확도 100%), 시험 칸 ${nTe.toLocaleString()}개는 찍기 수준(약 1%)이에요. 시험 정확도 ≈ 1%.`; }
+  else if(T1.mode==='grok'){ st.className='status good'; st.innerHTML=`규칙을 익힌 모형은 처음 보는 ${nTe.toLocaleString()}칸도 채워요. 시험 정확도 100%. 외울 필요가 있었던 건 9,409개의 답이 아니라 <b>규칙 하나</b>였어요.`; }
+  else { st.className='status'; st.innerHTML='같은 색 칸이 오른쪽 위에서 왼쪽 아래로 비스듬히 늘어서 있어요. 이 줄무늬가 신경망이 찾아내야 할 구조예요.'; }
+}
+function draw1g(){
+  const {ctx,W,H}=fit($('c1g'),0.48), F=frame(ctx,W,H,[1,6],[0,100],{L:42,B:30,axes:false}), ch=100/P;
+  ctx.strokeStyle='rgba(31,35,40,.3)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(F.L,F.T); ctx.lineTo(F.L,F.B); ctx.lineTo(F.R,F.B); ctx.stroke();
+  [0,50,100].forEach(v=>txt(ctx,F.L-6,F.Y(v),v+'%',MUT,'11px Times New Roman','right'));
+  for(let e=1;e<=6;e++) txt(ctx,F.X(e),F.B+12,'10^'+e,MUT,'11px Times New Roman','center');
+  txt(ctx,(F.L+F.R)/2,H-6,'훈련 단계 수 (로그 눈금) →',MUT,'11px Noto Sans KR','center');
+  const sg=z=>1/(1+Math.exp(-z)), c=3+4*(1-T1.frac/100);
+  curve(ctx,F,()=>ch,1,6,'#bdb5a8',1.2,[4,4],[0,100]);
+  curve(ctx,F,L=>ch+(100-ch)*sg((L-2.6)*5),1,6,POS,2.4,[7,5],[0,100]);
+  curve(ctx,F,L=>ch+(100-ch)*sg((L-c)*4.5),1,6,ON,2.6,null,[0,100]);
+  const st=$('s1g');
+  if(c<6){ ctx.strokeStyle='rgba(196,87,43,.4)'; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(F.X(c),F.T); ctx.lineTo(F.X(c),F.B); ctx.stroke(); ctx.setLineDash([]); txt(ctx,F.X(c)-4,F.T+10,'그로킹',ON,'600 12px Noto Sans KR','right');
+    st.className='status'; st.innerHTML=`훈련 정확도는 약 10<sup>3</sup>단계에서 100%에 닿지만, 시험 정확도는 훨씬 뒤에야 올라가요. 훈련 칸 ${T1.frac}%일 때의 모양이에요. 비율을 낮추면 도약이 더 늦어져요.`; }
+  else { st.className='status bad'; st.innerHTML=`훈련 칸이 ${T1.frac}%뿐이면 그래프 범위 안에서는 도약이 오지 않아요. 논문에서도 데이터가 너무 적으면 정해진 훈련 기간 안에 일반화하지 못했어요.`; }
+}
+
+// ================= TAB 2 =================
+const T2={truth:'line',d:1,seed:3,test:false,ood:false}, N2=10, SIG2=0.25;
+const F2={line:x=>0.9*x+0.1,curve:FC};
+let D2=null;
+function gen2(){ const R=rng(T2.seed*31+7), f0=F2[T2.truth], X=jitterX(R,N2), Y=X.map(x=>f0(x)+SIG2*gauss(R));
+  const XT=[],YT=[]; for(let i=0;i<300;i++){ const x=R()*2-1; XT.push(x); YT.push(f0(x)+SIG2*gauss(R)); }
+  const XO=[],YO=[]; for(let i=0;i<40;i++){ const x=1+R()*0.35; XO.push(x); YO.push(f0(x)+SIG2*gauss(R)); }
+  const fits=[]; for(let d=1;d<=9;d++){ const w=fitMin(X.map(x=>leg(d+1,x,false)),Y,1e-12), pr=x=>predict(w,d+1,x,false);
+    const mse=(xs,ys)=>xs.reduce((s,x,i)=>s+(pr(x)-ys[i])**2,0)/xs.length;
+    fits.push({w,pr,tr:mse(X,Y),te:mse(XT,YT),oo:mse(XO,YO)}); }
+  D2={X,Y,XT,YT,XO,YO,fits}; }
+segBind('truth2',v=>{ T2.truth=v; gen2(); draw2(); });
+$('r2d').oninput=function(){ T2.d=+this.value; draw2(); };
+$('b2new').onclick=()=>{ T2.seed++; gen2(); draw2(); };
+$('b2test').onclick=()=>{ T2.test=!T2.test; draw2(); };
+$('b2ood').onclick=()=>{ T2.ood=!T2.ood; if(T2.ood) T2.test=true; draw2(); };
+$('er2').addEventListener('click',e=>{ const r=e.target.closest('[data-d]'); if(!r) return; T2.d=+r.dataset.d; draw2(); });
+function draw2(){
+  const d=T2.d, ft=D2.fits[d-1], f0=F2[T2.truth];
+  $('r2d').value=d; $('l2d').textContent=d+'차 (매개변수 '+(d+1)+'개)';
+  $('b2test').textContent=T2.test?'시험 점 숨기기':'시험 점 보기'; $('b2ood').classList.toggle('primary',T2.ood);
+  const xr=[-1.1,T2.ood?1.4:1.1], yr=T2.truth==='line'?[-1.8,2]:[-2,2.2];
+  const {ctx,W,H}=fit($('c2'),0.66), F=frame(ctx,W,H,xr,yr);
+  if(T2.ood){ ctx.fillStyle='rgba(196,87,43,.07)'; ctx.fillRect(F.X(1),F.T,F.X(1.35)-F.X(1),F.B-F.T); txt(ctx,F.X(1.175),F.T+10,'분포 밖',ON,'600 11px Noto Sans KR','center'); }
+  if(T2.test){ D2.XT.forEach((x,i)=>dot(ctx,F.X(x),F.Y(D2.YT[i]),2.6,'rgba(240,183,156,.8)')); }
+  if(T2.ood){ D2.XO.forEach((x,i)=>dot(ctx,F.X(x),F.Y(D2.YO[i]),3.2,null,ON)); }
+  curve(ctx,F,f0,xr[0],xr[1],'#8a8378',1.6,[6,5],yr);
+  curve(ctx,F,ft.pr,xr[0],xr[1],ON,2.6,null,yr);
+  D2.X.forEach((x,i)=>dot(ctx,F.X(x),F.Y(D2.Y[i]),5,POS,'#fff'));
+  const best=D2.fits.reduce((b,o,i)=>o.te<D2.fits[b].te?i:b,0)+1;
+  $('calc2').innerHTML=
+    `<div class="row"><span class="lbl">모형</span>${d}차 다항식, 계수 ${d+1}개를 훈련 점 ${N2}개로 결정</div>`+
+    `<div class="row"><span class="lbl">훈련 오차</span>${FR(1,10)} Σ (y<sub>i</sub> − ŷ<sub>i</sub>)² = <span class="hi">${f(ft.tr)}</span></div>`+
+    `<div class="row"><span class="lbl">시험 오차</span>처음 보는 점 300개의 평균 = <span class="${d===best?'okc':'hi'}">${f(ft.te)}</span> &nbsp;<span class="txt">(잡음 바닥 σ² = 0.0625)</span></div>`+
+    (T2.ood?`<div class="row"><span class="lbl">분포 밖</span>플라스틱 의자 40개의 평균 = <span class="warn">${f(ft.oo)}</span></div>`:'');
+  const st=$('s2'), r=ft.te/ft.tr;
+  if(d===9){ st.className='status bad'; st.innerHTML=`훈련 오차 ${f(ft.tr)}: 곡선이 10개 점을 <b>모두</b> 지나요. 잡음까지 외운 거예요. 시험 오차는 ${f(ft.te)}로 훈련 오차와 비교할 수 없을 만큼 커요.`; }
+  else if(d===best){ st.className='status good'; st.innerHTML=`이 데이터에서는 <b>${d}차</b>가 시험 오차가 가장 작아요. 훈련 점을 다 지나지는 않지만, 놓친 점들은 대부분 잡음 때문이에요.`; }
+  else if(d<best){ st.className='status'; st.innerHTML=`훈련 오차와 시험 오차가 둘 다 ${f(ft.tr,2)} 근처예요. 곡선이 데이터의 모양을 아직 덜 따라가요(미적합). 차수를 올려 보세요.`; }
+  else { st.className='status'; st.innerHTML=`훈련 오차(${f(ft.tr)})는 줄었는데 시험 오차(${f(ft.te)})는 ${best}차보다 커요. 차수를 올릴수록 곡선이 잡음을 따라 꼬불거리기 시작해요.`; }
+  const cap=Math.max(0.6,...D2.fits.slice(0,best).map(o=>o.te))*1.2;
+  $('er2').innerHTML=D2.fits.map((o,i)=>{ const k=i+1; return `<div class="erow${k===d?' cur':''}${k===best?' best':''}" data-d="${k}" role="button" tabindex="0"><span class="d">${k}차</span><span><span class="t tr"><i style="width:${Math.min(100,o.tr/cap*100)}%"></i></span><span class="t te"><i style="width:${Math.min(100,o.te/cap*100)}%"></i></span></span><span class="v">${f(o.tr,3)}<br>${o.te>cap?'<b style="color:#c23b3b">'+f(o.te,2)+'</b>':f(o.te,3)}</span></div>`; }).join('');
+}
+
+// ================= TAB 3 =================
+const T3={model:'knn',k:15,seed:2,test:false}; let D3=null;
+function gen3(){ const R=rng(T3.seed*13+5), pts=(n,mx,my,sx,sy,rot,c)=>Array.from({length:n},()=>{ const u=gauss(R)*sx, v=gauss(R)*sy; return [mx+u*Math.cos(rot)-v*Math.sin(rot),my+u*Math.sin(rot)+v*Math.cos(rot),c]; });
+  const mk=()=>pts(80,-0.85,0.15,0.48,0.62,0.2,0).concat(pts(80,0.55,-0.05,0.78,0.55,-0.3,1));
+  const tr=mk(), te=mk();
+  // LDA (공통 공분산)
+  const m=[0,1].map(c=>{ const s=tr.filter(p=>p[2]===c); return [s.reduce((a,p)=>a+p[0],0)/s.length,s.reduce((a,p)=>a+p[1],0)/s.length]; });
+  let sxx=0,sxy=0,syy=0; tr.forEach(p=>{ const mu=m[p[2]], dx=p[0]-mu[0], dy=p[1]-mu[1]; sxx+=dx*dx; sxy+=dx*dy; syy+=dy*dy; }); const n=tr.length-2; sxx/=n; sxy/=n; syy/=n;
+  const det=sxx*syy-sxy*sxy, dmx=m[1][0]-m[0][0], dmy=m[1][1]-m[0][1], wx=(syy*dmx-sxy*dmy)/det, wy=(-sxy*dmx+sxx*dmy)/det, c0=wx*(m[0][0]+m[1][0])/2+wy*(m[0][1]+m[1][1])/2;
+  const lin=(x,y)=>wx*x+wy*y>c0?1:0;
+  const knnAll=(x,y)=>tr.map(p=>[(p[0]-x)**2+(p[1]-y)**2,p[2]]).sort((a,b)=>a[0]-b[0]);
+  const vote=(nb,k)=>{ let s=0; for(let i=0;i<k;i++) s+=nb[i][1]; return s*2>k?1:0; };
+  const nbTr=tr.map(p=>knnAll(p[0],p[1])), nbTe=te.map(p=>knnAll(p[0],p[1]));
+  const ks=[]; for(let k=1;k<=79;k+=2) ks.push(k);
+  const curveE=ks.map(k=>({k,tr:nbTr.filter((nb,i)=>vote(nb,k)!==tr[i][2]).length/tr.length,te:nbTe.filter((nb,i)=>vote(nb,k)!==te[i][2]).length/te.length}));
+  const linE={tr:tr.filter(p=>lin(p[0],p[1])!==p[2]).length/tr.length,te:te.filter(p=>lin(p[0],p[1])!==p[2]).length/te.length};
+  D3={tr,te,lin,knnAll,vote,curveE,linE}; }
+segBind('model3',v=>{ T3.model=v; draw3(); });
+$('r3k').oninput=function(){ T3.k=+this.value; draw3(); };
+$('b3test').onclick=()=>{ T3.test=!T3.test; draw3(); };
+$('b3new').onclick=()=>{ T3.seed++; gen3(); draw3(); };
+function tri(ctx,x,y,r,fill,stroke){ ctx.beginPath(); ctx.moveTo(x,y-r); ctx.lineTo(x+r*0.9,y+r*0.6); ctx.lineTo(x-r*0.9,y+r*0.6); ctx.closePath(); if(fill){ ctx.fillStyle=fill; ctx.fill(); } if(stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=1.5; ctx.stroke(); } }
+function draw3(){
+  const knn=T3.model==='knn', k=T3.k; $('ks3').style.display=knn?'':'none'; $('l3k').textContent=k; $('r3k').value=k;
+  $('b3test').textContent=T3.test?'시험 데이터 숨기기':'시험 데이터 보기';
+  const xr=[-2.7,2.7], yr=[-2,2], {ctx,W,H}=fit($('c3'),0.74), F=frame(ctx,W,H,xr,yr,{axes:false});
+  const cls=knn?(x,y)=>D3.vote(D3.knnAll(x,y),k):D3.lin;
+  const gx=Math.round((F.R-F.L)/6), gy=Math.round((F.B-F.T)/6), cw=(F.R-F.L)/gx, chh=(F.B-F.T)/gy;
+  for(let i=0;i<gx;i++) for(let j=0;j<gy;j++){ const x=xr[0]+(i+0.5)/gx*(xr[1]-xr[0]), y=yr[1]-(j+0.5)/gy*(yr[1]-yr[0]); ctx.fillStyle=cls(x,y)?'rgba(196,87,43,.13)':'rgba(47,93,158,.12)'; ctx.fillRect(F.L+i*cw,F.T+j*chh,cw+0.5,chh+0.5); }
+  const show=T3.test?D3.te:D3.tr;
+  show.forEach(p=>{ const X=F.X(p[0]), Y=F.Y(p[1]); if(p[2]) tri(ctx,X,Y,5,T3.test?null:ON,T3.test?ON:null); else dot(ctx,X,Y,3.6,T3.test?null:OFF,T3.test?OFF:null); });
+  const E=knn?D3.curveE[(k-1)/2]:D3.linE, best=D3.curveE.reduce((b,o)=>o.te<b.te?o:b);
+  $('calc3').innerHTML=
+    `<div class="row"><span class="lbl">모형</span>${knn?`가장 가까운 훈련 점 ${k}개 중 다수결`:'두 군집 평균을 가르는 직선 (선형 판별)'}</div>`+
+    `<div class="row"><span class="lbl">훈련 오류율</span>${Math.round(E.tr*160)} ÷ 160 = <span class="hi">${(E.tr*100).toFixed(1)}%</span></div>`+
+    `<div class="row"><span class="lbl">시험 오류율</span>${Math.round(E.te*160)} ÷ 160 = <span class="hi">${(E.te*100).toFixed(1)}%</span> &nbsp;<span class="txt">(다른 환자들의 데이터)</span></div>`;
+  const st=$('s3');
+  if(!knn){ st.className='status'; st.innerHTML=`직선은 아주 단순한 모형이에요. 군집이 겹치니 훈련 오류가 ${(E.tr*100).toFixed(1)}% 남아요. 경계 근처에서는 늘 몇 개씩 틀려요(397쪽).`; }
+  else if(k===1){ st.className='status bad'; st.innerHTML=`k = 1: 경계가 점 하나하나를 감싸며 꼬불꼬불해져요. 훈련 오류 <b>0%</b>, 시험 오류 ${(E.te*100).toFixed(1)}%. 사소한 편차까지 추적한 과적합이에요.`; }
+  else if(k>=61){ st.className='status'; st.innerHTML=`k = ${k}: 이웃을 너무 많이 봐서 경계가 지나치게 뭉뚱그려져요. 단순한 쪽으로 기울었어요.`; }
+  else { st.className=Math.abs(k-best.k)<=6?'status good':'status'; st.innerHTML=`이 데이터에서 시험 오류율이 가장 낮은 k는 <b>${best.k}</b>(${(best.te*100).toFixed(1)}%)예요. ${Math.abs(k-best.k)<=6?'지금 그 근처, 골디락스 구역이에요.':'슬라이더를 그쪽으로 옮겨 보세요.'}`; }
+  // 오류율 곡선: x = 복잡도 (k 큰 값이 왼쪽)
+  const cv=$('c3e'), {ctx:c2,W:W2,H:H2}=fit(cv,0.42), G=frame(c2,W2,H2,[79,1],[0,0.5],{L:40,B:30,axes:false});
+  c2.strokeStyle='rgba(31,35,40,.3)'; c2.lineWidth=1; c2.beginPath(); c2.moveTo(G.L,G.T); c2.lineTo(G.L,G.B); c2.lineTo(G.R,G.B); c2.stroke();
+  [0,0.25,0.5].forEach(v=>txt(c2,G.L-6,G.Y(v),(v*100)+'%',MUT,'11px Times New Roman','right'));
+  [79,41,21,1].forEach(v=>txt(c2,G.X(v),G.B+11,'k='+v,MUT,'10px Times New Roman','center'));
+  txt(c2,(G.L+G.R)/2,H2-6,'← 단순   복잡도   복잡 →',MUT,'11px Noto Sans KR','center');
+  const line=(key,col,dash,lw)=>{ c2.strokeStyle=col; c2.lineWidth=lw; c2.setLineDash(dash||[]); c2.beginPath(); D3.curveE.forEach((o,i)=>{ const X=G.X(o.k), Y=G.Y(o[key]); i?c2.lineTo(X,Y):c2.moveTo(X,Y); }); c2.stroke(); c2.setLineDash([]); };
+  c2.strokeStyle=OK; c2.setLineDash([4,4]); c2.lineWidth=1.4; c2.beginPath(); c2.moveTo(G.L,G.Y(D3.linE.te)); c2.lineTo(G.R,G.Y(D3.linE.te)); c2.stroke(); c2.setLineDash([]);
+  line('tr',POS,[6,4],2); line('te',ON,null,2.4);
+  dot(c2,G.X(best.k),G.Y(best.te),4,OK);
+  if(knn){ c2.strokeStyle='rgba(31,35,40,.45)'; c2.lineWidth=1; c2.beginPath(); c2.moveTo(G.X(k),G.T); c2.lineTo(G.X(k),G.B); c2.stroke(); dot(c2,G.X(k),G.Y(E.te),5,ON,'#fff'); }
+}
+
+// ================= TAB 4 =================
+const N4=12, SIG4=0.3, T4N=300; let D4=null; const T4={d:1};
+function gen4(){ const G=61, XG=Array.from({length:G},(_,i)=>-1+2*i/(G-1)), out=[];
+  for(let d=0;d<=9;d++){ const p=d+1, S=new Float64Array(G), S2=new Float64Array(G), samp=[]; let trE=0;
+    for(let t=0;t<T4N;t++){ const R=rng(7+t), X=jitterX(R,N4), Y=X.map(x=>FC(x)+SIG4*gauss(R)), w=fitMin(X.map(x=>leg(p,x,true)),Y,1e-12);
+      const vals=XG.map(x=>predict(w,p,x,true)); vals.forEach((v,i)=>{ S[i]+=v; S2[i]+=v*v; }); if(t<20) samp.push(vals);
+      X.forEach((x,i)=>{ trE+=(predict(w,p,x,true)-Y[i])**2/N4/T4N; }); }
+    const mean=Array.from(S,v=>v/T4N); let b2=0,va=0; XG.forEach((x,i)=>{ b2+=(mean[i]-FC(x))**2/G; va+=(S2[i]/T4N-mean[i]**2)/G; });
+    out.push({mean,samp,b2,va,te:b2+va+SIG4*SIG4,tr:trE}); }
+  D4={XG,out}; }
+$('r4d').oninput=function(){ T4.d=+this.value; draw4(); };
+function draw4(){
+  if(!D4) gen4();
+  const d=T4.d, o=D4.out[d], XG=D4.XG; $('r4d').value=d; $('l4d').textContent=d+'차 (매개변수 '+(d+1)+'개)';
+  const yr=[-2.2,2.2], {ctx,W,H}=fit($('c4'),0.62), F=frame(ctx,W,H,[-1.05,1.05],yr);
+  const pl=(vals,col,lw,dash)=>{ ctx.save(); ctx.beginPath(); ctx.rect(F.L,F.T,F.R-F.L,F.B-F.T); ctx.clip(); ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.setLineDash(dash||[]); ctx.beginPath(); vals.forEach((v,i)=>{ const X=F.X(XG[i]), Y=F.Y(clamp(v,-9,9)); i?ctx.lineTo(X,Y):ctx.moveTo(X,Y); }); ctx.stroke(); ctx.restore(); };
+  o.samp.forEach(v=>pl(v,'rgba(106,79,179,.28)',1.2));
+  pl(XG.map(FC),INK,1.8,[6,5]); pl(o.mean,POS,3);
+  const best=D4.out.reduce((b,q,i)=>q.te<D4.out[b].te?i:b,0);
+  $('calc4').innerHTML=
+    `<div class="row"><span class="lbl">편향²</span>평균 곡선과 참 곡선 차이의 제곱 평균 = <span class="hi">${f(o.b2)}</span></div>`+
+    `<div class="row"><span class="lbl">분산</span>곡선 300개가 흩어진 정도의 평균 = <span class="hi">${f(o.va)}</span></div>`+
+    `<div class="row"><span class="lbl">잡음</span>σ² = 0.3² = 0.090</div>`+
+    `<div class="row sep"><span class="lbl">시험 위험</span>${f(o.b2)} + ${f(o.va)} + 0.090 = <span class="${d===best?'okc':'warn'}">${f(o.te)}</span></div>`+
+    `<div class="row"><span class="lbl">훈련 위험</span>${f(o.tr)}</div>`;
+  // U 곡선
+  const ymax=1.0, {ctx:c2,W:W2,H:H2}=fit($('c4u'),0.56), G=frame(c2,W2,H2,[0,9],[0,ymax],{L:42,B:30,axes:false});
+  c2.fillStyle='rgba(47,143,91,.08)'; c2.fillRect(G.X(best-0.5),G.T,G.X(best+0.5)-G.X(best-0.5),G.B-G.T);
+  txt(c2,G.X(best),G.T+9,'골디락스 구역',OK,'600 11px Noto Sans KR','center');
+  c2.strokeStyle='rgba(31,35,40,.3)'; c2.lineWidth=1; c2.beginPath(); c2.moveTo(G.L,G.T); c2.lineTo(G.L,G.B); c2.lineTo(G.R,G.B); c2.stroke();
+  [0,0.5,1].forEach(v=>txt(c2,G.L-6,G.Y(v),v.toFixed(1),MUT,'11px Times New Roman','right'));
+  for(let k=0;k<=9;k++) txt(c2,G.X(k),G.B+11,String(k),MUT,'11px Times New Roman','center');
+  txt(c2,(G.L+G.R)/2,H2-6,'가설 부류의 용량 (차수 d) →',MUT,'11px Noto Sans KR','center');
+  const ln=(key,col,dash,lw)=>{ c2.save(); c2.beginPath(); c2.rect(G.L,G.T-2,G.R-G.L,G.B-G.T+2); c2.clip(); c2.strokeStyle=col; c2.lineWidth=lw; c2.setLineDash(dash||[]); c2.beginPath(); D4.out.forEach((q,i)=>{ const X=G.X(i), Y=G.Y(Math.min(q[key],ymax*1.3)); i?c2.lineTo(X,Y):c2.moveTo(X,Y); }); c2.stroke(); c2.restore(); };
+  ln('b2',OFF,null,1.8); ln('va',OK,null,1.8); ln('tr',POS,[6,4],2); ln('te',ON,null,2.8);
+  D4.out.forEach((q,i)=>{ if(q.te>ymax) txt(c2,G.X(i),G.T+22,'↑'+f(q.te,1),ON,'10px Times New Roman','center'); });
+  c2.strokeStyle='rgba(31,35,40,.45)'; c2.beginPath(); c2.moveTo(G.X(d),G.T); c2.lineTo(G.X(d),G.B); c2.stroke(); dot(c2,G.X(d),G.Y(Math.min(o.te,ymax)),5,ON,'#fff');
+  const st=$('s4');
+  if(d===best){ st.className='status good'; st.innerHTML=`<b>${d}차</b>에서 시험 위험이 가장 작아요. 편향은 거의 사라졌고 분산은 아직 작아요. 평균 곡선이 참 곡선에 붙어 있고, 곡선 20개도 얌전하게 모여 있어요.`; }
+  else if(d<best){ st.className='status'; st.innerHTML=`미적합: 곡선들이 서로 비슷하지만(분산 ${f(o.va,3)}) <b>다 같이 틀려요</b>(편향² ${f(o.b2,3)}). 평균 곡선이 참 곡선의 굽이를 따라가지 못해요.`; }
+  else { st.className='status bad'; st.innerHTML=`과적합: 평균 곡선은 참 곡선과 거의 같지만(편향² ${f(o.b2,3)}), 데이터가 바뀔 때마다 곡선이 크게 출렁여요(분산 ${f(o.va,3)}). 한 번의 훈련에서 얻는 건 평균이 아니라 출렁이는 곡선 하나예요.`; }
+}
+
+// ================= TAB 5 =================
+const N5=15, SIG5=0.2, P5=60, TR5=40, T5={p:5,seed:1}; let D5=null, S5=null;
+function gen5(){ const te=new Float64Array(P5), tr=new Float64Array(P5), nm=new Float64Array(P5), XT=Array.from({length:120},(_,i)=>-1+2*i/119);
+  for(let t=0;t<TR5;t++){ const R=rng(100+t), X=jitterX(R,N5), Y=X.map(x=>FC(x)+SIG5*gauss(R));
+    for(let p=1;p<=P5;p++){ const w=fitMin(X.map(x=>leg(p,x,true)),Y,1e-10);
+      let e=0; XT.forEach(x=>{ e+=(predict(w,p,x,true)-FC(x))**2; }); te[p-1]+=(e/XT.length+SIG5*SIG5)/TR5;
+      let e2=0; X.forEach((x,i)=>{ e2+=(predict(w,p,x,true)-Y[i])**2; }); tr[p-1]+=e2/N5/TR5; nm[p-1]+=Math.hypot(...w)/TR5; } }
+  D5={te,tr,nm}; }
+function one5(){ const R=rng(500+T5.seed), X=jitterX(R,N5), Y=X.map(x=>FC(x)+SIG5*gauss(R)); S5={X,Y}; }
+const PRE5=[[3,'단순'],[5,'골디락스'],[12,'과적합'],[15,'문턱값'],[20,'넘어서'],[60,'과 매개변수화']];
+$('pre5').innerHTML=PRE5.map(q=>`<button data-p="${q[0]}">p = ${q[0]} ${q[1]}</button>`).join('');
+$('pre5').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; T5.p=+b.dataset.p; draw5(); });
+$('r5p').oninput=function(){ T5.p=+this.value; draw5(); };
+$('b5new').onclick=()=>{ T5.seed++; one5(); draw5(); };
+function draw5(){
+  if(!D5) gen5(); if(!S5) one5();
+  const p=T5.p; $('r5p').value=p; $('l5p').textContent=p+(p<N5?' < 15':p===N5?' = 15':' > 15');
+  $('pre5').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.p===p));
+  const w=fitMin(S5.X.map(x=>leg(p,x,true)),S5.Y,1e-10), pr=x=>predict(w,p,x,true), yr=[-2.2,2.2];
+  const {ctx,W,H}=fit($('c5'),0.6), F=frame(ctx,W,H,[-1.05,1.05],yr);
+  curve(ctx,F,FC,-1.05,1.05,'#8a8378',1.6,[6,5],yr);
+  curve(ctx,F,pr,-1,1,ON,2.6,null,yr);
+  S5.X.forEach((x,i)=>dot(ctx,F.X(x),F.Y(S5.Y[i]),4.6,POS,'#fff'));
+  const tr1=S5.X.reduce((s,x,i)=>s+(pr(x)-S5.Y[i])**2,0)/N5, nm=Math.hypot(...w);
+  $('calc5').innerHTML=
+    `<div class="row"><span class="lbl">방정식 vs 미지수</span>점 ${N5}개, 계수 ${p}개 &nbsp;<span class="txt">${p<N5?'→ 모든 점을 지날 수 없음: 오차 제곱합 최소인 해':p===N5?'→ 모든 점을 지나는 해가 딱 하나':'→ 모든 점을 지나는 해가 무수히 많음: 그중 노름 최소'}</span></div>`+
+    `<div class="row"><span class="lbl">훈련 오차</span>${f(tr1,4)}</div>`+
+    `<div class="row"><span class="lbl">계수 노름 ‖w‖</span><span class="${nm>50?'warn':'hi'}">${f(nm,2)}</span> &nbsp;<span class="txt">(40번 평균 ${f(D5.nm[p-1],1)})</span></div>`+
+    `<div class="row"><span class="lbl">시험 위험</span>40번 평균 = <span class="${D5.te[p-1]>1?'warn':'okc'}">${f(D5.te[p-1])}</span></div>`;
+  // 이중 하강 곡선 (로그)
+  const lo=-2, hi=4, {ctx:c2,W:W2,H:H2}=fit($('c5u'),0.56), G=frame(c2,W2,H2,[1,P5],[lo,hi],{L:44,B:30,axes:false}), lg=v=>clamp(Math.log10(Math.max(v,1e-9)),lo,hi);
+  c2.fillStyle='rgba(106,79,179,.05)'; c2.fillRect(G.L,G.T,G.X(N5)-G.L,G.B-G.T);
+  c2.strokeStyle='rgba(31,35,40,.3)'; c2.lineWidth=1; c2.beginPath(); c2.moveTo(G.L,G.T); c2.lineTo(G.L,G.B); c2.lineTo(G.R,G.B); c2.stroke();
+  [-2,0,2,4].forEach(e=>txt(c2,G.L-6,G.Y(e),e===0?'1':'10^'+e,MUT,'11px Times New Roman','right'));
+  [1,15,30,45,60].forEach(v=>txt(c2,G.X(v),G.B+11,String(v),MUT,'11px Times New Roman','center'));
+  txt(c2,(G.L+G.R)/2,H2-6,'매개변수 개수 p →',MUT,'11px Noto Sans KR','center');
+  txt(c2,G.L+6,G.B-10,'고전적 ML',POS,'600 11px Noto Sans KR'); txt(c2,G.R-4,G.B-10,'현대 ML',POS,'600 11px Noto Sans KR','right');
+  c2.strokeStyle=INK; c2.setLineDash([5,4]); c2.beginPath(); c2.moveTo(G.X(N5),G.T); c2.lineTo(G.X(N5),G.B); c2.stroke(); c2.setLineDash([]);
+  txt(c2,G.X(N5)+5,G.T+8,'내삽 문턱값',INK,'600 11px Noto Sans KR');
+  const ln=(arr,col,dash,lw)=>{ c2.strokeStyle=col; c2.lineWidth=lw; c2.setLineDash(dash||[]); c2.beginPath(); arr.forEach((v,i)=>{ const X=G.X(i+1), Y=G.Y(lg(v)); i?c2.lineTo(X,Y):c2.moveTo(X,Y); }); c2.stroke(); c2.setLineDash([]); };
+  ln(D5.tr,POS,[6,4],2); ln(D5.te,ON,null,2.6);
+  c2.strokeStyle='rgba(31,35,40,.45)'; c2.beginPath(); c2.moveTo(G.X(p),G.T); c2.lineTo(G.X(p),G.B); c2.stroke(); dot(c2,G.X(p),G.Y(lg(D5.te[p-1])),5,ON,'#fff');
+  const st=$('s5'), mn=D5.te.slice(0,N5-2).reduce((a,v)=>Math.min(a,v));
+  if(p===N5){ st.className='status bad'; st.innerHTML=`문턱값: 곡선이 점 15개를 모두 지나려고 점 사이에서 크게 출렁여요. 계수 노름이 폭발하고, 평균 시험 위험은 ${f(D5.te[p-1],0)}까지 치솟아요.`; }
+  else if(p<N5-2){ st.className=Math.abs(D5.te[p-1]-mn)<0.01?'status good':'status'; st.innerHTML=`고전적 구역: 아직 모든 점을 지나지 못해요. 4탭의 U자 곡선과 같은 이야기예요${Math.abs(D5.te[p-1]-mn)<0.01?'. 지금이 왼쪽 골디락스 구역이에요.':'.'}`; }
+  else if(p<N5){ st.className='status'; st.innerHTML='문턱값에 다가가는 중: 훈련 오차는 0에 가까워지고 시험 위험이 가파르게 올라가요.'; }
+  else if(p<25){ st.className='status'; st.innerHTML=`문턱값을 넘었어요. 이제 모든 점을 지나는 곡선이 무수히 많고, 그중 가장 얌전한 것을 골라요. 시험 위험이 다시 <b>내려가기</b> 시작해요.`; }
+  else { st.className='status good'; st.innerHTML=`과 매개변수화 구역: 매개변수가 데이터보다 ${(p/N5).toFixed(1)}배 많은데도 곡선이 모든 점을 지나면서 부드러워요. 시험 위험 ${f(D5.te[p-1])}는 왼쪽 골디락스 구역의 최솟값 ${f(mn)}에 가까워요. 잡음 바닥 0.04를 생각하면 둘 다 꽤 좋아요.`; }
+}
+
+// ================= 탭 =================
+const DRAW={grok:()=>{ draw1(); draw1t(); draw1g(); },fit:()=>{ if(!D2) gen2(); draw2(); },cls:()=>{ if(!D3) gen3(); draw3(); },bv:draw4,dd:draw5,summary:()=>{}};
+let cur='grok';
+function show(t,scroll){
+  if(!DRAW[t]) t='grok'; cur=t;
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.id==='t-'+t));
+  document.querySelectorAll('#tabbar button').forEach(b=>{ const on=b.dataset.t===t; b.classList.toggle('on',on); if(on&&b.scrollIntoView) b.scrollIntoView({block:'nearest',inline:'center'}); });
+  if(location.hash!=='#'+t){ try{ history.replaceState(null,'','#'+t); }catch(_){ } }
+  DRAW[t]();
+  if(scroll) window.scrollTo({top:0,behavior:'smooth'});
+}
+$('tabbar').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) show(b.dataset.t,false); });
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go,true)));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
+let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>DRAW[cur](),80); });
+show(location.hash.slice(1)||'grok',false);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소수, 만져보며 이해하기</title>
+<meta name="claude:search" content="책의 소수 단원을 탭으로 나눠 따라가는 인터랙티브 학습 노트. 곱하고 1을 더해 새 소수를 계속 만드는 실험, 여러 방법으로 쪼개도 같은 소인수가 나오는 인수분해 나무, 에라토스테네스의 체와 자릿수별 소수 개수, 소수정리 그래프, 나눠 보기 판정의 한계, 파스칼의 삼각형으로 소수 판정, 페르마의 소정리 표와 도미노 증명, 오일러의 정리와 서로소 세기, 암호 설계자와 해커 두 관점에서 숫자와 단어로 직접 해 보는 RSA 공개 열쇠 암호와 양자컴퓨터 이야기까지 다룬다. 크림색 바탕에 보라색 강조, 분수를 위아래로 쌓아 쓰는 수업 자료.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 도박꾼의 파산·연분수·대수 자료와 같은 학습 노트 톤
+   IDEA: 책 옆에 펼쳐 두는 실험 노트, 이번엔 수를 쪼개 보는 ‘수의 아톰’ 실험대
+   PICTURE: 새로 태어나는 소수 칩, 인수분해 나무, 지워지는 체, 점점 1로 다가가는 곡선, 초록으로 물드는 파스칼 행, 쓰러지는 도미노
+   COLOUR/TYPE: 기존 자료와 동일 (크림 바탕, 보라 강조, Noto Sans/Serif KR)
+   LAYOUT: 720px 한 단, 상단 탭 */
+:root{color-scheme:light;--bg:#f7f4ee;--card:#fff;--ink:#1f2328;--muted:#5b6370;--line:#e4ded3;--on:#c4572b;--off:#2f5d9e;--accent:#6a4fb3;--neg:#c23b3b;--ok:#2f8f5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;line-height:1.75;font-size:16px;word-break:keep-all;overflow-x:clip}
+header{max-width:720px;margin:0 auto;padding:24px 16px 6px}
+.eyebrow{color:var(--accent);font-weight:700;font-size:.85rem}
+h1{font-family:'Noto Serif KR',serif;font-size:1.45rem;line-height:1.4;margin:.15em 0 .2em}
+.sub{color:var(--muted);font-size:.9rem;margin:0}
+.tabs{position:sticky;top:0;z-index:5;background:rgba(247,244,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:720px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.tabs .in::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border-radius:999px;padding:6px 13px;font-size:.88rem;background:#fff}
+.tabs button .n{color:var(--accent);font-weight:700;margin-right:4px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs button.on .n{color:#cdbcf5}
+main{max-width:720px;margin:0 auto;padding:6px 16px 80px}
+.tab{display:none}.tab.on{display:block}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;margin:14px 0}
+h2{font-family:'Noto Serif KR',serif;font-size:1.22rem;line-height:1.45;margin:0 0 .5em}
+h3{font-size:1.02rem;margin:1.4em 0 .3em;color:var(--accent)}
+p{margin:.55em 0}
+ul,ol{padding-left:1.2em;margin:.35em 0}
+canvas{width:100%;display:block;border-radius:12px;background:#fbfaf7;border:1px solid var(--line);touch-action:none;margin-top:10px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#f3efe7;color:var(--ink);padding:7px 12px;border-radius:10px;cursor:pointer;min-height:40px}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.slider{margin:10px 0 2px}
+.slider label{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);gap:8px}
+.slider label b{color:var(--ink);font-weight:500;white-space:nowrap;font-family:'Times New Roman',serif;font-size:1.05rem}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.inrow{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0 4px}
+.inrow label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:2px}
+.inrow input{width:170px;font:1.05rem 'Times New Roman',serif;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:42px}
+.status{font-size:.93rem;padding:10px 12px;border-radius:10px;background:#f3efe7;margin-top:10px;line-height:1.7}
+.status.good{background:#e6f2ea;color:#1f5a38}
+.status.bad{background:#f8e5e3;color:#8e2a2a}
+.key{background:#f1ecfa;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0 4px}
+.note{background:#eef3f9;border-radius:10px;padding:8px 12px;font-size:.88rem;color:#2c4a6e;margin:10px 0}
+.m{font-family:'Times New Roman',Times,serif;font-style:italic;white-space:nowrap;font-size:1.06em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.9em;font-style:normal;font-family:'Times New Roman',Times,serif}
+.frac>span{display:block;white-space:nowrap;padding:0 .25em}
+.frac>span:first-child{border-bottom:1.3px solid currentColor}
+.eq{display:block;white-space:nowrap;text-align:center;margin:.7em 0;font-family:'Times New Roman',Times,serif;font-size:1.15rem;overflow-x:auto;padding:4px 0}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fdfcf9}
+summary{cursor:pointer;font-weight:500;font-size:.95rem}
+details.think{border-color:#efd8ad;background:#fff8ea}
+details.think summary{color:#8a5a12}
+details.think summary b{color:#b5731b;margin-right:4px}
+.small{font-size:.86rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:6px 6px;text-align:center;vertical-align:middle}
+th{background:#f3efe7;font-weight:500}
+td.l{text-align:left}
+tr.cur td{background:#f1ecfa}
+.tw{overflow-x:auto}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.navrow button{background:#fff}
+.navrow button.primary{background:var(--ink)}
+.flow{display:flex;flex-direction:column;gap:6px;margin:.6em 0}
+.flow div{background:#f3efe7;border-radius:10px;padding:8px 12px;font-size:.93rem}
+.flow div b{color:var(--accent)}
+.chain{display:flex;flex-direction:column;margin:.8em 0}
+.chain .node{background:#fff;border:1.5px solid var(--accent);border-radius:12px;padding:8px 12px;font-size:.92rem}
+.chain .node b{color:var(--accent)}
+.chain .arr{text-align:center;color:var(--muted);font-size:.82rem;padding:3px 0;line-height:1.4}
+.calc{background:#fbfaf7;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-family:'Times New Roman',Times,serif;font-size:1.02rem;line-height:2.1;overflow-x:auto}
+.calc .row{white-space:nowrap;line-height:1.9;margin:5px 0}
+.calc .row.sep{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.calc .lbl{display:inline-block;min-width:5.6em;color:var(--muted);font-family:'Noto Sans KR',sans-serif;font-size:.8rem}
+.calc .hi{color:var(--accent);font-weight:700}
+.calc .warn{color:var(--neg);font-weight:700}
+.calc .okc{color:var(--ok);font-weight:700}
+.calc .txt{font-family:'Noto Sans KR',sans-serif;font-size:.86rem;white-space:normal}
+.calc .wrap{white-space:normal;word-break:break-all}
+.story{background:#fbfaf7;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:.93rem;margin:10px 0}
+.story b{color:var(--on)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{font-size:.85rem;padding:6px 10px;min-height:38px;background:#fff}
+.presets button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.legend i.d{border-top-style:dashed}
+.legend i.box{width:14px;height:10px;border:0;border-radius:3px}
+.ask{background:#fff8ea;border:1px solid #efd8ad;border-radius:10px;padding:8px 12px;font-size:.93rem;color:#6e4610;margin:8px 0}
+.ask b{color:#b5731b;margin-right:4px}
+.sdots{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.sdots button{width:40px;height:40px;padding:0;border-radius:50%;background:#fff;font-family:'Times New Roman',serif;font-size:1rem}
+.sdots button.done{background:#f1ecfa;border-color:#cdbcf5}
+.sdots button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stp{display:none}.stp.on{display:block}.stp h3{margin-top:.9em}
+/* 이번 자료에 새로 쓰는 것 */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips span{font:1.02rem 'Times New Roman',serif;border:1.5px solid var(--accent);color:var(--accent);background:#fff;border-radius:999px;padding:2px 12px}
+.chips span.new{background:var(--accent);color:#fff;animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.sieve{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:10px}
+.sieve div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;font:1rem 'Times New Roman',serif;background:#fff;border:1px solid var(--line);transition:background .25s,color .25s}
+.sieve div.x{background:#efe9dc;color:#b3aa9b;text-decoration:line-through}
+.sieve div.hit{background:#f6d9cc;color:var(--on);border-color:#e8b4a0}
+.sieve div.p{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.sieve div.one{background:#efe9dc;color:#b3aa9b}
+.coef{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.coef span{font:.95rem 'Times New Roman',serif;border-radius:8px;padding:3px 8px;background:#f3efe7;border:1px solid var(--line)}
+.coef span.y{background:#e6f2ea;border-color:#9fd0b4;color:#1f5a38}
+.coef span.n{background:#f8e5e3;border-color:#e8b4ae;color:#8e2a2a;font-weight:700}
+.ft td.eqr{background:#e6f2ea;color:#1f5a38;font-weight:700}
+.ft td.neq{background:#f8e5e3;color:#8e2a2a;font-weight:700}
+.ft td{font-family:'Times New Roman',serif}
+.big{word-break:break-all;font-family:'Times New Roman',serif}
+.goal{background:#fff;border:1.5px solid var(--accent);border-radius:16px;padding:14px 16px;margin:16px 0 0;font-size:.93rem;color:var(--muted)}
+.goal .tag{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;font-size:.76rem;font-weight:700;padding:1px 10px;margin-bottom:6px}
+.goal .q{display:block;font-family:'Noto Serif KR',serif;font-weight:700;font-size:1.12rem;line-height:1.5;color:var(--ink);margin-bottom:2px}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+.road button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;border-radius:12px;padding:8px 10px;line-height:1.45;min-height:64px}
+.road button b{color:var(--accent);font-size:.78rem}
+.road button span{font-size:.86rem;font-weight:500}
+.road button small{color:var(--muted);font-size:.74rem}
+.road button.on{border-color:var(--accent);background:#f1ecfa}
+.tabs .part{flex:0 0 auto;align-self:center;font-size:.72rem;font-weight:700;color:var(--accent);padding:0 2px 0 6px}
+.lockflow{display:flex;flex-direction:column;margin:12px 0}
+.lockflow .lf{background:#f1ecfa;border-radius:12px;padding:10px 14px;font-size:.94rem}
+.lockflow .lf b{display:block;color:var(--accent)}
+.lockflow .la{text-align:center;color:var(--muted);font-size:.82rem;padding:4px 0}
+.tl{list-style:none;padding:0;margin:.6em 0;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:4px 0 8px 16px;font-size:.93rem}
+.tl li::before{content:'';position:absolute;left:-6px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.tl li b{font-family:'Times New Roman',serif;color:var(--accent);margin-right:8px}
+td.okc{color:var(--ok);font-weight:700}td.warn{color:var(--neg);font-weight:700}
+section p{max-width:62ch}
+.pv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.pv>div{border-radius:12px;padding:10px 12px;font-size:.92rem;line-height:1.7}
+.pv>div>b:first-child{display:block;font-size:.8rem;margin-bottom:2px}
+.pv .d{background:#eaf4ee;border-left:4px solid var(--ok)}.pv .d>b:first-child{color:#1f5a38}
+.pv .a{background:#fbecea;border-left:4px solid var(--neg)}.pv .a>b:first-child{color:#8e2a2a}
+.roles th.d{background:#eaf4ee;color:#1f5a38}.roles th.a{background:#fbecea;color:#8e2a2a}
+.kn td{font-family:'Times New Roman',serif}
+.kn td.k{color:#1f5a38;font-weight:700}.kn td.u{color:#b3aa9b}.kn td.new{background:#fff3c4}
+.kn th.u{background:#eef3f9;color:#2c4a6e}.kn th.d{background:#eaf4ee;color:#1f5a38}.kn th.a{background:#fbecea;color:#8e2a2a}
+.who3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.who3>div{border-radius:12px;padding:10px 12px;font-size:.9rem;line-height:1.65}
+.who3 h4{margin:0 0 4px;font-size:.95rem}
+.who3 .u{background:#eef3f9;border-top:4px solid var(--off)}.who3 .u h4{color:#2c4a6e}
+.who3 .d{background:#eaf4ee;border-top:4px solid var(--ok)}.who3 .d h4{color:#1f5a38}
+.who3 .a{background:#fbecea;border-top:4px solid var(--neg)}.who3 .a h4{color:#8e2a2a}
+.who3 p{margin:.3em 0}.who3 b{font-size:.8rem}
+@media(max-width:600px){.who3{grid-template-columns:minmax(0,1fr)}}
+.atk{display:grid;gap:8px;margin:10px 0}
+.atk button{text-align:left;background:#fff;line-height:1.5;padding:10px 12px}
+.atk button b{color:var(--neg)}
+@media(max-width:560px){.pv{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:1.28rem}
+@media(max-width:520px){.road{grid-template-columns:minmax(0,1fr)}.road button{min-height:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">제4장 소수의 불가사의 · 113–139쪽</div>
+  <h1>소수, 만져보며 이해하기</h1>
+  <p class="sub">소수가 무엇인지 알고, 소수인지 가려내고, 마지막엔 소수로 인터넷 암호를 만들어요. 탭을 차례로 넘기면 RSA 암호까지 한 줄로 이어져요.</p>
+  <div class="road" id="road">
+    <button data-go="inf"><b>1부 · 1–4탭</b><span>소수란 무엇인가</span><small>무한히 많다 · 수의 아톰 · 패턴</small></button>
+    <button data-go="trial"><b>2부 · 5–7탭</b><span>소수인지 가려내기</span><small>나눠 보기 · 파스칼 · 페르마</small></button>
+    <button data-go="euler"><b>3부 · 8–12탭</b><span>소수로 만든 암호</span><small>오일러 · 자물쇠 · RSA</small></button>
+  </div>
+</header>
+
+<nav class="tabs"><div class="in" id="tabbar">
+  <span class="part">1부</span><button data-t="inf"><span class="n">1</span>끝없는 소수</button>
+  <button data-t="atom"><span class="n">2</span>수의 아톰</button>
+  <button data-t="sieve"><span class="n">3</span>체와 패턴</button>
+  <button data-t="pnt"><span class="n">4</span>소수정리</button>
+  <span class="part">2부</span><button data-t="trial"><span class="n">5</span>나눠 보기</button>
+  <button data-t="pascal"><span class="n">6</span>파스칼 판정</button>
+  <button data-t="fermat"><span class="n">7</span>페르마의 소정리</button>
+  <span class="part">3부</span><button data-t="euler"><span class="n">8</span>오일러의 정리</button>
+  <button data-t="cycle"><span class="n">9</span>돌아오는 거듭제곱</button>
+  <button data-t="lock"><span class="n">10</span>자물쇠 암호</button>
+  <button data-t="rsa"><span class="n">11</span>RSA 해 보기</button>
+  <button data-t="future"><span class="n">12</span>RSA의 앞날</button>
+  <button data-t="summary"><span class="n">13</span>정리</button>
+</div></nav>
+
+<main>
+<!-- ============ TAB 1 ============ -->
+<div class="tab" id="t-inf">
+<div class="goal"><span class="tag">1 · 113–115쪽</span><span class="q">소수는 끝이 있을까?</span>알고 있는 소수를 곱하고 1을 더하는 방법 하나로 답해요.</div>
+<section>
+  <h2>곱하고 1을 더하면 새 소수가 나온다</h2>
+  <div class="story">피타고라스학파는 <b>알고 있는 소수를 모두 곱하고 1을 더하는</b> 방법으로 새 소수를 차례로 만들었다고 해요. 2와 3에서 시작하면 2 × 3 + 1 = 7, 다시 2 × 3 × 7 + 1 = 43이에요(113–115쪽).</div>
+  <div class="ask"><b>먼저 생각해 보기</b>2 × 3 × 7 × 43 + 1 = 1807도 소수일까? 소수가 아니라면 새 소수는 어디서 나올까?</div>
+  <p class="small">출발할 소수 고르기</p>
+  <div class="presets" id="pre1"></div>
+  <div class="chips" id="chip1"></div>
+  <div class="controls"><button class="primary" id="b1step">곱하고 1 더하기</button><button id="b1reset">처음부터</button></div>
+  <div class="calc" id="calc1"></div>
+  <div class="status" id="s1"></div>
+  <div class="tw"><table><thead><tr><th>번</th><th>곱하고 1을 더한 수</th><th>소인수분해</th><th>새로 넣는 소수</th></tr></thead><tbody id="tb1"></tbody></table></div>
+  <div class="key"><b>왜 늘 새 소수일까</b>: 곱하고 1을 더한 수는 지금까지의 어느 소수로 나눠도 <b>나머지가 1</b>이에요. 그러니 이 수가 소수면 그 자체가 새 소수이고, 합성수면 그 소인수가 모두 새 소수예요. 소수 목록이 유한하다고 가정해도 이 방법으로 하나를 더 만들 수 있으니, 소수는 무한히 많아요(115쪽).</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>곱하고 1을 더한 수는 항상 소수일까?</summary>
+    <div class="calc"><div class="row"><span class="lbl">처음 6개 소수</span>2 × 3 × 5 × 7 × 11 × 13 + 1 = 30031 = <span class="hi">59 × 509</span></div></div>
+    <p>아니에요. 증명에 필요한 건 ‘소수다’가 아니라 ‘이제까지의 소수로는 나누어떨어지지 않는다’예요. 위에서 ‘2, 3, 5, 7’로 시작해 보면 두 번째 수 44311 = 73 × 607에서 바로 확인돼요.</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>(책 밖 이야기) 이렇게 하면 모든 소수가 언젠가 나올까?</summary>
+    <p>2와 3에서 시작하는 이 수열은 수학자들이 <b>유클리드–멀린 수열</b>이라 부르는 것이에요. 2, 3, 7, 43, 13, 53, 5, 6221671, ⋯ 처럼 5는 일곱 번째에야 나와요. 모든 소수가 언젠가 나오는지는 <b>아직 아무도 증명하지 못했어요</b>. 책 115쪽의 ‘증명할 수 없다’는 ‘아직 증명되지 않았다’로 읽으면 돼요.</p>
+  </details>
+</section>
+<div class="navrow"><span></span><button data-go="atom">다음: 수의 아톰 →</button></div>
+</div>
+
+<!-- ============ TAB 2 ============ -->
+<div class="tab" id="t-atom">
+<div class="goal"><span class="tag">2 · 113–116쪽</span><span class="q">자연수를 소수로 쪼개는 방법은 몇 가지일까?</span>산술의 기본정리, 그리고 1이 소수가 아닌 이유</div>
+<section>
+  <h2>더는 쪼갤 수 없는 것, 수의 아톰</h2>
+  <p>데모크리토스는 물질이 더는 쪼갤 수 없는 <b>아톰</b>으로 이루어졌다고 했어요. 그리스어로 ‘톰’은 자르는 것, ‘아’는 부정이에요. 자연수도 소수로 인수분해되고 그 이상 쪼개지지 않으니, 소수는 <b>수의 아톰</b>이에요(113쪽).</p>
+  <div class="ask"><b>먼저 생각해 보기</b>210을 10 × 21로 쪼개 시작하든 14 × 15로 쪼개 시작하든, 끝까지 쪼개면 같은 소수가 나올까?</div>
+  <div class="inrow"><label>쪼갤 수 (2 ~ 1,000,000)<input id="in2" type="number" inputmode="numeric" min="2" max="1000000" value="210"></label></div>
+  <div class="presets" id="pre2"></div>
+  <canvas id="c2"></canvas>
+  <div class="legend"><span><i class="box" style="background:#fff;border:1.5px solid #1f2328"></i>아직 쪼개지는 수</span><span><i class="box" style="background:#6a4fb3"></i>소수 (아톰)</span></div>
+  <div class="controls"><button class="primary" id="b2split">다른 방법으로 쪼개기</button></div>
+  <div class="calc" id="calc2"></div>
+  <div class="status" id="s2"></div>
+  <div class="key"><b>산술의 기본정리</b>: 자연수를 소수의 곱으로 나타내는 방법(소인수분해)은 순서를 빼면 <b>한 가지뿐</b>이에요. 유클리드의 《원론》에 실린 소수의 또 하나의 중요한 성질이에요(115쪽).</div>
+
+  <h3>1을 소수에 넣으면 무엇이 곤란할까</h3>
+  <div class="controls"><button id="b2one">1도 소수라고 해 보기</button></div>
+  <div class="calc" id="calc2b"></div>
+  <p>1이 소수라면 기본정리를 ‘1이 아닌 소수로 인수분해하는 방법은 한 가지’처럼 길게 고쳐 말해야 해요. 1을 소수에서 뺀 진짜 이유는 이 중요한 정리를 깔끔하게 말하고 싶었기 때문이에요(116쪽).</p>
+  <details class="think"><summary><b>먼저 생각해 보기</b>(책 밖 이야기) 인수분해가 한 가지가 아닌 수의 세계도 있을까?</summary>
+    <p>책은 이 이야기를 웹사이트로 미뤘어요. 쉬운 예 하나: <b>4로 나눈 나머지가 1인 수</b> 1, 5, 9, 13, 17, 21, ⋯만 있는 세계를 생각해요. 이 세계에서도 곱셈은 닫혀 있어요. 그런데 9, 21, 49는 이 세계 안의 수로는 더 쪼갤 수 없으니 이 세계의 ‘소수’예요.</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">두 가지 분해</span>441 = <span class="hi">9 × 49</span> = <span class="hi">21 × 21</span></div>
+      <div class="row"><span class="lbl">하나 더</span>693 = 9 × 77 = 21 × 33 &nbsp;<span class="txt">33, 77도 이 세계의 ‘소수’</span></div>
+    </div>
+    <p>이 세계에는 3과 7이 없어서 생기는 일이에요. 우리 자연수에서는 산술의 기본정리가 증명되어 있으니 이런 일이 없어요.</p>
+  </details>
+  <div class="note">수학자가 소수를 연구하는 것은 물리학자가 소립자의 성질을 밝히려는 것과 같다고 저자는 말해요(116쪽).</div>
+</section>
+<div class="navrow"><button data-go="inf">← 이전</button><button data-go="sieve">다음: 체와 패턴 →</button></div>
+</div>
+
+<!-- ============ TAB 3 ============ -->
+<div class="tab" id="t-sieve">
+<div class="goal"><span class="tag">3 · 116–118쪽</span><span class="q">소수는 얼마나 자주 나타날까?</span>체로 걸러 세어 보면 2.3이라는 수가 보여요.</div>
+<section>
+  <h2>에라토스테네스의 체로 걸러 보기</h2>
+  <p>멘델레예프가 원소를 늘어놓아 주기율표를 찾았듯, 소수를 늘어놓으면 어떤 패턴이 보일까요(116–117쪽)? 먼저 99 이하의 소수를 체로 걸러요.</p>
+  <div class="ask"><b>먼저 생각해 보기</b>100 이하에서 지워야 할 배수는 몇의 배수까지일까? 11의 배수도 지워야 할까?</div>
+  <div class="sieve" id="g3"></div>
+  <div class="legend"><span><i class="box" style="background:#6a4fb3"></i>소수로 확정</span><span><i class="box" style="background:#f6d9cc"></i>방금 지운 배수</span><span><i class="box" style="background:#efe9dc"></i>지워진 수</span></div>
+  <div class="controls"><button class="primary" id="b3step">다음 소수의 배수 지우기</button><button id="b3all">끝까지</button><button id="b3reset">처음부터</button></div>
+  <div class="status" id="s3"></div>
+
+  <h3>자릿수마다 소수는 몇 개에 하나꼴일까</h3>
+  <p>한 자리 소수는 4개, 두 자리는 21개, 세 자리는 143개, 네 자리는 1061개예요(117쪽). 다섯 자리부터는 이 페이지가 직접 세었어요.</p>
+  <div class="tw"><table><thead><tr><th>자릿수 N</th><th>N자릿수 자연수</th><th>그중 소수</th><th>몇 개에 하나</th><th>한 자리 늘 때 차이</th></tr></thead><tbody id="tb3"></tbody></table></div>
+  <canvas id="c3"></canvas>
+  <div class="legend"><span><i class="box" style="background:#6a4fb3"></i>실제 ‘몇 개에 하나’</span><span><i class="d" style="border-color:#c4572b"></i>기울기 2.3인 직선</span></div>
+  <div class="status" id="s3b"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>왜 2.3일까?</summary>
+    <p>2.3은 제3장의 자연대수에서 온 수예요. log<sub>e</sub> 10 = 2.302585093⋯이고, 대수에는 아래 성질이 있어요(118쪽).</p>
+    <span class="eq">N × log<sub>e</sub> 10 = log<sub>e</sub> 10<sup>N</sup></span>
+    <p>그러니 ‘N자릿수에서는 약 N × 2.3개에 하나’는 ‘10<sup>N</sup> 근처에서는 약 log<sub>e</sub> 10<sup>N</sup>개에 하나’와 같은 말이에요. 네이피어의 수 e가 여기서도 활약해요. 위 표의 ‘차이’ 열이 자릿수가 커질수록 2.30에 붙는 것을 확인해 보세요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="atom">← 이전</button><button data-go="pnt">다음: 소수정리 →</button></div>
+</div>
+
+<!-- ============ TAB 4 ============ -->
+<div class="tab" id="t-pnt">
+<div class="goal"><span class="tag">4 · 118쪽</span><span class="q">n 이하의 소수는 몇 개쯤일까?</span>열다섯 살 가우스의 예상과 소수정리</div>
+<section>
+  <h2>열다섯 살 가우스의 예상</h2>
+  <div class="story">가우스는 <b>15살</b> 때 지금 우리가 한 것처럼 소수의 분포를 조사하고, n 이하의 소수의 개수가 약 <b><span class="frac"><span>n</span><span>log<sub>e</sub> n</span></span></b>이라고 예상했어요. 이것은 1896년 아다마르와 드 라 발레 푸생이 각각 증명한 <b>소수정리</b>예요(118쪽).</div>
+  <div class="ask"><b>먼저 생각해 보기</b>n이 커질수록 예상과 실제의 <b>차이</b>는 줄어들까, <b>비율</b>이 1에 가까워질까?</div>
+  <div class="slider"><label><span>n</span><b id="l4n"></b></label><input type="range" id="r4n" min="200" max="700" value="400"></div>
+  <div class="presets" id="pre4"></div>
+  <canvas id="c4"></canvas>
+  <div class="legend"><span><i style="border-color:#6a4fb3"></i>실제 개수 ÷ 가우스의 예상</span><span><i class="d" style="border-color:#8a8378"></i>1</span><span>가로축: n (로그 눈금)</span></div>
+  <div class="calc" id="calc4"></div>
+  <div class="status" id="s4"></div>
+  <div class="key"><b>유클리드와 가우스</b>: 유클리드는 소수가 무한히 있다는 것을 증명했고, 소수정리는 더 정밀하게 소수가 <b>어느 정도의 속도로</b> 늘어나는지를 말해요(118쪽).</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>(책 밖 이야기) 쌍둥이 소수는 어떤 ‘큰 진보’가 있었을까?</summary>
+    <p>3과 5, 11과 13처럼 차이가 2인 소수 쌍을 <b>쌍둥이 소수</b>라고 해요. 쌍둥이 소수가 무한히 있는지는 아직 미해결이에요. 2013년 장이탕이 ‘차이가 7000만 이하인 소수 쌍은 무한히 많다’를 증명했고, 뒤이은 공동 연구로 그 차이가 246까지 줄었어요. 책이 말한 ‘최근 큰 진보’가 이 이야기예요. 위 계산의 쌍둥이 소수 개수도 함께 보세요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="sieve">← 이전</button><button data-go="trial">다음: 2부 나눠 보기 →</button></div>
+</div>
+
+<!-- ============ TAB 5 ============ -->
+<div class="tab" id="t-trial">
+<div class="goal"><span class="tag">5 · 119쪽</span><span class="q">큰 수가 소수인지 어떻게 알까?</span>차례로 나눠 보는 방법과 그 한계</div>
+<section>
+  <h2>작은 수부터 차례로 나눠 보기</h2>
+  <p>자연수가 소수인지 판정하는 가장 소박한 방법은 2, 3, 4, ⋯로 차례로 나눠 보는 거예요. 인터넷 거래의 암호에는 300자리쯤 되는 큰 소수가 필요해서, 판정법은 실용적으로도 중요해요(119쪽).</p>
+  <div class="ask"><b>먼저 생각해 보기</b>4187이 소수인지 알려면 4186까지 다 나눠 봐야 할까?</div>
+  <div class="inrow"><label>판정할 수 (2 ~ 1조)<input id="in5" type="number" inputmode="numeric" min="2" value="4187"></label></div>
+  <div class="presets" id="pre5"></div>
+  <canvas id="c5"></canvas>
+  <div class="legend"><span><i class="box" style="background:#bdb5a8"></i>나눠 본 수</span><span><i class="box" style="background:#c4572b"></i>나누어떨어진 수</span><span><i class="d" style="border-color:#6a4fb3"></i>√n</span></div>
+  <div class="controls"><button class="primary" id="b5one">하나 나눠 보기</button><button id="b5all">√n까지 한꺼번에</button><button id="b5reset">처음부터</button></div>
+  <div class="calc" id="calc5"></div>
+  <div class="status" id="s5"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>왜 제곱근까지만 나눠 보면 될까?</summary>
+    <p>n = a × b이고 a ≤ b라면 a × a ≤ a × b = n이니 a ≤ √n이에요. 합성수라면 <b>작은 쪽 인수는 반드시 √n 이하</b>에 있어요. 4187 = 53 × 79에서 작은 쪽 53은 √4187 = 64.70⋯보다 작아요(119쪽).</p>
+  </details>
+
+<div class="pv"><div class="d"><b>설계자의 눈 · 아마존</b>RSA를 만들려면 150자리쯤 되는 <b>소수를 찾아야</b> 해요. ‘이 수가 소수인가?’만 알면 되고, 다행히 나눠 보기보다 훨씬 빠른 판정법이 있어요(7탭, 139쪽).</div><div class="a"><b>해커의 눈 · 해독하려는 사람</b>RSA를 깨려면 300자리 수를 <b>두 소수로 쪼개야</b> 해요. ‘어떤 소수의 곱인가?’까지 알아야 해서, 판정보다 훨씬 어려워요.</div></div>
+  <h3>300자리 수라면</h3>
+  <div class="slider"><label><span>자릿수</span><b id="l5d"></b></label><input type="range" id="r5d" min="4" max="300" value="300"></div>
+  <div class="calc" id="calc5b"></div>
+  <div class="status" id="s5b"></div>
+</section>
+<div class="navrow"><button data-go="pnt">← 이전</button><button data-go="pascal">다음: 파스칼 판정 →</button></div>
+</div>
+
+<!-- ============ TAB 6 ============ -->
+<div class="tab" id="t-pascal">
+<div class="goal"><span class="tag">6 · 119–123쪽</span><span class="q">나눠 보지 않고 소수를 가려낼 수 있을까?</span>(x + 1)<sup>n</sup>의 계수로 판정하기</div>
+<section>
+  <h2>파스칼의 삼각형으로 소수 판정하기</h2>
+  <p>파스칼의 삼각형은 ① 각 행의 양 끝은 1, ② 옆 숫자끼리 더하면 한 단 밑의 숫자가 된다는 규칙으로 만들어요. (n + 1)행에 놓인 수는 (x + 1)<sup>n</sup>을 전개한 계수와 같아요(119–120쪽).</p>
+  <div class="ask"><b>먼저 생각해 보기</b>(x + 1)<sup>5</sup>, (x + 1)<sup>7</sup>의 계수 5, 10, 10, 5와 7, 21, 35, 35, 21, 7은 공통점이 있어요. (x + 1)<sup>4</sup>의 4, 6, 4는 어떨까?</div>
+  <div class="slider"><label><span>지수 n</span><b id="l6n"></b></label><input type="range" id="r6n" min="2" max="40" value="7"></div>
+  <div class="presets" id="pre6"></div>
+  <canvas id="c6"></canvas>
+  <div class="legend"><span><i class="box" style="background:#e6f2ea;border:1px solid #9fd0b4"></i>그 행의 n으로 나누어떨어짐</span><span><i class="box" style="background:#f8e5e3;border:1px solid #e8b4ae"></i>나누어떨어지지 않음</span><span><i class="box" style="background:#f3efe7;border:1px solid #e4ded3"></i>양 끝 1</span></div>
+  <div class="controls"><button id="b6all">모든 행 색칠하기</button></div>
+  <p class="small" id="l6row"></p>
+  <div class="coef" id="coef6"></div>
+  <div class="calc" id="calc6"></div>
+  <div class="status" id="s6"></div>
+
+  <h3>왜 소수일 때만 그럴까</h3>
+  <span class="eq">(x + 1)<sup>n</sup> = x<sup>n</sup> + nx<sup>n−1</sup> + <span class="frac"><span>n(n − 1)</span><span>2</span></span>x<sup>n−2</sup> + <span class="frac"><span>n(n − 1)(n − 2)</span><span>2 × 3</span></span>x<sup>n−3</sup> + ⋯ + 1</span>
+  <div class="flow">
+    <div><b>n이 소수</b> 첫 항과 끝 항 말고는 분자에 n이 있어요. 분모에는 n보다 작은 수만 있는데, 소수 n은 그런 수로 나누어떨어지지 않으니 분자의 n이 그대로 남아요. 그래서 계수가 모두 n의 배수예요.</div>
+    <div><b>n이 합성수</b> 분모의 수가 분자의 n을 쪼개 먹을 수 있어요. 예를 들어 n = 2k이고 k가 홀수면 x<sup>2k−2</sup>의 계수는 <span class="frac"><span>2k(2k − 1)</span><span>2</span></span> = k(2k − 1)로 홀수라서, 짝수 n = 2k로 나누어떨어지지 않아요(121쪽).</div>
+  </div>
+  <div class="key"><b>판정법</b>: (x + 1)<sup>n</sup>을 전개했을 때 x<sup>n</sup>과 1 이외의 계수가 모두 n으로 나누어떨어지면 n은 소수, 그렇지 않으면 합성수예요. 다만 계수가 n + 1개라 그대로 쓰면 차례로 나눠 보는 방법만큼 성가셔요. 이것을 힌트로 효과적인 판정법을 만드는 것이 다음 탭이에요(123쪽).</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>(책 밖 이야기) n = 9처럼 홀수 합성수는 어디서 걸릴까?</summary>
+    <p>n의 가장 작은 소인수를 p라 하면, x<sup>n−p</sup>의 계수 <sub>n</sub>C<sub>p</sub>가 n으로 나누어떨어지지 않아요. n = 9면 p = 3이고 <sub>9</sub>C<sub>3</sub> = 84인데 84 ÷ 9는 나누어떨어지지 않아요. 위 슬라이더에서 합성수를 고르면 그 계수를 짚어 줘요.</p>
+  </details>
+  <div class="note">책에서 짚을 점: 121쪽 ‘(x + 1)<sup>4</sup>에서는 ⋯ x<sup>n</sup>의 계수가 6’은 <b>x²의 계수</b>가 맞아요. 123쪽 ‘(x + 1)<sup>n</sup>을 전개하면 (x + 1)개의 항’은 <b>(n + 1)개</b>가 맞아요.</div>
+</section>
+<div class="navrow"><button data-go="trial">← 이전</button><button data-go="fermat">다음: 페르마의 소정리 →</button></div>
+</div>
+
+<!-- ============ TAB 7 ============ -->
+<div class="tab" id="t-fermat">
+<div class="goal"><span class="tag">7 · 123–125쪽</span><span class="q">n<sup>p</sup> − n은 왜 언제나 p의 배수일까?</span>페르마의 소정리와 도미노 증명. 3부 암호의 출발점이에요.</div>
+<section>
+  <h2>n<sup>p</sup> − n은 p로 나누어떨어진다</h2>
+  <div class="story">17세기의 페르마는 정수의 성질에 대해 여러 정리와 추측을 남겼어요. <b>페르마의 소정리</b>는 ‘p가 소수라면 어떤 자연수 n에 대해서도 n<sup>p</sup> − n이 p로 나누어떨어진다’는 주장이에요. 정식 증명을 발표한 것은 라이프니츠예요(123–124쪽).</div>
+  <div class="ask"><b>먼저 생각해 보기</b>p = 5일 때 n, n², n³, n⁴, n⁵를 5로 나눈 나머지를 적으면, 어느 두 행이 같을까?</div>
+  <div class="presets" id="pre7"></div>
+  <div class="inrow"><label>p 직접 넣기 (2 ~ 2000)<input id="in7" type="number" inputmode="numeric" min="2" max="2000" value="5"></label></div>
+  <div class="tw" id="tw7"></div>
+  <div class="calc" id="calc7"></div>
+  <div class="status" id="s7"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>책은 왜 n = 1에서 5까지만 계산했을까? (124쪽 각주)</summary>
+    <p>(n + 5)<sup>k</sup>을 전개하면 n<sup>k</sup> 말고는 모든 항에 5가 들어 있어요. 그래서 (n + 5)<sup>k</sup>과 n<sup>k</sup>을 5로 나눈 나머지는 같아요. n의 행과 (n + 5)의 행이 똑같으니 1부터 5까지만 보면 충분해요.</p>
+  </details>
+
+<div class="pv"><div class="d"><b>설계자의 눈 · 아마존</b>n<sup>p</sup> − n을 p로 나눠 보는 <b>페르마 테스트</b>는 큰 수가 소수인지 빠르게 걸러 줘요. 암호에 쓸 큰 소수를 찾는 도구예요. 그리고 이 정리를 넓힌 것(8탭)이 암호를 푸는 열쇠가 돼요.</div><div class="a"><b>해커의 눈 · 해독하려는 사람</b>이 정리는 누구나 알아요. 해커에게 비밀이 되는 건 정리가 아니라 <b>어떤 소수 p, q를 썼느냐</b>예요. 수학이 공개되어도 안전한 것, 이것이 3부의 핵심이에요.</div></div>
+  <h3>모든 소수 p에 대해 증명하기 · 한 단계씩</h3>
+  <div class="slider"><label><span>소수 p</span><b id="l7p"></b></label><input type="range" id="r7p" min="0" max="5" value="2"></div>
+  <div class="slider"><label><span>자연수 n</span><b id="l7n"></b></label><input type="range" id="r7n" min="1" max="12" value="2"></div>
+  <div class="sdots" id="sd7"></div>
+  <div class="stp" data-s="1">
+    <h3>1단계 · 6탭에서 얻은 사실</h3>
+    <p>(x + 1)<sup>p</sup> − x<sup>p</sup> − 1을 전개하면 첫 항과 마지막 항이 빠지니, 남은 계수는 p가 소수일 때 <b>모두 p로 나누어떨어져요</b>.</p>
+    <div class="calc" id="pf1"></div>
+  </div>
+  <div class="stp" data-s="2">
+    <h3>2단계 · x에 자연수 n을 넣기</h3>
+    <p>계수가 모두 p의 배수이니, x에 어떤 자연수 n을 넣어도 (n + 1)<sup>p</sup> − n<sup>p</sup> − 1은 p로 나누어떨어져요.</p>
+    <div class="calc" id="pf2"></div>
+  </div>
+  <div class="stp" data-s="3">
+    <h3>3단계 · 두 식을 더하기</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>n<sup>p</sup> − n과 (n + 1)<sup>p</sup> − n<sup>p</sup> − 1을 더하면 무엇이 지워질까?</div>
+    <span class="eq">(n<sup>p</sup> − n) + {(n + 1)<sup>p</sup> − n<sup>p</sup> − 1} = (n + 1)<sup>p</sup> − (n + 1)</span>
+    <p>가운데 괄호는 p의 배수예요(2단계). 그래서 <b>n<sup>p</sup> − n이 p의 배수라면 (n + 1)<sup>p</sup> − (n + 1)도 p의 배수</b>예요. 증명하고 싶은 것을 가정한 것 같지만, 이것은 n에서 n + 1로 넘어가는 다리일 뿐이에요(125쪽).</p>
+    <div class="calc" id="pf3"></div>
+  </div>
+  <div class="stp" data-s="4">
+    <h3>4단계 · 첫 도미노 n = 1</h3>
+    <p>1<sup>p</sup> − 1 = 0이고 0은 p로 나누어떨어지니, n = 1에서는 페르마의 소정리가 성립해요.</p>
+    <div class="calc" id="pf4"></div>
+  </div>
+  <div class="stp" data-s="5">
+    <h3>5단계 · 도미노 쓰러뜨리기</h3>
+    <p>n = 1에서 성립(4단계) → 다리(3단계)로 n = 2 → n = 3 → ⋯ 모든 자연수에서 성립해요. 이런 증명법을 <b>수학적 귀납법</b>이라고 해요.</p>
+    <canvas id="c7"></canvas>
+    <div class="controls"><button class="primary" id="b7dom">1부터 쓰러뜨리기</button></div>
+    <div class="calc" id="pf5"></div>
+  </div>
+  <div class="navrow"><button id="b7prev">← 이전 단계</button><span class="small" id="sc7"></span><button class="primary" id="b7next">다음 단계 →</button></div>
+
+  <details class="think"><summary><b>먼저 생각해 보기</b>(다음 절 미리 보기) 이 테스트에 합격하면 꼭 소수일까?</summary>
+    <p>책의 다음 절 제목이 ‘페르마 테스트에 합격하면 소수?’예요. 위 표에서 p에 341을 넣으면 n = 2는 합격하지만 n = 3에서 떨어져요(341 = 11 × 31). 그런데 <b>561 = 3 × 11 × 17</b>을 넣으면 모든 n이 합격해요. 합성수인데도요. 이런 수를 카마이클 수라고 해요(책 밖 이야기).</p>
+  </details>
+  <div class="note">페르마의 최종정리(3 이상의 n에 대해 x<sup>n</sup> + y<sup>n</sup> = z<sup>n</sup>인 자연수 x, y, z는 없다)는 1995년 앤드루 와일즈가 리처드 테일러의 도움으로 증명을 완성했어요(123쪽, 책의 ‘설명’은 ‘증명’의 뜻).</div>
+</section>
+<div class="navrow"><button data-go="pascal">← 이전</button><button data-go="euler">다음: 3부 오일러의 정리 →</button></div>
+</div>
+
+<!-- ============ TAB 8 오일러 ============ -->
+<div class="tab" id="t-euler">
+<div class="goal"><span class="tag">8 · 129–131쪽</span><span class="q">소수 p 대신 아무 수 m으로 나누면 어떻게 될까?</span>페르마의 소정리를 넓힌 오일러의 정리. RSA 암호의 열쇠예요.</div>
+<section>
+  <h2>① n<sup>p−1</sup>을 p로 나누면 1이 남는다</h2>
+  <p>RSA 암호를 설명하려면 먼저 <b>오일러의 정리</b>가 필요해요. 오일러의 정리는 페르마의 소정리를 넓힌 것이에요. 7탭의 표를 다시 봐요.</p>
+  <div class="ask"><b>먼저 생각해 보기</b>n<sup>p−1</sup>을 p로 나눈 나머지 행에는 어떤 수가 늘어서 있을까?</div>
+  <div class="presets" id="pre8"></div>
+  <div class="tw" id="tw8"></div>
+  <div class="status" id="s8"></div>
+  <h3>페르마의 소정리에서 끌어내기</h3>
+  <div class="calc">
+    <div class="row"><span class="lbl">묶어 내기</span>n<sup>p</sup> − n = n × (n<sup>p−1</sup> − 1)</div>
+    <div class="row wrap"><span class="lbl">페르마</span>왼쪽 n<sup>p</sup> − n은 p의 배수 &nbsp;<span class="txt">7탭</span></div>
+    <div class="row wrap"><span class="lbl">n이 p의 배수가 아니면</span>p로 나누어떨어지는 쪽은 괄호 (n<sup>p−1</sup> − 1)</div>
+    <div class="row sep"><span class="lbl">결론</span><span class="hi">n<sup>p−1</sup> = 1 + (p의 배수)</span></div>
+  </div>
+  <div class="calc" id="calc8"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>왜 괄호 쪽이 p의 배수라고 할 수 있을까?</summary>
+    <p>p가 <b>소수</b>이기 때문이에요. 두 수의 곱이 소수 p로 나누어떨어지면 둘 중 하나는 반드시 p로 나누어떨어져요. 2탭의 산술의 기본정리에서 나오는 성질이에요. 합성수에서는 안 돼요. 2 × 3 = 6은 6의 배수지만 2도 3도 6의 배수가 아니에요.</p>
+  </details>
+</section>
+<section>
+  <h2>② 서로소의 개수, 오일러의 함수 φ(m)</h2>
+  <p>오일러는 소수 p 대신 <b>아무 자연수 m</b>으로 나눈 나머지를 생각했어요. 다만 n과 m은 1 말고는 공약수가 없어야 해요. 즉 최대공약수가 1이어야 하고, 이런 두 수를 <b>서로소</b>라고 해요(131쪽).</p>
+  <div class="key"><b>오일러의 함수</b> φ(m) = m과 서로소이면서 m보다 작은 자연수의 개수</div>
+  <div class="slider"><label><span>m</span><b id="l8m"></b></label><input type="range" id="r8m" min="2" max="60" value="15"></div>
+  <div class="presets" id="pre8m"></div>
+  <div class="sieve" id="g8"></div>
+  <div class="legend"><span><i class="box" style="background:#6a4fb3"></i>m과 서로소</span><span><i class="box" style="background:#efe9dc"></i>m과 공약수가 있음</span></div>
+  <div class="calc" id="calc8b"></div>
+  <h3>오일러의 정리 확인하기</h3>
+  <span class="eq">n<sup>φ(m)</sup> = 1 + (m의 배수) &nbsp;&nbsp;(n과 m이 서로소일 때)</span>
+  <p class="small">위에서 고른 m과 서로소인 n마다, n<sup>φ(m)</sup>을 m으로 나눈 나머지예요.</p>
+  <div class="coef" id="ch8"></div>
+  <div class="status" id="s8b"></div>
+<div class="pv"><div class="d"><b>설계자의 눈 · 아마존</b>오일러의 정리는 <b>되돌아오는 길</b>이에요. 거듭제곱으로 뒤섞은 수가 몇 번 더 곱하면 원래대로 돌아오는지 알려 줘요. 이 길이 φ(m)이고, m = p × q면 (p − 1) × (q − 1)로 <b>곱셈 한 번</b>에 구해요.</div><div class="a"><b>해커의 눈 · 해독하려는 사람</b>φ(m)만 알면 해커도 되돌아오는 길을 알게 돼요. 그런데 p, q를 모르면 위 그림처럼 1부터 m − 1까지 <b>서로소를 일일이 세야</b> 해요. m이 300자리면 셀 수 없어요.</div></div>
+  <div class="key"><b>페르마와 오일러</b>: m이 소수 p면 φ(p) = p − 1이니, 오일러의 정리는 n<sup>p−1</sup> = 1 + (p의 배수), 곧 페르마의 소정리 그대로예요(131쪽).</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>서로소가 아니면 어떻게 될까?</summary>
+    <div class="calc"><div class="row"><span class="lbl">n = 3, m = 15</span>3<sup>8</sup> = 6561 = <span class="warn">6</span> + 15 × 437</div></div>
+    <p>나머지가 1이 아니에요. 3의 거듭제곱은 언제나 3의 배수인데, ‘15의 배수 + 1’은 3으로 나누면 1이 남으니 3의 배수가 될 수 없어요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="fermat">← 이전</button><button data-go="cycle">다음: 제자리로 돌아오는 거듭제곱 →</button></div>
+</div>
+
+<!-- ============ TAB 9 돌아오는 거듭제곱 ============ -->
+<div class="tab" id="t-cycle">
+<div class="goal"><span class="tag">9 · 132–133쪽</span><span class="q">n을 계속 곱하면 왜 다시 n으로 돌아올까?</span>RSA에서 암호가 풀리는 이유가 여기 있어요.</div>
+<section>
+  <h2>m = p × q일 때, 거듭제곱의 나머지는 돈다</h2>
+  <p>공개 열쇠 암호에서는 m이 두 소수의 곱 <b>m = p × q</b>예요. 이때 φ(p × q) = (p − 1) × (q − 1)이에요. 그래서 n이 p로도 q로도 나누어떨어지지 않으면 아래 식이 성립해요(132쪽).</p>
+  <span class="eq">n<sup>(p−1)×(q−1)</sup> = 1 + (p × q의 배수)</span>
+  <div class="ask"><b>먼저 생각해 보기</b>p = 3, q = 5면 m = 15, φ(15) = 8이에요. 7을 계속 곱해 가면 15로 나눈 나머지는 언제 다시 7이 될까?</div>
+  <p class="small">두 소수 고르기</p>
+  <div class="presets" id="pre9"></div>
+  <div class="slider"><label><span>n</span><b id="l9n"></b></label><input type="range" id="r9n" min="1" max="14" value="7"></div>
+  <canvas id="c9"></canvas>
+  <div class="legend"><span><i class="box" style="background:#2f8f5b"></i>나머지 1 (지수가 φ의 배수)</span><span><i class="box" style="background:#6a4fb3"></i>다시 n (지수가 1 + φ의 배수)</span><span><i class="box" style="background:#bdb5a8"></i>그 밖</span></div>
+  <div class="status" id="s9"></div>
+
+  <h3>한 단계씩 따라가기</h3>
+  <div class="slider"><label><span>s (몇 바퀴 더 돌까)</span><b id="l9s"></b></label><input type="range" id="r9s" min="1" max="4" value="1"></div>
+  <div class="sdots" id="sd9"></div>
+  <div class="stp" data-s="1">
+    <h3>1단계 · 오일러의 정리</h3>
+    <p>φ(m)번 곱하면 나머지가 1이 돼요.</p>
+    <div class="calc" id="pc1"></div>
+  </div>
+  <div class="stp" data-s="2">
+    <h3>2단계 · s제곱해도 1</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>(1 + 15의 배수)를 제곱하면 15로 나눈 나머지는?</div>
+    <p>(1 + m의 배수)를 s번 곱해 전개하면 1 × 1 × ⋯ × 1 = 1 말고는 모든 항에 m의 배수가 들어 있어요. 그래서 1<sup>s</sup> = 1처럼 나머지는 그대로 1이에요(133쪽).</p>
+    <span class="eq">n<sup>s×(p−1)×(q−1)</sup> = 1 + (p × q의 배수)</span>
+    <div class="calc" id="pc2"></div>
+  </div>
+  <div class="stp" data-s="3">
+    <h3>3단계 · n을 한 번 더 곱하기</h3>
+    <p>나머지 1에 n을 곱하면 나머지는 n이에요.</p>
+    <span class="eq">n<sup>1+s×(p−1)×(q−1)</sup> = n + (p × q의 배수)</span>
+    <div class="calc" id="pc3"></div>
+  </div>
+  <div class="navrow"><button id="b9prev">← 이전 단계</button><span class="small" id="sc9"></span><button class="primary" id="b9next">다음 단계 →</button></div>
+<div class="pv"><div class="d"><b>설계자의 눈 · 아마존</b>그래프에서 한 바퀴의 길이 φ = (p − 1) × (q − 1)을 <b>처음부터 알고</b> 있어요. 그래서 ‘몇 번 곱하면 n으로 돌아오는지’를 계산 한 번으로 정해요.</div><div class="a"><b>해커의 눈 · 해독하려는 사람</b>해커에게는 이 그래프가 보이지 않아요. 한 바퀴의 길이를 모르니 어디서 n으로 돌아오는지 몰라요. (책 밖 이야기: 쇼어의 양자 알고리즘이 하는 일이 바로 이 <b>바퀴의 길이를 찾는 것</b>이에요. 12탭)</div></div>
+  <div class="key"><b>한 줄로</b>: n이 p와 q로 나누어떨어지지 않는 한, n을 <b>1 + s × (p − 1) × (q − 1)</b>번 곱한 수를 p × q로 나눈 나머지는 다시 n이에요. 이 사실을 공개 열쇠 암호에 응용해요(133쪽).</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>(책 밖 이야기) 9, 99, 999, ⋯ 중에는 어떤 소수의 배수가 나올까?</summary>
+    <p>책은 ‘9가 늘어선 수를 인수분해하면 2와 5 이외의 모든 소수가 어딘가에 나타난다’를 웹사이트로 미뤘어요. 이유는 페르마의 소정리예요. p가 2, 3, 5가 아니면 10<sup>p−1</sup> = 1 + (p의 배수)이니, 10<sup>p−1</sup> − 1 = 99⋯9(9가 p − 1개)가 p로 나누어떨어져요. 3은 9 자체가 3의 배수고요.</p>
+    <div class="inrow"><label>소수 p (2와 5 제외, 3 ~ 997)<input id="in9" type="number" inputmode="numeric" min="3" max="997" value="7"></label></div>
+    <div class="calc" id="calc9n"></div>
+  </details>
+</section>
+<div class="navrow"><button data-go="euler">← 이전</button><button data-go="lock">다음: 자물쇠 암호 →</button></div>
+</div>
+
+<!-- ============ TAB 10 자물쇠 ============ -->
+<div class="tab" id="t-lock">
+<div class="goal"><span class="tag">10 · 128–129, 133–134쪽</span><span class="q">잠그는 법을 모두에게 알려 줘도 비밀을 지킬 수 있을까?</span>공개 열쇠 암호의 아이디어</div>
+<section>
+  <h2>누구나 잠글 수 있지만 아무나 열 수 없는 자물쇠</h2>
+  <p>자물쇠는 누구나 철컥 닫을 수 있어요. 하지만 한번 닫히면 <b>열쇠를 가진 사람</b>만 열 수 있어요. 닫는 법을 안다고 해서 여는 데 도움이 되지는 않아요.</p>
+  <div class="lockflow">
+    <div class="lf"><b>① 아마존</b>자물쇠를 잔뜩 만들어 누구에게나 나눠 줘요. 열쇠는 혼자 가져요.</div>
+    <div class="la">↓</div>
+    <div class="lf"><b>② 사용자 (당신)</b>편지(신용카드 번호)를 상자에 넣고 받은 자물쇠로 잠가요.</div>
+    <div class="la">↓ 인터넷으로 보내요. 해커가 상자를 훔쳐봐도 열 수 없어요</div>
+    <div class="lf"><b>③ 아마존</b>자기만 가진 열쇠로 열어요.</div>
+  </div>
+  <p><b>디피와 헬만</b>은 이런 자물쇠 같은 암호를 원했어요. 암호화하는 규칙을 알아도 푸는 일은 쉽지 않은 암호가 있다면, 암호화 규칙은 비밀로 할 필요가 없어요. 규칙을 모두에게 공개해 누구나 암호를 만들게 하고, <b>푸는 규칙만 숨기면</b> 통신의 비밀이 지켜져요. 이 발상을 실현한 것이 지금 인터넷 거래에서 쓰는 <b>RSA 암호</b>예요(129쪽).</p>
+  <h3>두 사람의 입장</h3>
+  <p>3부에는 두 사람이 나와요. 암호를 <b>설계하고 받는 사람</b>(아마존)과, 오가는 암호를 엿보고 <b>해독하려는 사람</b>이에요. 같은 수식을 두 사람이 어떻게 다르게 보는지 따라가면 RSA가 왜 안전한지 저절로 보여요.</p>
+  <div class="tw"><table class="roles">
+    <thead><tr><th></th><th class="d">설계자 (아마존)</th><th class="a">해커 (해독하려는 사람)</th></tr></thead>
+    <tbody>
+      <tr><td class="l">바라는 것</td><td class="l">누구나 잠글 수 있고, 나만 열 수 있게</td><td class="l">공개된 정보만으로 열기</td></tr>
+      <tr><td class="l">가진 것</td><td class="l">p, q, (p − 1) × (q − 1), r 그리고 공개한 m, k</td><td class="l">공개된 m, k와 엿본 암호 α</td></tr>
+      <tr><td class="l">기대는 수학</td><td class="l">오일러의 정리: 되돌아오는 길이 있다</td><td class="l">m을 소인수분해하면 길이 보인다</td></tr>
+      <tr><td class="l">해야 하는 계산</td><td class="l">곱하기와 나머지 구하기. 300자리도 금방</td><td class="l">300자리 m을 쪼개기. 지금 기술로는 사실상 불가능</td></tr>
+      <tr><td class="l">앞으로의 걱정</td><td class="l">자릿수를 늘리고, 새 암호를 준비</td><td class="l">양자컴퓨터가 생기면 판이 뒤집힘</td></tr>
+    </tbody>
+  </table></div>
+  <div class="key"><b>한 줄로</b>: 설계자는 <b>곱하기</b>만 하면 되고, 해커는 <b>쪼개기</b>를 해야 해요. p × q = m은 누구나 하지만, m에서 p와 q를 되찾는 건 아주 어려워요. 이 비대칭이 공개 열쇠 암호의 전부예요.</div>
+  <h3>세 사람은 각각 무엇을 알고 무엇을 모를까</h3>
+  <p>RSA에는 세 사람이 나와요. 정보를 보내는 <b>사용자</b>(책의 ‘당신’), 암호를 설계하고 받는 <b>아마존</b>, 중간에서 엿보는 <b>해커</b>예요.</p>
+  <div class="tw"><table class="kn">
+    <thead><tr><th>정보</th><th class="u">사용자</th><th class="d">아마존</th><th class="a">해커</th></tr></thead>
+    <tbody>
+      <tr><td class="l">RSA의 규칙과 수학 (오일러의 정리 등)</td><td class="okc">안다</td><td class="okc">안다</td><td class="okc">안다</td></tr>
+      <tr><td class="l">공개 열쇠 m, k (자물쇠)</td><td class="okc">안다</td><td class="okc">안다</td><td class="okc">안다</td></tr>
+      <tr><td class="l">암호 α (잠긴 상자)</td><td class="okc">안다 (직접 만듦)</td><td class="okc">안다 (받음)</td><td class="okc">안다 (엿봄)</td></tr>
+      <tr><td class="l">원래 정보 n (카드 번호)</td><td class="okc">안다</td><td class="okc">연 뒤에 안다</td><td class="warn">모른다</td></tr>
+      <tr><td class="l">두 소수 p, q</td><td class="warn">모른다</td><td class="okc">안다</td><td class="warn">모른다</td></tr>
+      <tr><td class="l">(p − 1) × (q − 1)</td><td class="warn">모른다</td><td class="okc">안다</td><td class="warn">모른다</td></tr>
+      <tr><td class="l">열쇠 r (마법의 수)</td><td class="warn">모른다</td><td class="okc">안다</td><td class="warn">모른다</td></tr>
+    </tbody>
+  </table></div>
+  <div class="who3">
+    <div class="u"><h4>사용자</h4><p><b>안다</b> 공개 열쇠 m, k와 자기가 보낼 n</p><p><b>모른다</b> p, q, r. 몰라도 괜찮아요. 잠그기만 하면 되니까요.</p><p><b>할 수 있는 일</b> 잠그기 (암호화)</p></div>
+    <div class="d"><h4>아마존</h4><p><b>안다</b> 모든 것. 특히 혼자서만 p, q, r</p><p><b>모른다</b> 상자를 열기 전까지는 n</p><p><b>할 수 있는 일</b> 자물쇠 만들기, 열기 (복호화)</p></div>
+    <div class="a"><h4>해커</h4><p><b>안다</b> 공개된 m, k와 엿본 α. 수학도 전부 알아요.</p><p><b>모른다</b> n, 그리고 열쇠로 가는 p, q, r</p><p><b>할 수 있는 일</b> m을 쪼개려 애쓰기</p></div>
+  </div>
+  <div class="key"><b>표를 세로로 읽으면</b>: 해커와 사용자가 아는 공개 정보는 똑같아요. 차이는 사용자가 n을 <b>처음부터 쥐고 있다</b>는 것뿐이에요. 해커가 아마존과 같은 줄에 서려면 딱 하나, <b>m = p × q를 쪼개면</b> 돼요. 거기서 아래 세 칸이 한꺼번에 ‘안다’로 바뀌어요.</div>
+  <p>m과 k가 무엇인지, r이 왜 열쇠인지는 다음 탭에서 직접 계산해요.</p>
+  <h3>https의 자물쇠</h3>
+  <p>쇼핑, 은행 계좌, 주민등록증처럼 인터넷에서 정보를 암호로 바꿔 주고받는 절차를 SSL이라고 해요. 주소가 https로 시작하면 이 절차로 주고받는 중이에요(133쪽). 리베스트, 샤미르, 애들먼이 실현해서 세 사람 이름의 첫 글자를 따 RSA라고 불러요(134쪽).</p>
+  <div class="note">책 밖 이야기: 지금은 SSL을 고친 다음 판인 TLS라는 이름을 주로 써요. 디피와 헬만이 공개 열쇠 아이디어를 발표한 것은 1976년, RSA는 1977년이에요.</div>
+</section>
+<div class="navrow"><button data-go="cycle">← 이전</button><button data-go="rsa">다음: RSA 직접 해 보기 →</button></div>
+</div>
+
+<!-- ============ TAB 11 RSA ============ -->
+<div class="tab" id="t-rsa">
+<div class="goal"><span class="tag">11 · 134–138쪽</span><span class="q">RSA로 직접 암호를 만들고 풀어 보자</span>책의 순서 (1)~(6)을 한 단계씩, 숫자를 바꿔 가며</div>
+<section>
+  <h2>실험대: 숫자 고르기</h2>
+  <p class="small">두 소수 p, q (책은 3과 5) · 설계자만 아는 수</p>
+  <div class="presets" id="pre11"></div>
+  <p class="small">암호화에 쓰는 수 k ((p − 1) × (q − 1)과 서로소인 수만 보여요)</p>
+  <div class="presets" id="pre11k"></div>
+  <div class="slider"><label><span>보낼 수 n (신용카드 번호 대신)</span><b id="l11n"></b></label><input type="range" id="r11n" min="1" max="14" value="7"></div>
+  <div class="calc" id="calc11"></div>
+</section>
+<section>
+  <h2>RSA의 순서, 한 단계씩</h2>
+  <div class="sdots" id="sd11"></div>
+  <div class="stp" data-s="1">
+    <h3>(1) 아마존이 큰 소수 두 개를 고른다</h3>
+    <p>암호를 받을 사람(아마존)이 소수 p, q를 몰래 골라요. 실제로는 150자리쯤 되는 소수를 써요.</p>
+    <div class="pv"><div class="d"><b>설계자의 눈 · 아마존</b>효율적인 소수 판정법(139쪽) 덕분에 150자리 소수 두 개를 금방 찾아요. 이 두 수가 앞으로 모든 비밀의 뿌리예요.</div><div class="a"><b>해커의 눈 · 해독하려는 사람</b>아직 아무것도 볼 수 없어요. p와 q는 절대 공개되지 않아요.</div></div>
+    <div class="calc" id="rs1"></div>
+  </div>
+  <div class="stp" data-s="2">
+    <h3>(2) (p − 1) × (q − 1)과 서로소인 k를 고른다</h3>
+    <div class="ask"><b>먼저 생각해 보기</b>왜 k는 (p − 1) × (q − 1)과 서로소여야 할까? 답은 6단계에서 나와요.</div>
+    <div class="pv"><div class="d"><b>설계자의 눈 · 아마존</b>p, q를 아니까 (p − 1) × (q − 1)은 곱셈 한 번이에요. k는 이것과 서로소이기만 하면 아무거나 돼요.</div><div class="a"><b>해커의 눈 · 해독하려는 사람</b>이 값 (p − 1) × (q − 1)이 바로 해커가 가장 갖고 싶은 수예요. 하지만 p, q 없이는 구할 수 없어요(8탭).</div></div>
+    <div class="calc" id="rs2"></div>
+  </div>
+  <div class="stp" data-s="3">
+    <h3>(3) m = p × q와 k를 공개한다</h3>
+    <p>이것이 <b>공개 열쇠</b>, 곧 누구나 받는 자물쇠예요. p와 q가 무엇인지는 알려 주지 않아요. 곱한 값 m만 알려 줘요.</p>
+    <div class="pv"><div class="d"><b>설계자의 눈 · 아마존</b>m을 공개해도 괜찮은 이유는 단 하나, <b>m에서 p와 q를 되찾기가 어렵기</b> 때문이에요.</div><div class="a"><b>해커의 눈 · 해독하려는 사람</b>m과 k를 손에 넣었어요. m = 15라면 3 × 5가 바로 보이지만, 300자리 m은 쪼갤 수 없어요.</div></div>
+    <div class="calc" id="rs3"></div>
+  </div>
+  <div class="stp" data-s="4">
+    <h3>(4) 사용자는 보낼 정보를 자연수 n으로 바꾼다</h3>
+    <p>n은 m보다 작고 m과 서로소가 되도록 해요. m이 300자리쯤으로 크면 이건 어렵지 않아요(135쪽).</p>
+    <div class="pv"><div class="d"><b>설계자의 눈 · 아마존</b>m이 아주 크면 아무 n이나 골라도 거의 확실하게 m과 서로소예요. p나 q의 배수일 확률은 아주 작아요.</div><div class="a"><b>해커의 눈 · 해독하려는 사람</b>n은 보내는 사람의 컴퓨터 안에만 있어요. 해커가 끝내 알고 싶은 수예요.</div></div>
+    <div class="calc" id="rs4"></div>
+  </div>
+  <div class="stp" data-s="5">
+    <h3>(5) n<sup>k</sup>을 m으로 나눈 나머지 α를 보낸다</h3>
+    <p>공개 열쇠 (m, k)로 암호화해요. 한 번 곱할 때마다 m으로 나눈 나머지만 남기면 수가 커지지 않아요.</p>
+    <span class="eq">n<sup>k</sup> = α + (m의 배수)</span>
+    <div class="pv"><div class="d"><b>설계자의 눈 · 아마존</b>곱할 때마다 나머지만 남기니 300자리 m이라도 수가 커지지 않고 계산이 빨라요.</div><div class="a"><b>해커의 눈 · 해독하려는 사람</b>α는 인터넷을 오가니 <b>엿볼 수 있어요</b>. 하지만 나머지를 취한 탓에 k제곱근으로 거꾸로 갈 수 없어요(아래 ‘해커가 되어 보기’).</div></div>
+    <div class="calc" id="rs5"></div>
+  </div>
+  <div class="stp" data-s="6">
+    <h3>(6) 아마존이 α를 n으로 되돌린다</h3>
+    <p>아마존은 p와 q를 알아서 <b>마법의 수 r</b>을 찾을 수 있어요. r × k가 ‘1 + s × (p − 1) × (q − 1)’ 꼴이 되게 고르면 돼요.</p>
+    <span class="eq">r × k = 1 + s × (p − 1) × (q − 1)</span>
+    <div class="pv"><div class="d"><b>설계자의 눈 · 아마존</b>(p − 1) × (q − 1)을 아니까 r × k = 1 + s × (p − 1) × (q − 1)을 만족하는 r을 쉽게 찾아요(r을 빨리 찾는 방법은 유클리드 호제법, 책 밖).</div><div class="a"><b>해커의 눈 · 해독하려는 사람</b>r을 구하려면 (p − 1) × (q − 1)이 필요하고, 그걸 구하려면 p와 q가 필요하고, p와 q를 구하려면 m을 소인수분해해야 해요. <b>막다른 길</b>이에요.</div></div>
+    <div class="calc" id="rs6a"></div>
+    <p>그러면 α를 r번 곱한 나머지가 원래의 n이에요. 9탭에서 본 ‘다시 n으로 돌아오는’ 성질이에요.</p>
+    <span class="eq">α<sup>r</sup> = n<sup>k×r</sup> + (m의 배수) = n<sup>1+s×(p−1)×(q−1)</sup> + (m의 배수) = n + (m의 배수)</span>
+    <div class="calc" id="rs6b"></div>
+    <div class="status" id="s11"></div>
+  </div>
+  <h3>이 단계까지 세 사람이 아는 것</h3>
+  <div class="tw"><table class="kn" id="kn11"></table></div>
+  <p class="small">노란 칸은 이 단계에서 새로 알게 된 것, ? 는 아직(또는 끝까지) 모르는 것이에요.</p>
+  <div class="navrow"><button id="b11prev">← 이전 단계</button><span class="small" id="sc11"></span><button class="primary" id="b11next">다음 단계 →</button></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>k와 (p − 1) × (q − 1)이 서로소가 아니면?</summary>
+    <p>p = 3, q = 5에서 φ = 8인데 k = 2라면, r × 2는 언제나 짝수이고 1 + s × 8은 언제나 홀수예요. 둘이 같아질 수 없으니 마법의 수 r이 없어요. 서로소일 때는 r과 s가 <b>반드시 존재</b>해요(137–138쪽).</p>
+  </details>
+</section>
+<section>
+  <h2>해커가 되어 보기</h2>
+  <p>이번엔 엿보는 사람이 되어 봐요. 손에 쥔 것은 공개된 <b>m, k</b>와 엿본 암호 <b>α</b>뿐이에요. 실험대에서 고른 숫자로 세 가지 공격을 해 봐요.</p>
+  <div class="calc" id="atk0"></div>
+  <p class="small">해커가 가진 것은 위 표의 해커 열과 같아요. 공격 3이 성공하면 아마존 열의 p, q, (p − 1) × (q − 1), r이 해커 손에도 들어와요.</p>
+  <div class="atk">
+    <button id="atk1"><b>공격 1</b> · α의 k제곱근을 구해 거꾸로 가기</button>
+    <button id="atk2"><b>공격 2</b> · n에 1, 2, 3, ⋯을 하나씩 넣어 α가 나오는지 보기</button>
+    <button id="atk3"><b>공격 3</b> · m을 소인수분해해서 열쇠 r을 직접 만들기</button>
+  </div>
+  <div class="calc" id="atkc"></div>
+  <div class="status" id="atks"></div>
+  <div class="pv"><div class="d"><b>설계자의 눈 · 아마존</b>세 공격이 모두 ‘m이 작으면 통한다’는 걸 알아요. 그래서 m을 <b>300자리</b>로 키워요. 설계자 쪽 계산은 자릿수가 늘어도 조금 느려질 뿐이에요.</div><div class="a"><b>해커의 눈 · 해독하려는 사람</b>공격 2는 최대 m번, 공격 3은 최대 √m번 나눠 봐야 해요. m이 300자리면 각각 10<sup>300</sup>번, 10<sup>150</sup>번. 우주 나이 동안 슈퍼컴퓨터가 할 수 있는 계산은 4 × 10<sup>33</sup>번뿐이에요.</div></div>
+</section>
+<section>
+  <h2>왜 해커는 풀 수 없을까</h2>
+  <p>나머지를 구하는 절차가 없다면 n<sup>k</sup> = α에서 n을 찾기는 쉬워요. α의 k제곱근을 구하면 되니까요. 예를 들어 n³ = 343이면 5³ = 125는 작고 9³ = 729는 크니, 답은 그 사이예요. 이렇게 좁혀 가면 n = 7이에요(135쪽).</p>
+  <p>그런데 ‘15로 나눈 나머지’를 넣으면 15에서 0으로 되돌아가니, n이 커져도 나머지는 커진다고 할 수 없어요. 순서가 뒤죽박죽이라 좁혀 갈 수가 없어요(136쪽).</p>
+  <canvas id="c11"></canvas>
+  <div class="legend"><span><i class="box" style="background:#6a4fb3"></i>n이 7일 때</span><span>왼쪽: n³ (커지기만 함) · 오른쪽: n³을 15로 나눈 나머지 (15와 서로소인 n)</span></div>
+  <div class="note">아마존은 m이 p와 q의 곱이라는 걸 알아서 r을 바로 계산해요. 해커가 r을 구하려면 m을 소인수분해해야 하는데, 300자리 m은 사실상 불가능해요(135쪽).</div>
+</section>
+<section>
+  <h2>단어로 해 보기</h2>
+  <p>A = 11, B = 12, ⋯, Z = 36으로 바꾸고 글자마다 암호화해요. m이 커야 하니 실험대에서 <b>61 × 53</b>을 고르세요(책 밖 놀이).</p>
+  <div class="inrow"><label>보낼 단어 (영어 대문자)<input id="in11w" type="text" value="PRIME" maxlength="12" autocomplete="off"></label></div>
+  <div class="calc" id="calc11w"></div>
+</section>
+<div class="navrow"><button data-go="lock">← 이전</button><button data-go="future">다음: RSA의 앞날 →</button></div>
+</div>
+
+<!-- ============ TAB 12 앞날 ============ -->
+<div class="tab" id="t-future">
+<div class="goal"><span class="tag">12 · 138–139쪽</span><span class="q">RSA는 언제까지 안전할까?</span>소인수분해의 어려움과 양자컴퓨터</div>
+<section>
+  <h2>RSA는 소인수분해가 어려워야 버틴다</h2>
+  <p>m을 소인수분해할 수 있으면 누구나 r을 구해 암호를 풀어요. 지금 알려진 방법으로는 N자리 수를 소인수분해하는 시간이 N에 대해 지수함수처럼 늘어나요. 2009년에는 232자리 수를 수백 대의 병렬 컴퓨터로 2년 걸려 인수분해했어요(138쪽).</p>
+  <div class="ask"><b>먼저 생각해 보기</b>N자리 수를 N<sup>3</sup>번쯤의 계산으로 소인수분해하는 방법이 생기면 어떻게 될까?</div>
+  <div class="slider"><label><span>m의 자릿수 N</span><b id="l12"></b></label><input type="range" id="r12" min="20" max="620" value="300"></div>
+  <canvas id="c12"></canvas>
+  <div class="legend"><span><i style="border-color:#bdb5a8"></i>나눠 보기 (5탭)</span><span><i style="border-color:#c4572b"></i>지금 가장 빠른 방법 (어림, 책 밖)</span><span><i style="border-color:#6a4fb3"></i>쇼어의 방법 N<sup>3</sup> (양자컴퓨터)</span></div>
+  <div class="calc" id="calc12"></div>
+  <div class="status" id="s12"></div>
+  <p>1994년 MIT의 피터 쇼어는 <b>양자컴퓨터</b>로 N자리 수를 N<sup>3</sup>번 정도의 계산으로 소인수분해하는 알고리즘을 발견했어요. 이런 방법이 실현되면 공개 열쇠만으로 RSA가 풀리니 인터넷 경제는 대혼란을 맞아요(138–139쪽).</p>
+  <p>한편 양자역학을 이용한 <b>양자암호</b>는 누가 몰래 엿보면 반드시 들켜요. 양자컴퓨터와 양자암호 중 어느 쪽이 먼저 실용화되느냐에 따라 통신의 안전이 크게 바뀔 거예요(139쪽).</p>
+  <div class="note">책 밖 이야기(2026년 12월 기준): 작은 양자컴퓨터는 만들어졌지만, 쇼어의 방법으로 실제 인수분해한 수는 아직 21 정도로 아주 작아요. 일반 컴퓨터로는 2026년 9월에 270자리 수(RSA-896)의 인수분해가 공개됐지만, 실제로 많이 쓰는 617자리(2048비트) 열쇠와는 아직 거리가 멀어요. 그래서 양자컴퓨터로도 풀기 어려운 새 암호로 바꾸는 준비가 진행 중이에요.</div>
+<div class="pv"><div class="d"><b>설계자의 눈 · 아마존</b><b>열쇠를 키워요.</b> 232자리가 깨지면 300자리로, 그다음엔 617자리(2048비트)로. 설계자의 계산은 자릿수 N에 대해 N<sup>3</sup>번 정도로만 늘어서, 키를 키워도 부담이 크지 않아요(위 계산의 ‘설계자’ 줄). 양자컴퓨터에 대비해 새 암호도 준비해요.</div><div class="a"><b>해커의 눈 · 해독하려는 사람</b><b>더 빠른 쪼개기</b>를 찾아요. 일반 컴퓨터로는 자릿수가 조금만 늘어도 일이 엄청나게 불어나서 늘 뒤처져요. 판을 뒤집을 유일한 카드는 쇼어의 방법을 돌릴 만큼 큰 양자컴퓨터예요.</div></div>
+  <h3>이 단원의 연표</h3>
+  <ul class="tl">
+    <li><b>기원전</b>피타고라스학파와 유클리드, 소수는 무한히 많다</li>
+    <li><b>17세기</b>페르마의 소정리, 라이프니츠의 증명</li>
+    <li><b>18세기</b>오일러의 정리</li>
+    <li><b>1896</b>소수정리 증명</li>
+    <li><b>1977</b>RSA 암호 발견</li>
+    <li><b>1994</b>쇼어의 양자 소인수분해 알고리즘</li>
+    <li><b>1995</b>페르마의 최종정리 증명</li>
+    <li><b>2002</b>효율적인 소수 판정법 발명</li>
+    <li><b>2009</b>232자리 수 인수분해 (2년)</li>
+    <li><b>2013</b>쌍둥이 소수를 향한 큰 진전</li>
+  </ul>
+  <div class="key"><b>저자의 마무리</b>: 소수가 무한하다는 증명, 소인수분해의 유일성, 페르마와 오일러의 정리는 수학자가 순수한 호기심으로 발견한 것인데, 지금은 인터넷 경제의 한가운데서 쓰이고 있어요. 수천 년 연구한 자연수에도 아직 풀리지 않은 문제가 많아요(139쪽).</div>
+</section>
+<div class="navrow"><button data-go="rsa">← 이전</button><button data-go="summary">다음: 정리 →</button></div>
+</div>
+
+<!-- ============ TAB 13 정리 ============ -->
+<div class="tab" id="t-summary">
+<div class="goal"><span class="tag">13 · 정리</span><span class="q">처음부터 끝까지 한 줄로 이으면?</span>개념 지도, 학교 수학, 생각해 볼 질문</div>
+<section>
+  <h2>개념이 이어지는 길</h2>
+  <div class="chain">
+    <div class="node"><b>소수는 무한히 많다</b> · 2 × 3 × 7 × 43 + 1 = 1807 = 13 × 139<br><span class="small">곱하고 1을 더하면 이제까지의 소수로는 나머지가 1</span></div>
+    <div class="arr">↓ 소수는 무엇의 재료일까</div>
+    <div class="node"><b>수의 아톰</b> · 210 = 2 × 3 × 5 × 7<br><span class="small">산술의 기본정리: 소인수분해는 한 가지뿐, 그래서 1은 소수가 아니다</span></div>
+    <div class="arr">↓ 늘어놓아 보면</div>
+    <div class="node"><b>체와 패턴</b> · N자릿수에서는 약 N × 2.3개에 하나<br><span class="small">2.3 = log<sub>e</sub> 10, 제3장의 자연대수</span></div>
+    <div class="arr">↓ 가우스가 정밀하게</div>
+    <div class="node"><b>소수정리</b> · n 이하의 소수는 약 <span class="frac"><span>n</span><span>log<sub>e</sub> n</span></span>개<br><span class="small">1896년 아다마르, 드 라 발레 푸생</span></div>
+    <div class="arr">↓ 그럼 큰 수가 소수인지는</div>
+    <div class="node"><b>나눠 보기의 한계</b> · √n까지 나눠 보면 충분<br><span class="small">300자리면 10<sup>150</sup>번, 우주 나이로도 모자람</span></div>
+    <div class="arr">↓ 다른 길</div>
+    <div class="node"><b>파스칼의 삼각형</b> · (x + 1)<sup>n</sup>의 중간 계수가 모두 n의 배수 ⇔ n은 소수<br><span class="small">분모가 분자의 n을 쪼갤 수 없을 때</span></div>
+    <div class="arr">↓ x에 n을 넣고 도미노를 쓰러뜨리면</div>
+    <div class="node"><b>페르마의 소정리</b> · n<sup>p</sup> − n은 p로 나누어떨어진다<br><span class="small">수학적 귀납법으로 증명</span></div>
+    <div class="arr">↓ 소수 p 대신 아무 수 m으로</div>
+    <div class="node"><b>오일러의 정리</b> · n<sup>φ(m)</sup> = 1 + (m의 배수)<br><span class="small">m = p × q면 φ(m) = (p − 1) × (q − 1)</span></div>
+    <div class="arr">↓ s제곱하고 n을 곱하면</div>
+    <div class="node"><b>다시 n으로</b> · n<sup>1+s×(p−1)×(q−1)</sup> = n + (p × q의 배수)<br><span class="small">거듭제곱의 나머지는 한 바퀴 돌아 제자리로</span></div>
+    <div class="arr">↓ 자물쇠는 공개, 열쇠는 비밀</div>
+    <div class="node"><b>RSA 암호</b> · 잠그기 α = n<sup>k</sup>의 나머지, 열기 α<sup>r</sup>의 나머지 = n<br><span class="small">r × k = 1 + s × (p − 1) × (q − 1), r은 p와 q를 아는 사람만 구한다</span></div>
+    <div class="arr">↓ 그래서</div>
+    <div class="node"><b>세 사람</b> · 사용자는 n, 아마존은 p, q, r, 해커는 공개된 m, k, α만<br><span class="small">해커가 아마존과 같아지려면 m을 쪼개야 한다</span></div>
+    <div class="arr">↓ 그래서</div>
+    <div class="node"><b>안전의 근거</b> · 설계자는 곱하기, 해커는 쪼개기<br><span class="small">300자리 m의 소인수분해가 어렵다. 양자컴퓨터의 쇼어 알고리즘이 위협</span></div>
+  </div>
+  <h3>학교 수학과 만나는 곳</h3>
+  <div class="tw"><table>
+    <thead><tr><th>이 단원의 개념</th><th>학교 수학</th></tr></thead>
+    <tbody>
+      <tr><td class="l">소수, 소인수분해, 1은 소수가 아니다</td><td class="l">소인수분해 (중1)</td></tr>
+      <tr><td class="l">소수가 유한하다고 가정하면 모순</td><td class="l">명제와 귀류법 (수학)</td></tr>
+      <tr><td class="l">√n까지 나눠 보기</td><td class="l">제곱근 (중3), 명제의 대우</td></tr>
+      <tr><td class="l">자릿수와 log<sub>e</sub> 10</td><td class="l">상용로그 (수학Ⅰ), 자연로그 (미적분)</td></tr>
+      <tr><td class="l">실제 개수 ÷ 예상 → 1</td><td class="l">수열의 극한 (미적분)</td></tr>
+      <tr><td class="l">파스칼의 삼각형, (x + 1)<sup>n</sup>의 계수</td><td class="l">이항정리 (확률과 통계)</td></tr>
+      <tr><td class="l">도미노로 모든 n에 대해 증명</td><td class="l">수학적 귀납법 (수학Ⅰ)</td></tr>
+      <tr><td class="l">서로소, 최대공약수</td><td class="l">최대공약수 (중1)</td></tr>
+      <tr><td class="l">n<sup>p</sup> − n = n × (n<sup>p−1</sup> − 1)</td><td class="l">인수분해, 지수법칙 (중3, 수학)</td></tr>
+      <tr><td class="l">(1 + m의 배수)<sup>s</sup>의 나머지</td><td class="l">이항정리 (확률과 통계)</td></tr>
+      <tr><td class="l">나머지끼리의 계산</td><td class="l">나머지정리 (수학), 합동식은 교과 밖</td></tr>
+      <tr><td class="l">N자리에 N<sup>3</sup>번, 지수함수적 시간</td><td class="l">지수함수와 다항함수의 증가 비교 (수학Ⅰ)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>생각해 볼 질문</h3>
+  <details class="think"><summary><b>Q1</b>91은 소수일까? 몇까지 나눠 보면 될까?</summary>
+    <div class="calc"><div class="row"><span class="lbl">범위</span>√91 ≈ 9.5 &nbsp;→&nbsp; 2, 3, 5, 7만 확인</div><div class="row"><span class="lbl">답</span>91 = <span class="hi">7 × 13</span> &nbsp;<span class="txt">소수처럼 보이지만 합성수</span></div></div>
+  </details>
+  <details class="think"><summary><b>Q2</b>100 이하의 소수는 25개예요. 가우스의 예상은?</summary>
+    <div class="calc"><div class="row"><span class="lbl">예상</span><span class="frac"><span>100</span><span>log<sub>e</sub> 100</span></span> ≈ <span class="frac"><span>100</span><span>4.605</span></span> ≈ <span class="hi">21.7</span>개 &nbsp;<span class="txt">비율 1.15, 4탭에서 n을 키우면 1에 다가가요</span></div></div>
+  </details>
+  <details class="think"><summary><b>Q3</b>페르마의 소정리로 2<sup>7</sup> − 2를 7로 나눠 보면?</summary>
+    <div class="calc"><div class="row"><span class="lbl">계산</span>2<sup>7</sup> − 2 = 128 − 2 = 126 = <span class="hi">7 × 18</span> <span class="okc">✓</span></div></div>
+  </details>
+  <details class="think"><summary><b>Q4</b>2 × 3 × 5 × 7 × 11 × 13 + 1은 소수일까?</summary>
+    <div class="calc"><div class="row"><span class="lbl">답</span>30031 = <span class="hi">59 × 509</span> &nbsp;<span class="txt">새 소수 59와 509가 나와요. 13 이하의 소수로는 나머지가 모두 1</span></div></div>
+  </details>
+  <details class="think"><summary><b>Q5</b>m = 33 (= 3 × 11), k = 3으로 n = 4를 암호화하고 다시 풀면?</summary>
+    <div class="calc"><div class="row"><span class="lbl">암호화</span>4<sup>3</sup> = 64 = <span class="hi">31</span> + 33 × 1 &nbsp;→&nbsp; α = 31</div>
+    <div class="row"><span class="lbl">마법의 수</span>(3 − 1) × (11 − 1) = 20, &nbsp;r × 3 = 1 + 1 × 20 = 21 &nbsp;→&nbsp; r = 7</div>
+    <div class="row"><span class="lbl">복호화</span>31<sup>7</sup>을 33으로 나눈 나머지 = <span class="hi">4</span> <span class="okc">✓</span></div></div>
+  </details>
+  <details class="think"><summary><b>Q6</b>φ(35)는? 35와 서로소인 n에 대해 n<sup>24</sup>을 35로 나누면?</summary>
+    <div class="calc"><div class="row"><span class="lbl">계산</span>35 = 5 × 7 &nbsp;→&nbsp; φ(35) = 4 × 6 = 24, 나머지는 언제나 <span class="hi">1</span></div></div>
+  </details>
+  <div class="note">책에서 짚을 점: 115쪽 ‘모든 소수를 만들 수 있는가는 증명할 수 없다’는 ‘아직 증명되지 않았다’(미해결). 121쪽 ‘x<sup>n</sup>의 계수가 6’은 x²의 계수. 123쪽 ‘(x + 1)개의 항’은 (n + 1)개의 항. 135쪽 ‘n = 5가 너무 작고 n⁹가 너무 크다면’은 ‘n = 9가 너무 크다면’(9³ = 729). 소수가 무한하다는 증명은 보통 유클리드 《원론》 제9권의 증명으로 알려져 있어요.</div>
+</section>
+<div class="navrow"><button data-go="future">← 이전</button><button data-go="inf">처음으로 ↺</button></div>
+</div>
+</main>
+
+<script>
+{
+const DPR=Math.min(window.devicePixelRatio||1,2),PAD=14;
+const $=id=>document.getElementById(id);
+const ON='#c4572b',POS='#6a4fb3',OFF='#2f5d9e',INK='#1f2328',OK='#2f8f5b',MUT='#5b6370',NEG='#c23b3b';
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fit(cv,ratio,hmin){const w=cv.clientWidth||600;let h=Math.round(w*ratio);if(hmin)h=Math.max(h,hmin);cv.style.height=h+'px';cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const ctx=cv.getContext('2d');ctx.setTransform(DPR,0,0,DPR,0,0);return{ctx,W:w,H:h}}
+function fitH(cv,h){const w=cv.clientWidth||600;cv.style.height=h+'px';cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const ctx=cv.getContext('2d');ctx.setTransform(DPR,0,0,DPR,0,0);return{ctx,W:w,H:h}}
+function txt(ctx,x,y,s,col,font,align){ctx.font=font||'12px Noto Sans KR';ctx.fillStyle=col;ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(s,x,y);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+function dot(ctx,x,y,r,fill,stroke){ctx.beginPath();ctx.arc(x,y,r,0,7);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.6;ctx.stroke()}}
+function line(ctx,x0,y0,x1,y1,col,lw,dash){ctx.strokeStyle=col;ctx.lineWidth=lw||1;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.setLineDash([])}
+function rrect(ctx,x,y,w,h,r,fill,stroke,lw){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.stroke()}}
+const ro=v=>'360'.includes(String(v).slice(-1))?'으로':'로';
+const FR=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const nf=(v,d)=>v.toFixed(d).replace('-','−');
+const cm=v=>typeof v==='bigint'?v.toLocaleString('en-US'):Math.round(v).toLocaleString('ko-KR');
+const SUP={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const supS=n=>String(n).split('').map(c=>SUP[c]).join('');
+function presetBind(id,list,label,apply,isOn){$(id).innerHTML=list.map((q,i)=>`<button data-i="${i}">${label(q)}</button>`).join('');
+  $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)apply(list[+b.dataset.i])});
+  return()=>$(id).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',isOn(list[i])))}
+
+// ---------- 공용: 체와 소인수분해 ----------
+let SV=null,PR=null;
+function sieve(){if(SV)return;const M=10000000;SV=new Uint8Array(M+1);SV[0]=SV[1]=1;for(let i=2;i*i<=M;i++)if(!SV[i])for(let j=i*i;j<=M;j+=i)SV[j]=1;
+  const a=[];for(let i=2;i<=M;i++)if(!SV[i])a.push(i);PR=Int32Array.from(a)}
+function piOf(x){let lo=0,hi=PR.length;while(lo<hi){const m=(lo+hi)>>1;if(PR[m]<=x)lo=m+1;else hi=m}return lo}
+function modpow(b,e,m){let r=1n;b%=m;while(e>0n){if(e&1n)r=r*b%m;b=b*b%m;e>>=1n}return r}
+function isPrimeBig(n){if(n<2n)return false;for(const p of [2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n]){if(n===p)return true;if(n%p===0n)return false}
+  let d=n-1n,s=0;while(d%2n===0n){d/=2n;s++}
+  for(const a of [2n,3n,5n,7n,11n,13n,17n,19n,23n,29n,31n,37n]){let x=modpow(a,d,n);if(x===1n||x===n-1n)continue;let c=false;for(let i=1;i<s;i++){x=x*x%n;if(x===n-1n){c=true;break}}if(!c)return false}return true}
+function factorBig(N){sieve();const f=[];let R=N;for(let i=0;i<PR.length&&PR[i]<=1000000;i++){const p=BigInt(PR[i]);if(p*p>R)break;while(R%p===0n){f.push(p);R/=p}}
+  let big=false;if(R>1n){if(R<1000000000000n||isPrimeBig(R))f.push(R);else{f.push(R);big=true}}return{f,big}}
+function factorNum(n){const f=[];for(let p=2;p*p<=n;p++)while(n%p===0){f.push(p);n/=p}if(n>1)f.push(n);return f}
+function powForm(f){const m=new Map();f.forEach(p=>m.set(String(p),(m.get(String(p))||0)+1));return [...m].map(([p,k])=>k>1?`${cm(BigInt(p))}<sup>${k}</sup>`:cm(BigInt(p))).join(' × ')}
+
+// ================= TAB 1 =================
+const T1={start:[2n,3n],ps:[],hist:[]};
+const STARTS=[[2n,3n],[2n],[2n,5n],[2n,3n,5n,7n],[3n,5n]];
+const on1=presetBind('pre1',STARTS,s=>s.join(', ')+(s.length===2&&s[0]===2n&&s[1]===3n?' (책)':''),s=>{T1.start=s;reset1();draw1()},s=>s===T1.start);
+function reset1(){T1.ps=T1.start.slice();T1.hist=[]}
+function step1(){if(T1.hist.length>=8)return;let P=1n;T1.ps.forEach(p=>P*=p);const N=P+1n,{f,big}=factorBig(N),m=f.reduce((a,b)=>a<b?a:b);T1.hist.push({N,f,big,m,prev:T1.ps.slice()});T1.ps.push(m)}
+$('b1step').onclick=()=>{step1();draw1(true)};
+$('b1reset').onclick=()=>{reset1();draw1()};
+function draw1(anim){
+  on1();const h=T1.hist,n=h.length;
+  $('chip1').innerHTML=T1.ps.map((p,i)=>`<span class="${anim&&i===T1.ps.length-1&&n?'new':''}">${cm(p)}</span>`).join('');
+  $('b1step').disabled=n>=8;
+  $('tb1').innerHTML=n?h.map((r,i)=>`<tr class="${i===n-1?'cur':''}"><td>${i+1}</td><td class="big">${cm(r.N)}</td><td class="big">${r.f.length===1?'소수':powForm(r.f)+(r.big?' (마지막 인수는 큰 합성수일 수 있음)':'')}</td><td>${cm(r.m)}</td></tr>`).join(''):`<tr><td colspan="4" class="small">‘곱하고 1 더하기’를 눌러 보세요.</td></tr>`;
+  const s=$('s1'),c=$('calc1');
+  if(!n){c.innerHTML=`<div class="row"><span class="lbl">알고 있는 소수</span>${T1.ps.map(cm).join(', ')}</div>`;s.className='status';s.innerHTML=`지금 알고 있는 소수는 ${T1.ps.length}개예요. 이 소수들을 모두 곱하고 1을 더하면 어떤 수가 될까요?`;return}
+  const r=h[n-1],shown=r.prev.slice(0,6);
+  c.innerHTML=`<div class="row wrap"><span class="lbl">곱하고 1</span>${r.prev.map(cm).join(' × ')} + 1 = <span class="hi">${cm(r.N)}</span></div>`+
+    `<div class="row"><span class="lbl">나머지 확인</span>${shown.map(p=>`${cm(r.N).length>14?'':cm(r.N)+' '}÷ ${cm(p)} → 나머지 ${r.N%p}`).join(', &nbsp;')}${r.prev.length>6?' ⋯':''}</div>`+
+    `<div class="row wrap"><span class="lbl">소인수분해</span>${r.f.length===1?`<span class="okc">소수</span>`:`${cm(r.N)} = <span class="hi">${powForm(r.f)}</span>`}</div>`;
+  if(r.f.length===1){s.className='status good';s.innerHTML=`${cm(r.N)}은 소수예요. 지금까지의 어느 소수로 나눠도 나머지가 1이니, 새 소수 <b>${cm(r.m)}</b>을 목록에 넣어요.`}
+  else{s.className='status';s.innerHTML=`${cm(r.N)}은 소수가 아니지만, 소인수 ${r.f.filter((v,i,a)=>a.indexOf(v)===i).map(cm).join('과 ')}는 이제까지 찾은 어느 소수와도 달라요. 책처럼 <b>가장 작은 ${cm(r.m)}</b>을 넣고 다시 해요.`}
+  if(n>=8){s.innerHTML+=` 다음 수는 너무 커져서 여기서 멈춰요.`}
+}
+reset1();
+
+// ================= TAB 2 =================
+const T2={n:210,seed:1,one:0};
+const on2=presetBind('pre2',[210,360,1001,1807,4187,23479,2026],v=>cm(v),v=>{T2.n=v;$('in2').value=v;T2.seed=1;T2.one=0;draw2()},v=>v===T2.n);
+$('in2').addEventListener('input',()=>{const v=Math.floor(+$('in2').value);if(v>=2&&v<=1000000){T2.n=v;T2.seed=1;T2.one=0;draw2()}});
+$('b2split').onclick=()=>{T2.seed++;draw2()};
+$('b2one').onclick=()=>{T2.one=(T2.one+1)%4;draw2one()};
+function rng(s){return()=>{s=(s*16807)%2147483647;return s/2147483647}}
+function build(n,r,first){const ds=[];for(let d=2;d*d<=n;d++)if(n%d===0)ds.push(d);if(!ds.length)return{v:n,p:true};
+  let d;if(first&&T2.seed===1)d=ds[ds.length-1];else d=ds[Math.floor(r()*ds.length)];return{v:n,p:false,k:[build(d,r),build(n/d,r)]}}
+function leaves(t){return t.p?1:leaves(t.k[0])+leaves(t.k[1])}
+function depth(t){return t.p?0:1+Math.max(depth(t.k[0]),depth(t.k[1]))}
+let tree2=null;
+function draw2(){
+  on2();const n=T2.n;tree2=build(n,rng(T2.seed*7919+n%1000+1),true);
+  const L=leaves(tree2),D=depth(tree2),cv=$('c2'),W0=cv.clientWidth||600;
+  const {ctx,W,H}=fitH(cv,Math.max(150,D*62+64));
+  const gap=(W-24)/L;let li=0;const lv=[];
+  const R=Math.min(22,Math.max(13,gap*0.42));
+  function place(t,dep){if(t.p){t.x=12+gap*(li+.5);li++;t.y=26+dep*62;if(t.p)lv.push(t);return}place(t.k[0],dep+1);place(t.k[1],dep+1);t.x=(t.k[0].x+t.k[1].x)/2;t.y=26+dep*62}
+  place(tree2,0);
+  // 소수 잎은 맨 아래 줄로 내려 정렬
+  const bottom=26+D*62;
+  function edges(t){if(t.p)return;t.k.forEach(k=>{line(ctx,t.x,t.y,k.x,k.p?bottom:k.y,'#bdb5a8',1.5);edges(k)})}
+  edges(tree2);
+  function nodes(t){const y=t.p?bottom:t.y;const s=cm(t.v);ctx.font='600 13px Times New Roman';const tw=ctx.measureText(s).width;const w=Math.max(R*2,tw+14);
+    if(t.p){rrect(ctx,t.x-w/2,y-R*.85,w,R*1.7,R*.85,POS)}else rrect(ctx,t.x-w/2,y-R*.85,w,R*1.7,R*.85,'#fff',INK,1.5);
+    txt(ctx,t.x,y+1,s,t.p?'#fff':INK,'600 13px Times New Roman','center');if(!t.p)t.k.forEach(nodes)}
+  nodes(tree2);
+  const f=factorNum(n),fs=f.map(String);
+  const firstSplit=tree2.p?'':`${cm(tree2.k[0].v)} × ${cm(tree2.k[1].v)}`;
+  $('calc2').innerHTML=tree2.p?`<div class="row"><span class="lbl">결과</span>${cm(n)}은 <span class="hi">소수</span> &nbsp;<span class="txt">더 쪼갤 수 없는 아톰이에요</span></div>`:
+    `<div class="row"><span class="lbl">첫 쪼개기</span>${cm(n)} = ${firstSplit}</div><div class="row"><span class="lbl">끝까지</span>${cm(n)} = <span class="hi">${fs.join(' × ')}</span>${f.length>1&&new Set(fs).size<f.length?` = ${powForm(f.map(BigInt))}`:''}</div>`;
+  const s=$('s2');
+  if(tree2.p){s.className='status';s.innerHTML=`소수는 나무가 자라지 않아요. 1807이나 4187 같은 수를 넣어 보세요.`}
+  else if(T2.seed===1){s.className='status';s.innerHTML=`‘다른 방법으로 쪼개기’를 여러 번 눌러 보세요. 가지 모양은 바뀌어도 맨 아래 보라색 소수는 늘 ${fs.join(', ')}이에요.`}
+  else{s.className='status good';s.innerHTML=`${T2.seed}번째 쪼개기: 첫 갈림이 ${firstSplit}이어도 맨 아래는 똑같이 <b>${fs.join(' × ')}</b>예요. 이것이 산술의 기본정리예요.`}
+  draw2one();
+}
+function draw2one(){const n=T2.n,f=factorNum(n).join(' × ');
+  if(!T2.one){$('calc2b').innerHTML=`<div class="row"><span class="lbl">지금</span>${cm(n)} = ${f} &nbsp;<span class="txt">방법은 한 가지</span></div>`;$('b2one').textContent='1도 소수라고 해 보기';return}
+  const rows=[0,1,2,3].slice(0,T2.one+1).map(k=>`${cm(n)} = ${'1 × '.repeat(k)}${f}`);
+  $('calc2b').innerHTML=rows.map((r,i)=>`<div class="row"><span class="lbl">${i?`방법 ${i+1}`:'방법 1'}</span>${r}</div>`).join('')+`<div class="row sep wrap"><span class="warn">1을 몇 번 곱해도 되니 방법이 끝없이 많아져요</span></div>`;
+  $('b2one').textContent=T2.one<3?'1을 하나 더 곱해 보기':'처음으로';}
+
+// ================= TAB 3 =================
+const T3={step:0};const SP=[2,3,5,7];
+function draw3(){
+  const k=T3.step,cells=[];
+  for(let i=1;i<=100;i++){let cls='';if(i===1)cls='one';else{
+      const used=SP.slice(0,k);const crossed=used.some(p=>i!==p&&i%p===0);const last=k?SP[k-1]:0;
+      if(k===4&&!crossed)cls='p';else if(used.includes(i))cls='p';else if(crossed&&last&&i%last===0&&!used.slice(0,k-1).some(p=>i%p===0))cls='hit';else if(crossed)cls='x'}
+    cells.push(`<div class="${cls}">${i}</div>`)}
+  $('g3').innerHTML=cells.join('');
+  const s=$('s3');$('b3step').disabled=$('b3all').disabled=k>=4;
+  if(!k){s.className='status';s.innerHTML='1은 소수가 아니라서 먼저 빼 두었어요. 2는 소수예요. ‘다음 소수의 배수 지우기’를 눌러 2의 배수부터 지워 보세요.'}
+  else if(k<4){const p=SP[k-1];let c=0;for(let i=2*p;i<=100;i+=p)if(!SP.slice(0,k-1).some(q=>i%q===0))c++;s.className='status';s.innerHTML=`${p}의 배수 가운데 아직 남아 있던 ${c}개를 지웠어요. 남은 수 중 가장 작은 ${SP[k]}는 소수예요.${p===7?'':''}`}
+  else{s.className='status good';s.innerHTML=`7의 배수까지 지우면 끝이에요. 11의 배수 중 남아 있을 수 있는 가장 작은 수는 11 × 11 = 121인데, 100을 넘어요. 남은 <b>25개</b>가 100 이하의 소수예요. 한 자리 4개, 두 자리 21개.`}
+}
+$('b3step').onclick=()=>{if(T3.step<4){T3.step++;draw3()}};
+$('b3all').onclick=()=>{T3.step=4;draw3()};
+$('b3reset').onclick=()=>{T3.step=0;draw3()};
+let tab3done=false;const DIG=[];
+function draw3b(){sieve();
+  if(!tab3done){for(let N=1;N<=7;N++){const c=piOf(10**N-1)-piOf(10**(N-1)-1);DIG.push({N,tot:9*10**(N-1),c,r:9*10**(N-1)/c})}tab3done=true}
+  $('tb3').innerHTML=DIG.map((d,i)=>`<tr class="${d.N<=4?'':'cur'}"><td>${d.N}</td><td>${cm(d.tot)}</td><td>${cm(d.c)}</td><td>${nf(d.r,2)}</td><td>${i?nf(d.r-DIG[i-1].r,2):'—'}</td></tr>`).join('');
+  const {ctx,W,H}=fit($('c3'),0.5,220),L=40,R=W-16,T=16,B=H-30,X=n=>L+(n-0.5)/7*(R-L),Y=v=>B-v/18*(B-T);
+  line(ctx,L,T,L,B,'rgba(31,35,40,.3)');line(ctx,L,B,R,B,'rgba(31,35,40,.3)');
+  for(let v=0;v<=18;v+=3){txt(ctx,L-6,Y(v),String(v),MUT,'11px Times New Roman','right');line(ctx,L,Y(v),R,Y(v),'rgba(31,35,40,.06)')}
+  const last=DIG[6];line(ctx,X(0.6),Y(last.r-2.302585*(7-0.6)),X(7.4),Y(last.r+2.302585*0.4),ON,2,[6,4]);
+  DIG.forEach(d=>{const bw=Math.min(36,(R-L)/7*0.55);rrect(ctx,X(d.N)-bw/2,Y(d.r),bw,B-Y(d.r),4,d.N<=4?'rgba(106,79,179,.85)':'rgba(106,79,179,.45)');
+    txt(ctx,X(d.N),Y(d.r)-9,nf(d.r,1),INK,'600 11px Times New Roman','center');txt(ctx,X(d.N),B+14,d.N+'자리',MUT,'11px Noto Sans KR','center')});
+  txt(ctx,L+4,T+2,'몇 개에 하나',MUT,'11px Noto Sans KR');
+  $('s3b').className='status';$('s3b').innerHTML=`한 자리 늘 때마다 ‘몇 개에 하나’가 거의 일정하게 약 <b>2.3</b>씩 커져요. 그래서 N자릿수에서는 대략 N × 2.3개에 하나가 소수예요. 진한 막대는 책에 나온 값, 연한 막대는 이 페이지가 직접 센 값이에요.`;
+}
+
+// ================= TAB 4 =================
+const T4={s:400};
+const on4=presetBind('pre4',[200,300,400,500,600,700],s=>'10'+supS(s/100),s=>{T4.s=s;$('r4n').value=s;draw4()},s=>s===T4.s);
+$('r4n').oninput=function(){T4.s=+this.value;draw4()};
+let TW=null;function twins(){if(TW)return;sieve();const a=[];for(let i=0;i<PR.length-1;i++)if(PR[i+1]-PR[i]===2)a.push(PR[i]);TW=Int32Array.from(a)}
+function twinOf(x){let lo=0,hi=TW.length;while(lo<hi){const m=(lo+hi)>>1;if(TW[m]+2<=x)lo=m+1;else hi=m}return lo}
+function draw4(){sieve();twins();on4();
+  const x=Math.round(10**(T4.s/100)),p=piOf(x),g=x/Math.log(x),ratio=p/g;
+  $('l4n').textContent=cm(x);
+  const {ctx,W,H}=fit($('c4'),0.5,220),L=42,R=W-14,T=14,B=H-28,X=l=>L+(l-2)/5*(R-L),Y=v=>B-(v-0.9)/0.4*(B-T);
+  line(ctx,L,T,L,B,'rgba(31,35,40,.3)');line(ctx,L,B,R,B,'rgba(31,35,40,.3)');
+  [0.9,1,1.1,1.2,1.3].forEach(v=>{txt(ctx,L-6,Y(v),nf(v,1),MUT,'11px Times New Roman','right');line(ctx,L,Y(v),R,Y(v),'rgba(31,35,40,.06)')});
+  for(let k=2;k<=7;k++)txt(ctx,X(k),B+14,'10'+supS(k),MUT,'12px Times New Roman','center');
+  line(ctx,L,Y(1),R,Y(1),'#8a8378',1.5,[6,4]);
+  ctx.strokeStyle=POS;ctx.lineWidth=2.2;ctx.beginPath();for(let i=0;i<=300;i++){const l=2+5*i/300,xx=10**l,v=piOf(xx)/(xx/Math.log(xx));const px=X(l),py=Y(clamp(v,0.9,1.3));i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke();
+  dot(ctx,X(T4.s/100),Y(clamp(ratio,0.9,1.3)),5.5,ON,'#fff');
+  const tw=twinOf(x);
+  $('calc4').innerHTML=`<div class="row"><span class="lbl">실제 개수</span>${cm(x)} 이하의 소수 = <span class="hi">${cm(p)}</span>개</div>`+
+    `<div class="row"><span class="lbl">예상</span>${FR(cm(x),'log<sub>e</sub> '+cm(x))} ≈ ${FR(cm(x),nf(Math.log(x),3))} ≈ ${cm(g)}개</div>`+
+    `<div class="row"><span class="lbl">차이</span>${cm(p)} − ${cm(g)} = ${cm(p-g)}개</div>`+
+    `<div class="row sep"><span class="lbl">비율</span>${FR(cm(p),cm(g))} ≈ <span class="hi">${nf(ratio,4)}</span></div>`+
+    `<div class="row"><span class="lbl">평균 간격</span>${FR(cm(x),cm(p))} ≈ ${nf(x/p,2)}개에 하나 &nbsp;<span class="txt">log<sub>e</sub> ${cm(x)} ≈ ${nf(Math.log(x),2)}</span></div>`+
+    `<div class="row"><span class="lbl">쌍둥이 소수</span>${cm(x)} 이하에 ${cm(tw)}쌍</div>`;
+  const s=$('s4');s.className=ratio<1.08?'status good':'status';
+  s.innerHTML=`차이는 n이 커질수록 오히려 커지지만(${cm(p-g)}개), <b>비율</b>은 ${nf(ratio,3)}로 1에 다가가요. 소수정리가 말하는 ‘약’은 이 비율이 1로 간다는 뜻이에요. 다가가는 속도는 느려서, 10<sup>7</sup>에서도 아직 1.07쯤이에요.`}
+
+// ================= TAB 5 =================
+const T5={n:4187,d:1,found:0,tried:[]};
+const on5=presetBind('pre5',[4187,1807,23479,97,91,9973,1000003],v=>cm(v),v=>{T5.n=v;$('in5').value=v;reset5();draw5()},v=>v===T5.n);
+$('in5').addEventListener('input',()=>{const v=Math.floor(+$('in5').value);if(v>=2&&v<=1e12){T5.n=v;reset5();draw5()}});
+function reset5(){T5.d=1;T5.found=0;T5.tried=[]}
+const lim5=()=>Math.floor(Math.sqrt(T5.n)+1e-9);
+function step5(){if(T5.found||T5.d>=lim5())return false;T5.d++;T5.tried.push(T5.d);if(T5.n%T5.d===0){T5.found=T5.d}return true}
+$('b5one').onclick=()=>{step5();draw5()};
+$('b5all').onclick=()=>{const t0=performance.now();while(step5()){if(T5.tried.length>200000){T5.tried=T5.tried.slice(-50)}if(performance.now()-t0>1500)break}draw5()};
+$('b5reset').onclick=()=>{reset5();draw5()};
+function draw5(){on5();const n=T5.n,sq=Math.sqrt(n),lm=lim5(),d=T5.d;
+  const {ctx,W,H}=fit($('c5'),0.22,110),L=20,R=W-20,ay=H*0.55,top=Math.max(lm+1,3),X=v=>L+(v-2)/(top-2+1e-9)*(R-L);
+  line(ctx,L,ay,R,ay,INK,1.5);
+  if(d>=2){if(top<=400){for(let v=2;v<=d;v++){const x=X(v);line(ctx,x,ay-10,x,ay+10,v===T5.found?ON:'#bdb5a8',v===T5.found?3:1.5)}}else{ctx.fillStyle='rgba(189,181,168,.6)';ctx.fillRect(X(2),ay-10,X(d)-X(2),20);if(T5.found)line(ctx,X(T5.found),ay-14,X(T5.found),ay+14,ON,3)}}
+  const xs=X(clamp(sq,2,top));line(ctx,xs,ay-26,xs,ay+26,POS,2,[5,4]);txt(ctx,xs,ay-34,'√n ≈ '+nf(sq,2),POS,'600 12px Times New Roman',xs>W-80?'right':'center');
+  txt(ctx,L,ay+24,'2',MUT,'12px Times New Roman','center');
+  if(d>=2)txt(ctx,clamp(X(d),L+20,R-20),ay+24,String(d),T5.found?ON:INK,'600 12px Times New Roman','center');
+  const t=T5.tried.length,last=T5.tried.slice(-4);
+  $('calc5').innerHTML=`<div class="row"><span class="lbl">조사 범위</span>√${cm(n)} ≈ ${nf(sq,2)} &nbsp;→&nbsp; 2부터 ${cm(lm)}까지</div>`+
+    (d>=2?`<div class="row wrap"><span class="lbl">최근</span>${last.map(v=>`${cm(n)} ÷ ${cm(v)} = ${n%v===0?`<span class="warn">${cm(n/v)}</span>`:`${cm(Math.floor(n/v))} ⋯ ${n%v}`}`).join(', &nbsp;')}</div>`:'')+
+    `<div class="row"><span class="lbl">나눈 횟수</span>${cm(d-1)}번 &nbsp;<span class="txt">끝까지 하면 최대 ${cm(Math.max(0,lm-1))}번</span></div>`;
+  const s=$('s5');
+  if(T5.found){s.className='status bad';s.innerHTML=`${cm(T5.found)}${ro(T5.found)} 나누어떨어졌어요: ${cm(n)} = ${cm(T5.found)} × ${cm(n/T5.found)}. <b>합성수</b>예요. 작은 쪽 인수 ${cm(T5.found)}는 √n ≈ ${nf(sq,2)}보다 작아요.`}
+  else if(d>=lm){s.className='status good';s.innerHTML=`√n까지 ${cm(Math.max(0,lm-1))}번 나눠 봐도 나누어떨어지지 않았어요. ${cm(n)}은 <b>소수</b>예요. ${cm(n-2)}번이 아니라 ${cm(Math.max(0,lm-1))}번으로 끝났어요.`}
+  else{s.className='status';s.innerHTML=d<2?`2부터 차례로 나눠 보세요.`:`${cm(d)}까지는 나누어떨어지지 않았어요. √n ≈ ${nf(sq,2)}까지 남은 수는 ${cm(lm-d)}개예요.`}
+}
+$('r5d').oninput=draw5b;
+function draw5b(){const D=+$('r5d').value;$('l5d').textContent=D+'자리';
+  const e=D/2,sec=e-16,uni=Math.log10(4e17),yrs=sec-Math.log10(3.156e7);
+  const pw=v=>{const k=Math.floor(v),m=10**(v-k);return Math.abs(m-1)<0.01?`10<sup>${k}</sup>`:`${nf(m,1)} × 10<sup>${k}</sup>`};
+  $('calc5b').innerHTML=`<div class="row"><span class="lbl">나눠 볼 횟수</span>√10<sup>${D}</sup> = ${pw(e)}번</div>`+
+    `<div class="row"><span class="lbl">슈퍼컴퓨터</span>1초에 10<sup>16</sup>번 &nbsp;→&nbsp; ${sec<=0?'1초도 안 걸려요':pw(sec)+'초'}</div>`+
+    `<div class="row"><span class="lbl">우주의 나이</span>138억 년 ≈ 4 × 10<sup>17</sup>초</div><div class="row"><span class="lbl">그동안 계산</span>10<sup>16</sup> × 4 × 10<sup>17</sup> = 4 × 10<sup>33</sup>번</div>`;
+  const s=$('s5b');
+  if(sec<uni-3){s.className='status good';s.innerHTML=sec<=0?`${D}자리 수는 슈퍼컴퓨터로 순식간에 판정돼요.`:`${D}자리 수는 약 ${yrs<0?pw(sec)+'초':pw(yrs)+'년'}이면 판정할 수 있어요.`}
+  else if(sec<uni){s.className='status';s.innerHTML=`${D}자리 수는 약 ${pw(yrs)}년. 인류 역사보다 훨씬 길어요.`}
+  else{s.className='status bad';s.innerHTML=`${D}자리 수는 우주가 시작될 때부터 계산해도 우주 나이의 약 ${pw(sec-uni)}배가 걸려요. 이 방법으로는 판정할 수 없어요(119쪽).`}}
+
+// ================= TAB 6 =================
+const T6={n:7,all:false};
+const on6=presetBind('pre6',[3,4,5,6,7,9,10,11,15],v=>'n = '+v,v=>{T6.n=v;$('r6n').value=v;draw6()},v=>v===T6.n);
+$('r6n').oninput=function(){T6.n=+this.value;draw6()};
+$('b6all').onclick=()=>{T6.all=!T6.all;$('b6all').textContent=T6.all?'고른 행만 색칠하기':'모든 행 색칠하기';draw6()};
+function row(n){const r=[1n];for(let k=1;k<=n;k++)r.push(r[k-1]*BigInt(n-k+1)/BigInt(k));return r}
+const isP=n=>{if(n<2)return false;for(let d=2;d*d<=n;d++)if(n%d===0)return false;return true};
+function draw6(){on6();const n=T6.n,R=Math.min(Math.max(n,8),16),w0=$('c6').clientWidth||600;
+  const cell=Math.min(40,(w0-16)/(R+1)),hgt=cell*0.78;
+  const {ctx,W,H}=fitH($('c6'),(R+1)*hgt+20);
+  for(let r=0;r<=R;r++){const rw=row(r),y=12+r*hgt;
+    for(let k=0;k<=r;k++){const x=W/2+(k-r/2)*cell,v=rw[k],edge=k===0||k===r;
+      let fill='#fbfaf7',st='#e4ded3',col=MUT;
+      const colorIt=r>=2&&(T6.all||r===n);
+      if(colorIt){if(edge){fill='#f3efe7'}else if(v%BigInt(r)===0n){fill='#e6f2ea';st='#9fd0b4';col='#1f5a38'}else{fill='#f8e5e3';st='#e8b4ae';col='#8e2a2a'}}
+      if(r===n){st=colorIt&&!edge?st:'#1f2328'}
+      rrect(ctx,x-cell/2+1.5,y,cell-3,hgt-3,5,fill,st,r===n?1.6:1);
+      const s=v.toString();const fs=Math.min(13,(cell-6)/(s.length*0.55));if(fs>=6.5)txt(ctx,x,y+hgt/2-1,s,col,`${r===n?'700 ':''}${fs}px Times New Roman`,'center')}
+    if(T6.all&&r>=2&&isP(r))txt(ctx,W/2-(r/2)*cell-cell*0.6,y+hgt/2-1,'소수',OK,'700 10px Noto Sans KR','right')}
+  if(n>R)txt(ctx,W/2,H-6,`n = ${n}행은 아래 계수 목록에서 보세요`,MUT,'11px Noto Sans KR','center');
+  $('l6n').textContent='n = '+n;
+  const rw=row(n),bad=[];rw.forEach((v,k)=>{if(k>0&&k<n&&v%BigInt(n)!==0n)bad.push(k)});
+  $('l6row').innerHTML=`(x + 1)<sup>${n}</sup>의 계수 (x<sup>${n}</sup>부터 1까지)`;
+  $('coef6').innerHTML=rw.map((v,k)=>`<span class="${k===0||k===n?'':v%BigInt(n)===0n?'y':'n'}">${v.toLocaleString('en-US')}</span>`).join('');
+  const prime=isP(n),s=$('s6');
+  if(prime){$('calc6').innerHTML=`<div class="row wrap"><span class="lbl">예</span>${rw.slice(1,Math.min(n,5)).map(v=>`${v} = ${n} × ${v/BigInt(n)}`).join(', &nbsp;')}${n>5?' ⋯':''}</div>`;
+    s.className='status good';s.innerHTML=`n = ${n}은 소수예요. 양 끝을 뺀 계수 ${n-1}개가 <b>모두 ${n}의 배수</b>예요.`}
+  else{let p=2;while(n%p)p++;const c=rw[p];
+    let ex=`<div class="row wrap"><span class="lbl">x<sup>${n-p}</sup>의 계수</span><sub>${n}</sub>C<sub>${p}</sub> = ${c.toLocaleString('en-US')} &nbsp;→&nbsp; ${c.toLocaleString('en-US')} ÷ ${n} = ${+(Number(c)/n).toFixed(3)} <span class="warn">나누어떨어지지 않음</span></div>`;
+    if(n%2===0&&(n/2)%2===1){const k=n/2;ex+=`<div class="row wrap"><span class="lbl">책의 방법</span>n = 2 × ${k} (k = ${k}, 홀수) &nbsp;→&nbsp; ${FR('2k(2k − 1)',2)} = ${k} × ${2*k-1} = ${k*(2*k-1)} &nbsp;<span class="txt">홀수라서 짝수 ${n}${ro(n)} 안 나누어떨어짐</span></div>`}
+    $('calc6').innerHTML=ex;
+    s.className='status bad';s.innerHTML=`n = ${n}은 합성수예요. 양 끝을 뺀 계수 ${n-1}개 중 <b>${bad.length}개</b>가 ${n}의 배수가 아니에요(빨간색).`}
+}
+
+// ================= TAB 7 =================
+const T7={p:5};
+const on7=presetBind('pre7',[2,3,5,7,11,4,6,9,15,341,561],v=>'p = '+v,v=>{T7.p=v;$('in7').value=v;draw7()},v=>v===T7.p);
+$('in7').addEventListener('input',()=>{const v=Math.floor(+$('in7').value);if(v>=2&&v<=2000){T7.p=v;draw7()}});
+function pmod(b,e,m){let r=1,x=b%m;while(e>0){if(e&1)r=r*x%m;x=x*x%m;e>>=1}return r}
+function draw7(){on7();const p=T7.p,prime=isP(p);
+  if(p<=13){let h=`<table class="ft"><thead><tr><th>n의 값</th>${Array.from({length:p},(_,i)=>`<th>${i+1}</th>`).join('')}</tr></thead><tbody>`;
+    for(let k=1;k<=p;k++){h+=`<tr><td class="l">n${k>1?supS(k):''}을 ${p}${ro(p)} 나눈 나머지</td>`;for(let n=1;n<=p;n++){const v=pmod(n,k,p),cls=(k===1||k===p)?(pmod(n,p,p)===n%p?'eqr':'neq'):'';h+=`<td class="${cls}">${v}</td>`}h+='</tr>'}
+    $('tw7').innerHTML=h+'</tbody></table>'}
+  else $('tw7').innerHTML=`<p class="small">p가 13보다 크면 표가 너무 넓어서, n = 1부터 ${p}까지 n<sup>${p}</sup>과 n을 ${p}${ro(p)} 나눈 나머지만 비교해요.</p>`;
+  const fails=[];for(let n=1;n<=p;n++)if(pmod(n,p,p)!==n%p)fails.push(n);
+  $('calc7').innerHTML=`<div class="row wrap"><span class="lbl">비교</span>n = 1, 2, ⋯, ${p}에서 n<sup>${p}</sup>과 n의 나머지가 다른 n: ${fails.length?fails.slice(0,8).join(', ')+(fails.length>8?' ⋯':'')+` (${fails.length}개)`:'<span class="okc">없음</span>'}</div>`+
+    (p<=13?`<div class="row"><span class="lbl">예</span>2<sup>${p}</sup> − 2 = ${2**p-2} = ${p} × ${(2**p-2)/p===Math.floor((2**p-2)/p)?(2**p-2)/p:nf((2**p-2)/p,2)}</div>`:'');
+  const s=$('s7'),fac=factorNum(p).join(' × ');
+  if(prime){s.className='status good';s.innerHTML=`p = ${p}는 소수예요. 첫 행(n)과 마지막 행(n<sup>${p}</sup>)이 똑같아요. 차가 0이니 n<sup>${p}</sup> − n은 ${p}${ro(p)} 나누어떨어져요.`}
+  else if(fails.length){s.className='status bad';s.innerHTML=`p = ${p} = ${fac}는 합성수예요. n = ${fails[0]}에서 n<sup>${p}</sup> − n이 ${p}${ro(p)} 나누어떨어지지 않아서 걸러져요.${p===341?' 하지만 n = 2만 시험했다면 통과했을 거예요!':''}`}
+  else{s.className='status bad';s.innerHTML=`p = ${p} = ${fac}는 <b>합성수인데도</b> 모든 n이 통과했어요. 페르마 테스트를 속이는 수(카마이클 수)예요.`}
+}
+// 증명 단계
+const PS=[2,3,5,7,11,13];const T7b={pi:2,n:2,s:1,dom:0};
+$('r7p').oninput=function(){T7b.pi=+this.value;T7b.dom=0;draw7b()};
+$('r7n').oninput=function(){T7b.n=+this.value;draw7b()};
+$('sd7').innerHTML=[1,2,3,4,5].map(i=>`<button data-s="${i}">${i}</button>`).join('');
+$('sd7').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set7(+b.dataset.s)});
+$('b7prev').onclick=()=>set7(T7b.s-1);$('b7next').onclick=()=>set7(T7b.s+1);
+function set7(s){T7b.s=clamp(s,1,5);document.querySelectorAll('#t-fermat .stp').forEach(el=>el.classList.toggle('on',+el.dataset.s===T7b.s));
+  $('sd7').querySelectorAll('button').forEach(b=>{const k=+b.dataset.s;b.classList.toggle('on',k===T7b.s);b.classList.toggle('done',k<T7b.s)});
+  $('b7prev').disabled=T7b.s===1;$('b7next').disabled=T7b.s===5;$('sc7').textContent=T7b.s+' / 5';draw7b()}
+let domTimer=null;
+$('b7dom').onclick=()=>{clearInterval(domTimer);T7b.dom=0;if(RM){T7b.dom=12;draw7b();return}domTimer=setInterval(()=>{T7b.dom++;draw7b();if(T7b.dom>=12)clearInterval(domTimer)},260)};
+function draw7b(){const p=PS[T7b.pi],P=BigInt(p),n=T7b.n,N=BigInt(n);$('l7p').textContent='p = '+p;$('l7n').textContent='n = '+n;
+  const rw=row(p),mid=rw.slice(1,p);
+  const terms=mid.map((c,i)=>`${c}x${p-1-i>1?'<sup>'+(p-1-i)+'</sup>':''}`.replace(/x$/,'x')).map((t,i)=>p-1-i===0?t.replace('x',''):t);
+  $('pf1').innerHTML=`<div class="row"><span class="lbl">p = ${p}</span>(x + 1)<sup>${p}</sup> − x<sup>${p}</sup> − 1 = ${terms.join(' + ')}</div>`+
+    `<div class="row"><span class="lbl">계수 ÷ ${p}</span>${mid.map(c=>`${c} ÷ ${p} = ${c/P}`).slice(0,6).join(', &nbsp;')}${mid.length>6?' ⋯':''} &nbsp;<span class="okc">모두 나누어떨어짐</span></div>`;
+  const A=(N+1n)**P-N**P-1n;
+  $('pf2').innerHTML=`<div class="row"><span class="lbl">x = ${n}</span>(${n} + 1)<sup>${p}</sup> − ${n}<sup>${p}</sup> − 1 = ${cm(A)}</div><div class="row"><span class="lbl">÷ ${p}</span>${cm(A)} = ${p} × ${cm(A/P)} <span class="okc">✓</span></div>`;
+  const B=N**P-N,C=(N+1n)**P-(N+1n);
+  $('pf3').innerHTML=`<div class="row"><span class="lbl">n = ${n}</span>(${n}<sup>${p}</sup> − ${n}) + ${cm(A)} = (${n+1}<sup>${p}</sup> − ${n+1})</div>`+
+    `<div class="row"><span class="lbl">수로</span>${cm(B)} + ${cm(A)} = ${cm(C)}</div>`+
+    `<div class="row sep"><span class="lbl">÷ ${p}</span>${cm(B/P)} + ${cm(A/P)} = ${cm(C/P)} &nbsp;<span class="txt">p의 배수 + p의 배수 = p의 배수</span></div>`;
+  $('pf4').innerHTML=`<div class="row"><span class="lbl">n = 1</span>1<sup>${p}</sup> − 1 = 0 = ${p} × 0 <span class="okc">✓</span></div>`;
+  const k=T7b.dom;
+  $('pf5').innerHTML=k?`<div class="row"><span class="lbl">n = ${Math.min(k,12)}</span>${Math.min(k,12)}<sup>${p}</sup> − ${Math.min(k,12)} = ${cm(BigInt(Math.min(k,12))**P-BigInt(Math.min(k,12)))} = ${p} × ${cm((BigInt(Math.min(k,12))**P-BigInt(Math.min(k,12)))/P)} <span class="okc">✓</span></div>`:`<div class="row"><span class="txt">버튼을 누르면 n = 1부터 차례로 쓰러져요.</span></div>`;
+  if(T7b.s===5){const {ctx,W,H}=fit($('c7'),0.26,120),m=12,gw=(W-40)/(m+0.9),bh=Math.min(H*0.5,gw*1.05),by=H*0.72;
+    line(ctx,8,by+2,W-8,by+2,'#bdb5a8',2);
+    for(let i=1;i<=m;i++){const x=12+gw*(i-.5),fallen=i<=k,ang=fallen?Math.PI/2.6:0,w=Math.min(14,gw*0.32);
+      ctx.save();ctx.translate(x+w/2,by);ctx.rotate(ang);rrect(ctx,-w,-bh,w,bh,3,fallen?POS:'#fff',fallen?POS:INK,1.5);ctx.restore();
+      txt(ctx,x,by+16,String(i),fallen?POS:MUT,`${fallen?'700 ':''}12px Times New Roman`,'center')}
+    txt(ctx,12,14,k>=12?`n = 1부터 12까지 모두 성립. 이렇게 끝없이 이어져요.`:k?`n = ${k}까지 성립`:'n = 1이 첫 도미노',k>=12?OK:MUT,'12px Noto Sans KR')}
+}
+
+
+// ================= TAB 8 오일러 =================
+const gcdN=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};
+const T8={p:5,m:15};
+const on8=presetBind('pre8',[3,5,7,11],v=>'p = '+v,v=>{T8.p=v;draw8a()},v=>v===T8.p);
+function draw8a(){on8();const p=T8.p,ns=Array.from({length:p},(_,i)=>i+1);
+  const rows=[['n',1],['n'+supS(p-1),p-1],['n'+supS(p),p]];
+  let h=`<table class="ft"><thead><tr><th>n의 값</th>${ns.map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody>`;
+  rows.forEach(([l,k])=>{h+=`<tr><td class="l">${l}을 ${p}${ro(p)} 나눈 나머지</td>${ns.map(n=>{const v=pmod(n,k,p);return `<td class="${k===p-1&&n<p?'eqr':''}">${v}</td>`}).join('')}</tr>`});
+  $('tw8').innerHTML=h+'</tbody></table>';
+  $('s8').className='status good';$('s8').innerHTML=`n<sup>${p-1}</sup>을 ${p}${ro(p)} 나눈 나머지는 오른쪽 끝을 빼면 <b>모두 1</b>이에요. 오른쪽 끝은 n = ${p}, 곧 n이 ${p}의 배수일 때예요(130쪽).`;
+  const a=2**(p-1)-1;
+  $('calc8').innerHTML=`<div class="row"><span class="lbl">n = 2로 확인</span>2<sup>${p-1}</sup> = ${2**(p-1)} = 1 + ${p} × ${a/p}</div>`}
+const T8b={m:15};
+const on8m=presetBind('pre8m',[7,10,12,15,21,35],v=>'m = '+v,v=>{T8b.m=v;$('r8m').value=v;draw8b()},v=>v===T8b.m);
+$('r8m').oninput=function(){T8b.m=+this.value;draw8b()};
+function draw8b(){on8m();const m=T8b.m,cop=[];$('l8m').textContent='m = '+m;
+  $('g8').innerHTML=Array.from({length:m-1},(_,i)=>{const n=i+1,c=gcdN(n,m)===1;if(c)cop.push(n);return `<div class="${c?'p':'x'}">${n}</div>`}).join('');
+  const ph=cop.length,f=factorNum(m),d=[...new Set(f)];
+  let c=`<div class="row"><span class="lbl">세기</span>1 ~ ${m-1} 중 ${m}과 서로소: <span class="hi">φ(${m}) = ${ph}</span></div>`;
+  if(f.length===1)c+=`<div class="row wrap"><span class="lbl">m이 소수</span>${m}보다 작은 수는 모두 ${m}과 서로소 &nbsp;→&nbsp; φ(${m}) = ${m} − 1 = ${m-1}</div>`;
+  else if(f.length===2&&d.length===2){const [p,q]=d;c+=`<div class="row wrap"><span class="lbl">m = ${p} × ${q}</span>1 ~ ${m-1}은 ${m-1}개</div><div class="row wrap"><span class="lbl">빼기</span>${p}의 배수 ${q-1}개, ${q}의 배수 ${p-1}개</div><div class="row sep wrap"><span class="lbl">남은 수</span>${m-1} − ${q-1} − ${p-1} = ${ph} = (${p} − 1) × (${q} − 1)</div>`}
+  else c+=`<div class="row wrap"><span class="lbl">m = ${f.join(' × ')}</span><span class="txt">이렇게 같은 소수가 겹치면 (p − 1) × (q − 1) 공식은 쓰지 않아요. 직접 세어요.</span></div>`;
+  $('calc8b').innerHTML=c;
+  $('ch8').innerHTML=cop.map(n=>{const v=pmod(n,ph,m);return `<span class="${v===1?'y':'n'}">${n}<sup>${ph}</sup> → ${v}</span>`}).join('');
+  $('s8b').className='status good';$('s8b').innerHTML=`${m}과 서로소인 ${ph}개의 n 모두, n<sup>${ph}</sup>을 ${m}${ro(m)} 나눈 나머지가 <b>1</b>이에요.${m===15?' 책 132쪽: n<sup>8</sup> = 1 + (15의 배수).':''}`}
+
+// ================= TAB 9 돌아오는 거듭제곱 =================
+const PQ9=[[3,5],[3,7],[5,7],[3,11],[5,11]];const T9={i:0,n:7,s:1,st:1};
+const on9=presetBind('pre9',PQ9.map((_,i)=>i),i=>`${PQ9[i][0]} × ${PQ9[i][1]} = ${PQ9[i][0]*PQ9[i][1]}`,i=>{T9.i=i;const m=PQ9[i][0]*PQ9[i][1];if(T9.n>=m)T9.n=2;$('r9n').max=m-1;$('r9n').value=T9.n;draw9()},i=>i===T9.i);
+$('r9n').oninput=function(){T9.n=+this.value;draw9()};
+$('r9s').oninput=function(){T9.s=+this.value;draw9()};
+$('sd9').innerHTML=[1,2,3].map(i=>`<button data-s="${i}">${i}</button>`).join('');
+$('sd9').addEventListener('click',e=>{const b=e.target.closest('button');if(b){T9.st=+b.dataset.s;draw9()}});
+$('b9prev').onclick=()=>{T9.st=Math.max(1,T9.st-1);draw9()};$('b9next').onclick=()=>{T9.st=Math.min(3,T9.st+1);draw9()};
+const bigS=x=>{const s=x.toLocaleString('en-US');return s.length>34?`(${x.toString().length}자리 수)`:s};
+function draw9(){on9();const [p,q]=PQ9[T9.i],m=p*q,ph=(p-1)*(q-1),n=T9.n,s=T9.s,cop=gcdN(n,m)===1;
+  $('l9n').textContent='n = '+n;$('l9s').textContent='s = '+s;
+  const E=2*ph+1,{ctx,W,H}=fit($('c9'),0.42,200),L=34,R=W-12,T=14,B=H-26,X=e=>L+(e-0.5)/E*(R-L),Y=v=>B-v/(m-1)*(B-T);
+  line(ctx,L,T,L,B,'rgba(31,35,40,.3)');line(ctx,L,B,R,B,'rgba(31,35,40,.3)');
+  [0,1,n,m-1].forEach(v=>{txt(ctx,L-6,Y(v),String(v),v===1?OK:v===n?POS:MUT,'11px Times New Roman','right');line(ctx,L,Y(v),R,Y(v),'rgba(31,35,40,.06)')});
+  for(let e=ph;e<=E;e+=ph){ctx.fillStyle='rgba(47,143,91,.08)';ctx.fillRect(X(e)-(R-L)/E/2,T,(R-L)/E,B-T);ctx.fillStyle='rgba(106,79,179,.08)';ctx.fillRect(X(e+1)-(R-L)/E/2,T,(R-L)/E,B-T)}
+  let prev=null;const rad=Math.max(2.2,Math.min(5,(R-L)/E*0.35));
+  ctx.strokeStyle='rgba(31,35,40,.15)';ctx.lineWidth=1;ctx.beginPath();for(let e=1;e<=E;e++){const v=pmod(n,e,m);e===1?ctx.moveTo(X(e),Y(v)):ctx.lineTo(X(e),Y(v))}ctx.stroke();
+  for(let e=1;e<=E;e++){const v=pmod(n,e,m),col=v===1?OK:(v===n&&(e-1)%ph===0)?POS:'#bdb5a8';dot(ctx,X(e),Y(v),rad,col)}
+  [1,ph,ph+1,2*ph,2*ph+1].forEach(e=>txt(ctx,X(e),B+13,String(e),e%ph===1||ph===1?POS:e%ph===0?OK:MUT,'11px Times New Roman','center'));
+  txt(ctx,R,B+13,'',MUT);txt(ctx,L+4,T+4,`n${'ᵉ'}을 ${m}${ro(m)} 나눈 나머지 (가로: 지수 e)`,MUT,'11px Noto Sans KR');
+  const s9=$('s9');
+  if(cop){s9.className='status good';s9.innerHTML=`φ(${m}) = (${p} − 1) × (${q} − 1) = ${ph}. 지수가 ${ph}, ${2*ph}일 때 나머지 1(초록), 지수가 1, ${ph+1}, ${2*ph+1}일 때 다시 ${n}(보라)이에요. ${ph}번 곱할 때마다 한 바퀴 돌아와요.`}
+  else{s9.className='status';s9.innerHTML=`${n}은 ${m}과 서로소가 아니라서 나머지가 1이 되지 않아요. 책의 식은 n이 p와 q로 나누어떨어지지 않는 경우만 다뤄요. (책 밖 이야기: m = p × q처럼 같은 소수가 겹치지 않으면, 이때도 보라색 지수에서는 다시 ${n}이 돼요.)`}
+  // 단계
+  $('sd9').querySelectorAll('button').forEach(b=>{const k=+b.dataset.s;b.classList.toggle('on',k===T9.st);b.classList.toggle('done',k<T9.st)});
+  document.querySelectorAll('#t-cycle .stp').forEach(el=>el.classList.toggle('on',+el.dataset.s===T9.st));
+  $('b9prev').disabled=T9.st===1;$('b9next').disabled=T9.st===3;$('sc9').textContent=T9.st+' / 3';
+  const N=BigInt(n),M=BigInt(m),A=N**BigInt(ph),B2=N**BigInt(s*ph),C=N**BigInt(1+s*ph);
+  const rem=x=>x%M,quo=x=>x/M;
+  const showEq=(x,r)=>x.toString().length<=30?`${bigS(x)} = ${r} + ${m} × ${bigS(quo(x))}`:`${bigS(x)}, ${m}${ro(m)} 나눈 나머지 ${r}`;
+  $('pc1').innerHTML=`<div class="row"><span class="lbl">φ(${m})</span>(${p} − 1) × (${q} − 1) = ${ph}</div><div class="row wrap"><span class="lbl">${n}<sup>${ph}</sup></span>${showEq(A,rem(A))}${cop?' <span class="okc">나머지 1</span>':''}</div>`+(m===15&&n===7?`<div class="row"><span class="txt">책 133쪽에서 계산해 보자던 n = 7의 경우예요.</span></div>`:'');
+  $('pc2').innerHTML=`<div class="row wrap"><span class="lbl">s = ${s}</span>${n}<sup>${s} × ${ph}</sup> = ${n}<sup>${s*ph}</sup>: ${showEq(B2,rem(B2))}</div>`;
+  $('pc3').innerHTML=`<div class="row wrap"><span class="lbl">지수</span>1 + ${s} × ${ph} = ${1+s*ph}</div><div class="row wrap"><span class="lbl">${n}<sup>${1+s*ph}</sup></span>${showEq(C,rem(C))} ${rem(C)===N?'<span class="okc">다시 '+n+'</span>':''}</div>`}
+function draw9n(){const p=Math.floor(+$('in9').value),el=$('calc9n');
+  if(!(p>=3&&p<=997)||!isP(p)||p===5){el.innerHTML=`<div class="row"><span class="txt">3 이상 997 이하의 소수를 넣어 주세요 (5 제외).</span></div>`;return}
+  let r=0,k=0;do{r=(r*10+9)%p;k++}while(r&&k<2000);
+  const nine=10n**BigInt(k)-1n;
+  el.innerHTML=`<div class="row wrap"><span class="lbl">9가 ${k}개</span>${k<=24?bigS(nine):'99⋯9'} = ${p} × ${k<=24?bigS(nine/BigInt(p)):'⋯'}</div><div class="row wrap"><span class="txt">가장 짧은 것은 9가 ${k}개. 페르마의 소정리가 보장하는 ${p-1}개는 ${k}의 배수예요.</span></div>`}
+$('in9').addEventListener('input',draw9n);
+
+// ================= TAB 11 RSA =================
+const PQ11=[[3,5],[5,11],[11,13],[61,53]];const R11={i:0,k:3,n:7,st:1};
+function rb(){const [p,q]=PQ11[R11.i],m=p*q,ph=(p-1)*(q-1),ks=[];for(let k=3;k<ph&&ks.length<8;k+=2)if(gcdN(k,ph)===1)ks.push(k);return{p,q,m,ph,ks}}
+const on11=presetBind('pre11',PQ11.map((_,i)=>i),i=>`${PQ11[i][0]} × ${PQ11[i][1]}${i===0?' (책)':''}`,i=>{R11.i=i;const b=rb();R11.k=b.ks.includes(17)?17:b.ks.includes(3)?3:b.ks[0];
+  if(R11.n>=b.m||gcdN(R11.n,b.m)!==1){R11.n=2;while(gcdN(R11.n,b.m)!==1)R11.n++}$('r11n').max=b.m-1;$('r11n').value=R11.n;draw11()},i=>i===R11.i);
+$('r11n').oninput=function(){R11.n=+this.value;draw11()};
+$('pre11k').addEventListener('click',e=>{const b=e.target.closest('button');if(b){R11.k=+b.dataset.k;draw11()}});
+$('sd11').innerHTML=[1,2,3,4,5,6].map(i=>`<button data-s="${i}">${i}</button>`).join('');
+$('sd11').addEventListener('click',e=>{const b=e.target.closest('button');if(b){R11.st=+b.dataset.s;draw11()}});
+$('b11prev').onclick=()=>{R11.st=Math.max(1,R11.st-1);draw11()};$('b11next').onclick=()=>{R11.st=Math.min(6,R11.st+1);draw11()};
+$('in11w').addEventListener('input',draw11w);
+function drawKn(){const {p,q,m,ph}=rb(),k=R11.k,n=R11.n,a=pmod(n,k,m),r=magic(k,ph).r,st=R11.st;
+  // [이름, 값, 사용자 아는 단계, 아마존, 해커] (0 = 끝까지 모름)
+  const rows=[['두 소수 p, q',`${p}, ${q}`,0,1,0],['(p − 1) × (q − 1)',ph,0,2,0],['k',k,3,2,3],['m',m,3,3,3],['원래 정보 n',n,4,6,0],['암호 α',a,5,5,5],['열쇠 r',r,0,6,0]];
+  const cell=(v,at)=>at&&at<=st?`<td class="k${at===st?' new':''}">${v}</td>`:`<td class="u">?</td>`;
+  $('kn11').innerHTML=`<thead><tr><th>정보</th><th class="u">사용자</th><th class="d">아마존</th><th class="a">해커</th></tr></thead><tbody>`+
+    rows.map(([nm,v,u,d,h])=>`<tr><td class="l">${nm}</td>${cell(v,u)}${cell(v,d)}${cell(v,h)}</tr>`).join('')+'</tbody>'}
+function magic(k,ph){for(let s=1;s<=k;s++)if((1+s*ph)%k===0)return{r:(1+s*ph)/k,s};return null}
+function draw11(){on11();const {p,q,m,ph,ks}=rb(),k=R11.k,n=R11.n,cop=gcdN(n,m)===1;
+  $('pre11k').innerHTML=ks.map(v=>`<button data-k="${v}" class="${v===k?'on':''}">k = ${v}</button>`).join('');
+  $('l11n').textContent='n = '+n;
+  const a=pmod(n,k,m),mg=magic(k,ph),r=mg.r,back=pmod(a,r,m);
+  $('calc11').innerHTML=`<div class="row wrap"><span class="lbl">공개 (자물쇠)</span>m = ${m}, k = ${k}</div><div class="row"><span class="lbl">아마존만 앎</span>p = ${p}, q = ${q}, r = ${r}</div><div class="row"><span class="lbl">사용자만 앎</span>n = ${n} &nbsp;→&nbsp; 보내는 암호 α = <span class="hi">${a}</span></div>`;
+  $('sd11').querySelectorAll('button').forEach(b=>{const s=+b.dataset.s;b.classList.toggle('on',s===R11.st);b.classList.toggle('done',s<R11.st)});
+  document.querySelectorAll('#t-rsa .stp').forEach(el=>el.classList.toggle('on',+el.dataset.s===R11.st));
+  $('b11prev').disabled=R11.st===1;$('b11next').disabled=R11.st===6;$('sc11').textContent=R11.st+' / 6';
+  $('rs1').innerHTML=`<div class="row"><span class="lbl">고른 소수</span>p = ${p}, q = ${q} &nbsp;<span class="txt">아마존만 알아요</span></div>`;
+  $('rs2').innerHTML=`<div class="row"><span class="lbl">계산</span>(p − 1) × (q − 1) = ${p-1} × ${q-1} = <span class="hi">${ph}</span></div><div class="row wrap"><span class="lbl">고를 수 있는 k</span>${ks.join(', ')}${ks.length>=8?' ⋯':''} &nbsp;<span class="txt">${ph}과 공약수가 없는 수</span></div><div class="row"><span class="lbl">이번 k</span>k = ${k}, 최대공약수(${k}, ${ph}) = ${gcdN(k,ph)} <span class="okc">서로소</span></div>`;
+  $('rs3').innerHTML=`<div class="row"><span class="lbl">공개</span>m = ${p} × ${q} = <span class="hi">${m}</span>, k = <span class="hi">${k}</span></div><div class="row wrap"><span class="txt">${m<100?`${m}은 너무 작아서 ${p}와 ${q}${ro(q)} 바로 소인수분해돼요. 실제 RSA는 300자리쯤의 m을 써서 소인수분해가 사실상 불가능해요.`:`실제 RSA의 m은 300자리쯤이에요.`}</span></div>`;
+  $('rs4').innerHTML=`<div class="row"><span class="lbl">보낼 수</span>n = ${n} &nbsp;${n<m?'<span class="okc">m보다 작음</span>':''} &nbsp;${cop?`<span class="okc">${m}과 서로소</span>`:`<span class="warn">${m}과 서로소 아님, 다른 n을 고르세요</span>`}</div>`;
+  let chain='';if(k<=20){let v=1;const parts=[];for(let i=1;i<=k;i++){v=v*n%m;parts.push(`${n}<sup>${i}</sup> → ${v}`)}chain=`<div class="row wrap"><span class="lbl">한 번씩 곱하며</span>${parts.join(', &nbsp;')}</div>`}
+  const big=BigInt(n)**BigInt(k);
+  $('rs5').innerHTML=chain+`<div class="row wrap"><span class="lbl">한꺼번에</span>${n}<sup>${k}</sup> = ${bigS(big)}${big.toString().length<=30?` = ${a} + ${m} × ${bigS(big/BigInt(m))}`:''}</div><div class="row sep"><span class="lbl">암호</span>α = <span class="hi">${a}</span> &nbsp;<span class="txt">이 수를 인터넷으로 보내요</span></div>`;
+  let tb='';for(let s=1;s<=Math.min(mg.s,6);s++){const v=1+s*ph,ok=v%k===0;tb+=`<div class="row wrap"><span class="lbl">s = ${s}</span>1 + ${s} × ${ph} = ${v} &nbsp;→&nbsp; ${v} ÷ ${k} ${ok?`= <span class="hi">${v/k}</span> <span class="okc">나누어떨어짐</span>`:'나누어떨어지지 않음'}</div>`}
+  if(mg.s>6)tb+=`<div class="row"><span class="txt">⋯ s = ${mg.s}에서 처음 나누어떨어져요.</span></div>`;
+  $('rs6a').innerHTML=tb+`<div class="row sep wrap"><span class="lbl">마법의 수</span>r = ${r}, s = ${mg.s} &nbsp;→&nbsp; ${r} × ${k} = 1 + ${mg.s} × ${ph}</div>`;
+  const bigA=BigInt(a)**BigInt(r);
+  $('rs6b').innerHTML=`<div class="row wrap"><span class="lbl">복호화</span>α<sup>r</sup> = ${a}<sup>${r}</sup> ${bigA.toString().length<=30?`= ${bigS(bigA)} = ${back} + ${m} × ${bigS(bigA/BigInt(m))}`:`을 ${m}${ro(m)} 나눈 나머지 = ${back}`}</div>`+
+    (r>20?`<div class="row wrap"><span class="txt">r이 크면 컴퓨터는 ‘제곱한 나머지를 다시 제곱’하는 식으로 빠르게 계산해요(책 밖).</span></div>`:'');
+  const s=$('s11');if(back===n){s.className='status good';s.innerHTML=`암호 ${a}가 원래의 수 <b>${n}</b>으로 돌아왔어요.${m===15&&k===3&&n===7?' 책의 예: 7을 암호화하면 13, 13을 세제곱해서 15로 나누면 다시 7이에요(136쪽).':''}`}
+  else{s.className='status bad';s.innerHTML=`n = ${n}이 ${m}과 서로소가 아니에요. 4단계의 조건을 지켜야 해요.`}
+  draw11c();draw11w();drawAtk();drawKn()}
+let ATK=0;
+$('atk1').onclick=()=>{ATK=1;drawAtk()};$('atk2').onclick=()=>{ATK=2;drawAtk()};$('atk3').onclick=()=>{ATK=3;drawAtk()};
+function drawAtk(){const {p,q,m,ph}=rb(),k=R11.k,n=R11.n,a=pmod(n,k,m);
+  $('atk0').innerHTML=`<div class="row wrap"><span class="lbl">가진 것</span>m = ${m}, k = ${k}, α = <span class="hi">${a}</span></div><div class="row wrap"><span class="lbl">모르는 것</span><span class="txt">p, q, r, 그리고 원래의 수 n</span></div>`;
+  ['atk1','atk2','atk3'].forEach((id,i)=>$(id).style.borderColor=ATK===i+1?'#c23b3b':'');
+  const c=$('atkc'),st=$('atks');
+  if(!ATK){c.innerHTML=`<div class="row"><span class="txt">위 버튼을 하나 골라 보세요.</span></div>`;st.className='status';st.innerHTML='세 공격 중 어느 것이 통할까요? 먼저 짐작해 보세요.';return}
+  if(ATK===1){const rt=Math.pow(a,1/k),ri=Math.round(rt),hit=ri**k===a;
+    c.innerHTML=`<div class="row wrap"><span class="lbl">k제곱근</span>α<sup>${FR(1,k)}</sup> = ${a}<sup>${FR(1,k)}</sup> ≈ ${nf(rt,3)}</div><div class="row wrap"><span class="lbl">확인</span>${ri}<sup>${k}</sup> = ${ri**k} ${hit?'= α':'≠ '+a}</div>`;
+    if(hit&&ri===n){st.className='status bad';st.innerHTML=`통했어요! n<sup>${k}</sup> = ${n**k}이 m = ${m}보다 작아서 나머지를 취해도 그대로였기 때문이에요. 그래서 실제로는 n을 그대로 쓰지 않고 크게 섞어서 보내요(책 밖).`}
+    else{st.className='status good';st.innerHTML=`실패. α는 n<sup>${k}</sup> 자체가 아니라 그것을 ${m}${ro(m)} 나눈 <b>나머지</b>예요. ${m}에서 0으로 되돌아가니 크기 순서가 뒤죽박죽이 돼서, 좁혀 가며 근을 찾는 방법이 통하지 않아요(136쪽).`}}
+  else if(ATK===2){let t=0,found=0;for(let x=1;x<m;x++){t++;if(pmod(x,k,m)===a){found=x;break}}
+    c.innerHTML=`<div class="row wrap"><span class="lbl">대입</span>x = 1, 2, 3, ⋯에 대해 x<sup>${k}</sup>을 ${m}${ro(m)} 나눈 나머지가 ${a}인지 확인</div><div class="row wrap"><span class="lbl">결과</span>${t}번째 x = <span class="hi">${found}</span>에서 찾음</div>`;
+    st.className='status bad';st.innerHTML=`m = ${m}처럼 작으면 ${t}번이면 끝나요. 하지만 이 공격은 최대 m번이 필요해요. m이 300자리면 최대 10<sup>300</sup>번이라 불가능해요.`}
+  else{let t=0,f=0;for(let d=2;d*d<=m;d++){t++;if(m%d===0){f=d;break}}
+    const g=m/f,ph2=(f-1)*(g-1),mg=magic(k,ph2),back=pmod(a,mg.r,m);
+    c.innerHTML=`<div class="row wrap"><span class="lbl">쪼개기</span>2부터 나눠 보기 ${t}번 → m = ${f} × ${g}</div><div class="row wrap"><span class="lbl">길 찾기</span>(${f} − 1) × (${g} − 1) = ${ph2}</div><div class="row wrap"><span class="lbl">열쇠 만들기</span>r × ${k} = 1 + ${mg.s} × ${ph2} → r = <span class="hi">${mg.r}</span></div><div class="row wrap"><span class="lbl">열기</span>${a}<sup>${mg.r}</sup>을 ${m}${ro(m)} 나눈 나머지 = <span class="hi">${back}</span></div>`;
+    st.className='status bad';st.innerHTML=`m을 쪼개는 순간 해커도 설계자와 똑같은 열쇠 r = ${mg.r}을 만들어요. 이것이 RSA의 유일한 급소예요. 300자리 m이면 나눠 보기만 10<sup>150</sup>번이라 막혀요(5탭).`}}
+function draw11c(){const {ctx,W,H}=fit($('c11'),0.5,220),gap=18,pw=(W-gap)/2;
+  // 왼쪽: n^3
+  const L=36,R=pw-8,T=18,B=H-26,X=n=>L+(n-0.5)/14*(R-L),Y=v=>B-v/2800*(B-T);
+  line(ctx,L,T,L,B,'rgba(31,35,40,.3)');line(ctx,L,B,R,B,'rgba(31,35,40,.3)');
+  line(ctx,L,Y(343),R,Y(343),ON,1.2,[5,4]);txt(ctx,R,Y(343)-9,'343',ON,'600 11px Times New Roman','right');
+  for(let n=1;n<=14;n++){const v=n**3;dot(ctx,X(n),Y(v),n===7?5:3,n===7?POS:n===5||n===9?'#c9bfe9':'#bdb5a8');if(n%2===1||n===14)txt(ctx,X(n),B+12,String(n),MUT,'10px Times New Roman','center')}
+  txt(ctx,L+4,T-6,'n³',MUT,'italic 12px Times New Roman');
+  // 오른쪽: n^3 mod 15
+  const o=pw+gap,L2=o+30,R2=W-8,X2=n=>L2+(n-0.5)/14*(R2-L2),Y2=v=>B-v/14*(B-T);
+  line(ctx,L2,T,L2,B,'rgba(31,35,40,.3)');line(ctx,L2,B,R2,B,'rgba(31,35,40,.3)');
+  [0,7,14].forEach(v=>txt(ctx,L2-5,Y2(v),String(v),MUT,'10px Times New Roman','right'));
+  [1,2,4,7,8,11,13,14].forEach(n=>{const v=n**3%15;dot(ctx,X2(n),Y2(v),n===7?5:3.5,n===7?POS:'#8a8378');txt(ctx,X2(n),B+12,String(n),MUT,'10px Times New Roman','center');txt(ctx,X2(n),Y2(v)-10,String(v),n===7?POS:MUT,'10px Times New Roman','center')});
+  txt(ctx,L2+4,T-6,'n³을 15로 나눈 나머지',MUT,'11px Noto Sans KR')}
+function draw11w(){const el=$('calc11w');if(!el)return;const {m,ph}=rb(),k=R11.k;
+  if(m<100){el.innerHTML=`<div class="row wrap"><span class="txt">지금 m = ${m}은 글자 번호(최대 36)를 담기에 작거나 글자 번호와 공약수가 생길 수 있어요. 실험대에서 61 × 53을 고르세요.</span></div>`;return}
+  const w=($('in11w').value||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,12);const r=magic(k,ph).r;
+  if(!w){el.innerHTML=`<div class="row"><span class="txt">영어 대문자를 넣어 보세요.</span></div>`;return}
+  const codes=[...w].map(c=>c.charCodeAt(0)-54),enc=codes.map(c=>pmod(c,k,m)),dec=enc.map(a=>pmod(a,r,m));
+  el.innerHTML=`<div class="row wrap"><span class="lbl">글자 → 수</span>${[...w].map((c,i)=>`${c} ${codes[i]}`).join(', ')}</div><div class="row wrap"><span class="lbl">암호 (k = ${k})</span><span class="hi">${enc.join(', ')}</span></div><div class="row wrap"><span class="lbl">복호화 (r = ${r})</span>${dec.join(', ')} → <span class="okc">${dec.map(c=>String.fromCharCode(c+54)).join('')}</span></div>`}
+
+// ================= TAB 12 앞날 =================
+$('r12').oninput=draw12;
+function gnfs(N){const ln=N*Math.LN10;return 1.923*Math.cbrt(ln)*Math.pow(Math.log(ln),2/3)/Math.LN10}
+function draw12(){const N=+$('r12').value;$('l12').textContent=N+'자리';
+  const {ctx,W,H}=fit($('c12'),0.5,220),L=44,R=W-12,T=14,B=H-26,X=n=>L+(n-20)/600*(R-L),YM=120,Y=v=>B-Math.min(v,YM)/YM*(B-T);
+  line(ctx,L,T,L,B,'rgba(31,35,40,.3)');line(ctx,L,B,R,B,'rgba(31,35,40,.3)');
+  [0,40,80,120].forEach(v=>{txt(ctx,L-6,Y(v),'10'+supS(v),MUT,'11px Times New Roman','right');line(ctx,L,Y(v),R,Y(v),'rgba(31,35,40,.06)')});
+  const uni=Math.log10(4e33);line(ctx,L,Y(uni),R,Y(uni),NEG,1.2,[5,4]);txt(ctx,L+4,Y(uni)-8,'우주 나이 동안의 슈퍼컴퓨터 계산',NEG,'11px Noto Sans KR');
+  [[100,'100'],[300,'300'],[600,'600']].forEach(([n,s])=>txt(ctx,X(n),B+13,s+'자리',MUT,'11px Noto Sans KR','center'));
+  const cv=(f,col)=>{ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.beginPath();let st=false;for(let n=20;n<=620;n+=4){const v=f(n);if(v>YM){if(st)break;continue}st?ctx.lineTo(X(n),Y(v)):ctx.moveTo(X(n),Y(v));st=true}ctx.stroke()};
+  cv(n=>n/2,'#bdb5a8');cv(gnfs,ON);cv(n=>3*Math.log10(n),POS);
+  [[232,'2009'],[270,'2026']].forEach(([n,s])=>{const x=X(n),y=Y(gnfs(n));dot(ctx,x,y,4,'#fff',ON);txt(ctx,x,y-12,s,ON,'600 10px Times New Roman','center')});
+  line(ctx,X(N),T,X(N),B,INK,1,[3,3]);
+  const td=N/2,g=gnfs(N),sh=3*Math.log10(N),sec=v=>v-16;
+  const pw=v=>{const k=Math.floor(v),mm=10**(v-k);return mm<1.05?`10<sup>${k}</sup>`:`${nf(mm,1)} × 10<sup>${k}</sup>`};
+  const t=v=>{const s=sec(v);if(s<0)return '1초 미만';if(s<Math.log10(3600))return pw(s)+'초';const y=s-Math.log10(3.156e7);return y<0?pw(s)+'초':pw(y)+'년'};
+  $('calc12').innerHTML=`<div class="row"><span class="lbl">해독: 나눠 보기</span>약 ${pw(td)}번 &nbsp;→&nbsp; ${t(td)}</div><div class="row"><span class="lbl">해독: 최신 방법</span>약 ${pw(g)}번 &nbsp;→&nbsp; ${t(g)} &nbsp;<span class="txt">어림</span></div><div class="row"><span class="lbl">설계자</span>암호화·복호화 약 ${cm(N**3)}번 &nbsp;→&nbsp; 1초 미만 &nbsp;<span class="txt">곱셈과 나머지</span></div><div class="row sep"><span class="lbl">쇼어 (N<sup>3</sup>)</span>${cm(N**3)}번 &nbsp;→&nbsp; ${t(sh)}</div><div class="row"><span class="txt">시간은 1초에 10<sup>16</sup>번 계산하는 슈퍼컴퓨터 한 대 기준이에요.</span></div>`;
+  const s=$('s12');s.className=g>uni?'status good':'status';
+  s.innerHTML=N>=280?`${N}자리 m은 지금 가장 빠른 방법으로도 감당하기 어려워요. 하지만 쇼어의 방법이면 ${cm(N**3)}번, 순식간이에요. 그래서 큰 양자컴퓨터가 RSA의 가장 큰 위협이에요.`:`${N}자리 m은 지금 기술로 이미 인수분해할 수 있는 크기예요. 그래서 실제 RSA는 훨씬 큰 m을 써요.`}
+
+// ================= 탭 =================
+const DRAW={inf:()=>draw1(false),atom:draw2,sieve:()=>{draw3();draw3b()},pnt:draw4,trial:()=>{draw5();draw5b()},pascal:draw6,fermat:()=>{draw7();set7(T7b.s)},euler:()=>{draw8a();draw8b()},cycle:()=>{draw9();draw9n()},lock:()=>{},rsa:draw11,future:draw12,summary:()=>{}};
+let cur='inf';
+function show(t,scroll){
+  if(!DRAW[t])t='inf';cur=t;
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.id==='t-'+t));
+  document.querySelectorAll('#road button').forEach(b=>{const g={inf:['inf','atom','sieve','pnt'],trial:['trial','pascal','fermat'],euler:['euler','cycle','lock','rsa','future']}[b.dataset.go];b.classList.toggle('on',!!g&&g.includes(t))});
+  document.querySelectorAll('#tabbar button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);if(on&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'center'})});
+  if(location.hash!=='#'+t){try{history.replaceState(null,'','#'+t)}catch(_){}}
+  DRAW[t]();
+  if(scroll)window.scrollTo({top:0,behavior:RM?'auto':'smooth'});
+}
+$('tabbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t,false)});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go,true)));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>DRAW[cur](),80)});
+show(location.hash.slice(1)||'inf',false);
+}
+</script>
+</body>
+</html>

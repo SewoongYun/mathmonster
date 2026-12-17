@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기계의 눈, 만져보며 이해하기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 홉필드 망·역전파 자료와 같은 학습 노트 톤
+   IDEA: 책 옆에 펼쳐 두는 실험 노트
+   PICTURE: 탭마다 직접 움직이는 막대 자극과 세포
+   COLOUR/TYPE: 기존 자료와 동일 (보라 강조, Noto Sans/Serif KR)
+   LAYOUT: 720px 한 단, 상단 탭 */
+:root{--bg:#f7f4ee;--card:#fff;--ink:#1f2328;--muted:#5b6370;--line:#e4ded3;--on:#c4572b;--off:#2f5d9e;--pos:#6a4fb3;--neg:#c23b3b;--accent:#6a4fb3;--ok:#2f8f5b;--bad:#e07a1f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;line-height:1.75;font-size:16px;word-break:keep-all;overflow-x:clip}
+header{max-width:720px;margin:0 auto;padding:24px 16px 6px}
+.eyebrow{color:var(--accent);font-weight:700;font-size:.85rem}
+h1{font-family:'Noto Serif KR',serif;font-size:1.45rem;line-height:1.4;margin:.15em 0 .2em}
+.sub{color:var(--muted);font-size:.9rem;margin:0}
+.tabs{position:sticky;top:0;z-index:5;background:rgba(247,244,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:720px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.tabs .in::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border-radius:999px;padding:6px 13px;font-size:.88rem;background:#fff}
+.tabs button .n{color:var(--accent);font-weight:700;margin-right:4px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs button.on .n{color:#cdbcf5}
+main{max-width:720px;margin:0 auto;padding:6px 16px 80px}
+.tab{display:none}.tab.on{display:block}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;margin:14px 0}
+h2{font-family:'Noto Serif KR',serif;font-size:1.22rem;line-height:1.45;margin:0 0 .5em}
+h3{font-size:1.02rem;margin:1.4em 0 .3em;color:var(--accent)}
+p{margin:.55em 0}
+ul,ol{padding-left:1.2em;margin:.35em 0}
+canvas{width:100%;display:block;border-radius:12px;background:#fbfaf7;border:1px solid var(--line);touch-action:none;margin-top:10px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#f3efe7;color:var(--ink);padding:7px 12px;border-radius:10px;cursor:pointer;min-height:40px}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:flex;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:6px}
+.seg button{flex:1;border:0;border-radius:0;background:#f3efe7;font-size:.85rem;padding:8px 4px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:#fff}
+.seglabel{font-size:.85rem;color:var(--muted);margin:12px 0 0}
+.slider{margin:10px 0 2px}
+.slider label{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);gap:8px}
+.slider label b{color:var(--ink);font-weight:500;white-space:nowrap;font-family:'Times New Roman',serif;font-size:1.05rem}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.status{font-size:.93rem;padding:10px 12px;border-radius:10px;background:#f3efe7;margin-top:10px;line-height:1.7}
+.status.good{background:#e6f2ea;color:#1f5a38}
+.status.bad{background:#f8e5e3;color:#8e2a2a}
+.key{background:#f1ecfa;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0 4px}
+.note{background:#eef3f9;border-radius:10px;padding:8px 12px;font-size:.88rem;color:#2c4a6e;margin:10px 0}
+.m{font-family:'Times New Roman',Times,serif;font-style:italic;white-space:nowrap;font-size:1.06em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.9em;font-style:normal}
+.frac>span:first-child{border-bottom:1.3px solid currentColor;padding:0 .25em}
+.eq{display:block;text-align:center;margin:.7em 0;font-family:'Times New Roman',Times,serif;font-size:1.15rem;overflow-x:auto;padding:2px 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.83rem;color:var(--muted);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:18px;height:3px;border-radius:2px}
+.dotk{display:inline-block;width:12px;height:12px;border-radius:50%}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fdfcf9}
+summary{cursor:pointer;font-weight:500;font-size:.95rem}
+details.think{border-color:#efd8ad;background:#fff8ea}
+details.think summary{color:#8a5a12}
+details.think summary b{color:#b5731b;margin-right:4px}
+.small{font-size:.86rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:6px 6px;text-align:center}
+th{background:#f3efe7;font-weight:500}
+td.l{text-align:left}
+.navrow{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
+.navrow button{background:#fff}
+.flow{display:flex;flex-direction:column;gap:6px;margin:.6em 0}
+.flow div{background:#f3efe7;border-radius:10px;padding:8px 12px;font-size:.93rem}
+.flow div b{color:var(--accent)}
+.chain{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:.8em 0}
+.chain .node{background:#fff;border:1.5px solid var(--accent);border-radius:12px;padding:8px 12px;font-size:.92rem}
+.chain .node b{color:var(--accent)}
+.chain .arr{text-align:center;color:var(--muted);font-size:.82rem;padding:3px 0;line-height:1.4}
+.calc{background:#fbfaf7;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-family:'Times New Roman',Times,serif;font-size:1.02rem;line-height:2.1;overflow-x:auto}
+.calc .row{white-space:nowrap}
+.calc .row.sep{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.calc .lbl{display:inline-block;min-width:5.6em;color:var(--muted);font-family:'Noto Sans KR',sans-serif;font-size:.8rem}
+.calc .hi{color:var(--accent);font-weight:700}
+.calc .warn{color:var(--neg);font-weight:700}
+.calc .okc{color:var(--ok);font-weight:700}
+.calc .bk{color:var(--on);font-weight:700}
+.calc .txt{font-family:'Noto Sans KR',sans-serif;font-size:.86rem;white-space:normal}
+.timeline{border-left:3px solid #ddd2f3;margin:10px 0 4px 6px;padding-left:14px}
+.timeline div{margin:8px 0;font-size:.93rem}
+.timeline b{color:var(--accent)}
+.story{background:#fbfaf7;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:.93rem;margin:10px 0}
+.story b{color:var(--on)}
+.cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.cells div{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font-size:.86rem;background:#fff;line-height:1.5}
+.cells div b{display:block;font-size:1rem}
+.cells div.fire{border-color:var(--ok);background:#e6f2ea}
+.cells div.fire b{color:var(--ok)}
+@media(max-width:520px){.cells{grid-template-columns:1fr}}
+.ctab td{font-family:'Times New Roman',serif;font-size:1rem}
+.chip{display:inline-block;width:16px;height:16px;border-radius:50%;border:1.5px solid #bdb5a8;vertical-align:middle}
+.chip.on{background:var(--ok);border-color:var(--ok)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{font-size:.85rem;padding:6px 10px;min-height:38px;background:#fff}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">기계의 눈 · 356–361쪽</div>
+  <h1>기계의 눈, 만져보며 이해하기</h1>
+  <p class="sub">수용 영역 → 단순 세포(모두 켜져야) → 복합 세포(하나만 켜져도) → 초복합 세포 → 계층 실험실</p>
+</header>
+
+<nav class="tabs"><div class="in" id="tabbar">
+  <button data-t="rf"><span class="n">1</span>수용 영역</button>
+  <button data-t="simple"><span class="n">2</span>단순 세포</button>
+  <button data-t="complex"><span class="n">3</span>복합 세포</button>
+  <button data-t="hyper"><span class="n">4</span>초복합 세포</button>
+  <button data-t="lab"><span class="n">5</span>계층 실험실</button>
+  <button data-t="summary"><span class="n">6</span>정리</button>
+</div></nav>
+
+<main>
+<!-- ============ TAB 1 ============ -->
+<div class="tab" id="t-rf">
+<section>
+  <h2>각 신경세포는 시야의 작은 조각만 본다</h2>
+  <div class="story">허블과 비셀이 고양이에게 검은 점 슬라이드를 보여 줘도 피질 신경세포는 잠잠했어요. 그런데 슬라이드를 <b>교체하는 순간</b> 딱딱 소리가 났죠. 신경세포를 깨운 건 검은 점이 아니라, 움직이던 슬라이드 <b>가장자리 윤곽선의 특정 방향</b>이었어요(356쪽).</div>
+  <p>책이 정의한 두 단어(357쪽).</p>
+  <table>
+    <thead><tr><th>용어</th><th>뜻</th><th>아래 그림에서</th></tr></thead>
+    <tbody>
+      <tr><td>시야</td><td class="l">눈의 초점이 맞은 순간, 눈이 민감하게 반응하는 구역 전체</td><td>네모 화면 전체</td></tr>
+      <tr><td>수용 영역</td><td class="l">시야 가운데 <b>신경세포 하나</b>를 발화시키는 부분</td><td>작은 동그라미 하나</td></tr>
+      <tr><td>망막 신경절 세포 (RGC)</td><td class="l">수용 영역이 가장 작은 세포. 망막에서 입력을 받는 첫째 층</td><td>동그라미 = RGC 한 개의 수용 영역</td></tr>
+    </tbody>
+  </table>
+  <p class="small">화면을 끌어 막대를 옮기고, 슬라이더로 돌리거나 늘여 보세요. 막대가 지나가는 동그라미의 RGC가 발화(주황)해요.</p>
+  <canvas id="c1"></canvas>
+  <div class="slider"><label><span>막대 기울기 (수직에서)</span><b id="l1a"></b></label><input type="range" id="r1a" min="-90" max="90" step="5" value="0"></div>
+  <div class="slider"><label><span>막대 길이</span><b id="l1l"></b></label><input type="range" id="r1l" min="0" max="8" step="0.1" value="4"></div>
+  <div class="controls">
+    <button id="b1v">수직 막대</button><button id="b1d">45° 막대</button><button id="b1p">점 자극</button>
+  </div>
+  <div class="status" id="s1"></div>
+  <div class="key"><b>핵심</b>: RGC 하나는 “내 동그라미 안에 뭔가 있다”만 알려요. 막대가 <b>어느 방향</b>인지는 RGC 하나로는 알 수 없어요. 방향은 여러 RGC의 <b>배열</b>을 봐야 드러나요. 그 일을 하는 게 다음 층의 단순 세포예요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>가운데 동그라미 하나만 지켜본다면, 수직 막대와 45° 막대를 구별할 수 있을까?</summary>
+    <p>없어요. ‘수직 막대’와 ‘45° 막대’를 눌러 보면 가운데 근처 RGC는 두 경우 모두 켜져요. 출력이 1이라는 사실만으로는 어떤 막대였는지 몰라요. 그런데 켜진 RGC들이 <b>세로로 늘어섰는지, 대각선으로 늘어섰는지</b>를 보면 구별돼요. 정보는 개별 세포가 아니라 <b>여러 세포의 조합</b>에 있어요.</p>
+  </details>
+</section>
+<div class="navrow"><span></span><button data-go="simple">다음: 단순 세포 →</button></div>
+</div>
+
+<!-- ============ TAB 2 ============ -->
+<div class="tab" id="t-simple">
+<section>
+  <h2>단순 세포 = 임계값 신경세포</h2>
+  <p>RGC 네 개의 수용 영역이 한 줄로 늘어서 있고, 넷 다 단순 세포 하나에 연결돼요. 책의 단순 세포는 <b>RGC 네 개가 모두 발화할 때에만</b> 발화해요(357–358쪽). 수식으로 쓰면 앞 장의 임계값 활성화 함수 그대로예요.</p>
+  <span class="eq">z = 1·x<sub>1</sub> + 1·x<sub>2</sub> + 1·x<sub>3</sub> + 1·x<sub>4</sub></span>
+  <span class="eq">z ≥ θ 이면 출력 1 (발화), &nbsp;z &lt; θ 이면 출력 0</span>
+  <p class="small">막대를 끌고 돌려 보세요. 임계값 <span class="m">θ</span>를 바꾸면 같은 세포가 전혀 다른 일을 해요.</p>
+  <p class="seglabel">단순 세포가 좋아하는 방향</p>
+  <div class="seg" id="pref2"><button data-v="0" class="on">수직 (357쪽)</button><button data-v="45">45° (358쪽)</button></div>
+  <p class="seglabel">임계값 θ</p>
+  <div class="seg" id="th2"><button data-v="0.5">0.5</button><button data-v="1.5">1.5</button><button data-v="2.5">2.5</button><button data-v="3.5" class="on">3.5 (책)</button></div>
+  <canvas id="c2"></canvas>
+  <div class="slider"><label><span>막대 기울기</span><b id="l2a"></b></label><input type="range" id="r2a" min="-90" max="90" step="1" value="0"></div>
+  <div class="slider"><label><span>막대 길이</span><b id="l2l"></b></label><input type="range" id="r2l" min="0" max="6" step="0.1" value="4"></div>
+  <canvas id="n2"></canvas>
+  <div class="calc" id="calc2"></div>
+  <div class="status" id="s2"></div>
+  <h3>방향 조율 곡선</h3>
+  <p class="small">막대를 단순 세포의 가운데에 두고 −90°부터 90°까지 돌릴 때 켜지는 RGC 수 <span class="m">z</span>예요. 점선이 <span class="m">θ</span>, 색칠한 구간에서 세포가 발화해요.</p>
+  <canvas id="tu2"></canvas>
+  <div class="key"><b>같은 세포, 다른 논리</b>: 가중치가 모두 1이고 입력이 4개일 때
+    <ul>
+      <li><span class="m">θ = 3.5</span>: 넷 <b>모두</b> 켜져야 발화 (AND, 만장일치 위원회)</li>
+      <li><span class="m">θ = 0.5</span>: <b>하나만</b> 켜져도 발화 (OR, 한 명만 신고해도 출동)</li>
+    </ul>
+    θ를 높일수록 까다로워지고, 까다로울수록 <b>방향을 정확히</b> 가려내요. 책이 “앞 장의 임계값 활성화 함수를 떠올리게 한다”고 한 부분이에요(358쪽).</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>θ = 3.5일 때, 막대를 몇 도까지 기울여도 발화할까?</summary>
+    <p>가장 바깥 RGC가 관건이에요. 그 중심은 가운데에서 1.5칸, 동그라미 반지름은 0.45칸. 막대가 <span class="m">Δ</span>만큼 기울면 바깥 중심과 막대 사이 거리는 <span class="m">1.5 sin Δ</span>예요.</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">① 조건</span>1.5 sin Δ &lt; 0.45</div>
+      <div class="row"><span class="lbl">② 정리</span>sin Δ &lt; <span class="F">0.45|1.5</span> = 0.3</div>
+      <div class="row"><span class="lbl">③ 각도</span>Δ &lt; sin<sup>−1</sup>0.3 ≈ <span class="hi">17.5°</span></div>
+    </div>
+    <p>안쪽 RGC(0.5칸)는 <span class="m">sin Δ &lt; 0.9</span>, 즉 약 64°까지 버텨요. 그래서 조율 곡선이 0°에서 4, 17.5°를 넘으면 2로 떨어지는 계단 모양이에요. <b>RGC를 멀리까지 늘어놓을수록</b> 허용 각도가 좁아져 방향을 더 날카롭게 가려내요.</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>점 네 개를 RGC 네 개에 하나씩 찍으면?</summary>
+    <p>발화해요. 이 세포가 아는 건 “네 동그라미가 모두 켜졌다”뿐이라, 이어진 막대와 띄엄띄엄 찍힌 점 네 개를 구별하지 못해요. 단순 세포 하나가 아는 것은 그만큼 단순해요. 이런 모호함을 줄이는 것도 위층의 몫이에요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="rf">← 이전</button><button data-go="complex">다음: 복합 세포 →</button></div>
+</div>
+
+<!-- ============ TAB 3 ============ -->
+<div class="tab" id="t-complex">
+<section>
+  <h2>복합 세포 = 하나만 켜져도 (위치 불변성)</h2>
+  <p>수직 윤곽선이 넓은 시야 <b>어디에 있든</b> 알려 주는 세포가 필요하다면? 시야 곳곳에 수직선 단순 세포를 깔고, 그중 <b>어느 것이든</b> 발화하면 따라 발화하는 세포를 두면 돼요. 이것이 <b>복합 세포</b>예요(358–359쪽).</p>
+  <span class="eq">z = s<sub>1</sub> + s<sub>2</sub> + s<sub>3</sub>, &nbsp;&nbsp; θ = 0.5</span>
+  <p class="small">막대를 끌어 시야 여기저기로 옮겨 보세요. 큰 네모가 복합 세포의 수용 영역이에요.</p>
+  <p class="seglabel">좋아하는 방향</p>
+  <div class="seg" id="pref3"><button data-v="0" class="on">수직</button><button data-v="30">30° (359쪽)</button></div>
+  <p class="seglabel">단순 세포 배치</p>
+  <div class="seg" id="dens3"><button data-v="3" class="on">3개 (책 그림)</button><button data-v="13">촘촘히 13개</button></div>
+  <p class="seglabel">결합 방식</p>
+  <div class="seg" id="mode3"><button data-v="or" class="on">하나만 켜져도 (책)</button><button data-v="and">모두 켜져야</button></div>
+  <canvas id="c3"></canvas>
+  <div class="slider"><label><span>막대 기울기</span><b id="l3a"></b></label><input type="range" id="r3a" min="-90" max="90" step="1" value="0"></div>
+  <div class="calc" id="calc3"></div>
+  <div class="status" id="s3"></div>
+  <h3>막대를 왼쪽에서 오른쪽으로 쓸어 보면</h3>
+  <p class="small">지금의 높이·기울기 그대로 막대를 가로로 옮길 때 각 세포가 발화하는 구간이에요. 세로 선이 지금 위치예요.</p>
+  <canvas id="sw3"></canvas>
+  <div class="key"><b>불변성</b>(invariance): 자극이 바뀌어도(여기서는 위치) 반응이 그대로인 성질. 복합 세포는 ‘어디에’를 버리고 ‘무엇이(수직선이)’만 남겨요. 그래서 책은 이 세포가 수직선의 위치에 대해 <b>불변</b>이라고 말해요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>3개 배치에서 막대를 쓸면 중간에 꺼지는 구간이 있어요. 어떻게 메울까?</summary>
+    <p>단순 세포 사이에 빈틈이 있어서예요. 각 단순 세포는 수직 막대가 자기 중심에서 0.45칸 이내일 때만 발화하니, 폭 0.9칸짜리 띠 세 개뿐이죠. ‘촘촘히 13개’로 바꾸면 0.5칸 간격이라 띠들이 겹쳐 빈틈이 사라져요.</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">빈틈 없는 조건</span>간격 &lt; 2 × 0.45 = 0.9</div>
+      <div class="row"><span class="lbl">폭 6칸을 덮으려면</span><span class="F">6|0.9</span> ≈ 6.7 → 단순 세포 7개 이상</div>
+    </div>
+    <p>위치 불변성은 공짜가 아니에요. <b>같은 모양의 단순 세포를 위치마다 하나씩</b> 복사해 두어야 얻을 수 있어요.</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>0과 1만 다룰 때 ‘하나만 켜져도’는 어떤 계산과 같을까?</summary>
+    <p><b>최댓값</b>이에요. <span class="m">max(s<sub>1</sub>, s<sub>2</sub>, s<sub>3</sub>)</span>는 하나라도 1이면 1, 모두 0이면 0. 오늘날 합성곱 신경망의 <b>최대 풀링</b>(max pooling)이 바로 이 복합 세포의 역할을 해요. 5탭에서 직접 확인해요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="simple">← 이전</button><button data-go="hyper">다음: 초복합 세포 →</button></div>
+</div>
+
+<!-- ============ TAB 4 ============ -->
+<div class="tab" id="t-hyper">
+<section>
+  <h2>초복합 세포 ① 방향을 버리기 (회전 불변성)</h2>
+  <p>이번에는 방향이 다른 복합 세포들(/, |, \)을 모아 <b>어느 것이든</b> 발화하면 따라 발화하는 세포를 만들어요. 초복합 세포는 수용 영역에 윤곽선이 있기만 하면 <b>방향과 무관하게</b> 발화해요(360쪽).</p>
+  <span class="eq">z = c<sub>/</sub> + c<sub>|</sub> + c<sub>\</sub>, &nbsp;&nbsp; θ = 0.5</span>
+  <p class="small">다이얼의 색 띠가 각 복합 세포가 받아들이는 방향 범위(±17.5°, 2탭에서 계산)예요. 막대를 돌려 보세요.</p>
+  <p class="seglabel">복합 세포 방향 개수</p>
+  <div class="seg" id="n4"><button data-v="3" class="on">3개 (책 그림)</button><button data-v="6">6개</button></div>
+  <canvas id="c4"></canvas>
+  <div class="slider"><label><span>막대 기울기</span><b id="l4a"></b></label><input type="range" id="r4a" min="-90" max="90" step="1" value="20"></div>
+  <div class="controls"><button class="primary" id="b4spin">▶ 한 바퀴 돌려 보기</button></div>
+  <div class="calc" id="calc4"></div>
+  <div class="status" id="s4"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>모든 방향(180°)을 빈틈없이 덮으려면 복합 세포가 최소 몇 개 필요할까?</summary>
+    <p>세포 하나가 ±17.5°, 즉 폭 35°를 덮어요. 선은 180° 돌리면 제자리라 덮을 범위는 180°.</p>
+    <div class="calc">
+      <div class="row"><span class="lbl">① 나눗셈</span><span class="F">180°|35°</span> ≈ 5.14</div>
+      <div class="row"><span class="lbl">② 올림</span>최소 <span class="hi">6개</span> (30° 간격이면 각자 ±15°만 맡으면 됨)</div>
+    </div>
+    <p>‘6개’로 바꾸고 한 바퀴 돌려 보세요. 책 그림의 3개(45° 간격)로는 20°, 70° 같은 방향을 놓쳐요.</p>
+  </details>
+</section>
+
+<section>
+  <h2>초복합 세포 ② 특정 길이에 반응하기</h2>
+  <p>초복합 세포는 <b>특정 길이</b>의 윤곽선에 최대로 발화한다고 알려져 있어요(360–361쪽). 책은 방법을 말하지 않는데, 흔한 설명은 <b>억제</b>예요. 양 끝 RGC의 가중치를 <b>음수</b>로 두면, 막대가 너무 길어 끝까지 닿을 때 오히려 꺼져요.</p>
+  <span class="eq">z = −2x<sub>1</sub> + x<sub>2</sub> + x<sub>3</sub> + x<sub>4</sub> + x<sub>5</sub> − 2x<sub>6</sub>, &nbsp;&nbsp; θ = 3.5</span>
+  <div class="two-wrap"><canvas id="c4b"></canvas></div>
+  <div class="slider"><label><span>막대 길이</span><b id="l4l"></b></label><input type="range" id="r4l" min="0" max="6.5" step="0.1" value="1"></div>
+  <canvas id="tu4b"></canvas>
+  <div class="calc" id="calc4b"></div>
+  <div class="status" id="s4b"></div>
+  <p class="note">음의 가중치 모형은 이 장의 내용을 수식으로 보여 주려고 덧붙인 설명이에요. 실제 ‘끝 멈춤(end-stopping)’ 세포는 더 복잡해요.</p>
+</section>
+
+<section>
+  <h2>초복합 세포 ③ 갈매기꼴, 그리고 할머니 세포</h2>
+  <p>초복합 세포를 결합하면 <b>갈매기꼴(V자 꼴)</b>을 탐지할 수 있어요(361쪽). 여기서는 ‘하나만 켜져도’가 아니라 ‘<b>둘 다</b> 켜져야’로 묶어요. 왼쪽 팔(\)을 보는 세포 <b>그리고</b> 오른쪽 팔(/)을 보는 세포.</p>
+  <div class="flow">
+    <div><b>모두 켜져야 (AND)</b> → 조건을 더해 <b>더 복잡한 모양</b>을 가려냄 (선택성 ↑)</div>
+    <div><b>하나만 켜져도 (OR)</b> → 차이를 지워 <b>위치·방향을 무시</b> (불변성 ↑)</div>
+  </div>
+  <p>이 두 연산을 번갈아 쌓으면 세모나 네모를 탐지하는 세포, 다시 그 위에 위치·회전·크기·조명에 불변인 세포를 상상할 수 있어요. 끝까지 올라가면 그 유명한 <b>할머니 세포</b>, 할머니를 보면 발화하는 세포가 나와요. 다만 책은 이것이 신경과학의 <b>속설</b>이고, 실제 뇌 회로는 훨씬 뒤죽박죽이라고 덧붙여요(361쪽).</p>
+  <p class="small">V자 탐지는 5탭 실험실에서 직접 그려서 확인해요.</p>
+</section>
+<div class="navrow"><button data-go="complex">← 이전</button><button data-go="lab">다음: 계층 실험실 →</button></div>
+</div>
+
+<!-- ============ TAB 5 ============ -->
+<div class="tab" id="t-lab">
+<section>
+  <h2>12×12 시야에 직접 그려 보기</h2>
+  <p>칸 하나 = RGC 하나. 화면을 눌러 그리거나 지우고, 위층 세포들이 무엇을 보는지 확인해요.</p>
+  <div class="flow">
+    <div><b>1층 RGC</b>: 칸이 칠해졌으면 1</div>
+    <div><b>2층 단순 세포</b>: 방향 4개(| — / \) × 위치 100곳. 연속한 세 칸이 <b>모두</b> 1이면 발화 (θ = 2.5)</div>
+    <div><b>3층 복합 세포</b>: 같은 방향 단순 세포 중 <b>하나라도</b> 발화하면 발화 (영역별)</div>
+    <div><b>4층 초복합·갈매기꼴 세포</b>: 복합 세포를 다시 OR 또는 AND로 결합</div>
+  </div>
+  <div class="presets" id="pre5"></div>
+  <canvas id="c5"></canvas>
+  <h3>2층: 단순 세포 지도</h3>
+  <p class="small">방향마다 10×10개의 단순 세포. 칠해진 칸이 발화한 세포의 위치예요.</p>
+  <canvas id="m5"></canvas>
+  <h3>3층: 복합 세포</h3>
+  <p class="seglabel">복합 세포 하나가 맡는 영역</p>
+  <div class="seg" id="pool5"><button data-v="all" class="on">시야 전체</button><button data-v="quad">4등분</button></div>
+  <table class="ctab" id="tab5"></table>
+  <h3>4층</h3>
+  <div class="cells" id="cells5"></div>
+  <div class="calc" id="calc5"></div>
+  <div class="status" id="s5"></div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>‘시야 전체’에서 X와 V를 그려 보세요. 4층은 둘을 구별할까?</summary>
+    <p>못 해요. X에도 V에도 \와 /가 <b>어딘가에</b> 있으니 복합 세포 출력이 똑같아요. 위치를 완전히 버린 대가예요. ‘4등분’으로 바꾸면 V는 ‘왼쪽 아래 \, 오른쪽 아래 /’이고 X는 ‘왼쪽 위·오른쪽 아래 \, 오른쪽 위·왼쪽 아래 /’라서 구별돼요.</p>
+    <p><b>불변성과 정보는 맞바꿈</b>이에요. 한꺼번에 위치를 다 버리면 모양의 배치가 사라져요. 그래서 합성곱 신경망은 풀링을 <b>작은 영역씩 조금씩</b>, 여러 층에 걸쳐 해요.</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>2층의 단순 세포 400개는 가중치를 각자 따로 가져야 할까?</summary>
+    <p>아니요. 같은 방향의 단순 세포 100개는 위치만 다를 뿐 <b>똑같은 가중치</b>(세 칸에 1, θ = 2.5)를 써요. 작은 틀 하나를 시야 위로 미끄러뜨리며 같은 계산을 반복하는 셈이고, 이것이 <b>합성곱</b>이에요. 400개 세포에 필요한 설계도는 방향별 틀 4개뿐이에요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="hyper">← 이전</button><button data-go="summary">다음: 정리 →</button></div>
+</div>
+
+<!-- ============ TAB 6 ============ -->
+<div class="tab" id="t-summary">
+<section>
+  <h2>개념이 이어지는 길</h2>
+  <div class="chain">
+    <div class="node"><b>RGC</b> · 수용 영역이 가장 작은 세포<br><span class="small">“내 작은 조각에 뭔가 있다” (방향을 모름)</span></div>
+    <div class="arr">↓ 한 줄로 늘어선 RGC 넷이 <b>모두</b> 켜지면 (θ = 3.5)</div>
+    <div class="node"><b>단순 세포</b> · 특정 위치, 특정 방향의 윤곽선<br><span class="small">임계값 신경세포 = 퍼셉트론과 같은 계산</span></div>
+    <div class="arr">↓ 같은 방향 단순 세포 중 <b>하나만</b> 켜져도 (θ = 0.5)</div>
+    <div class="node"><b>복합 세포</b> · 특정 방향, 위치는 상관없음<br><span class="small">위치 불변성 = 최대 풀링</span></div>
+    <div class="arr">↓ 방향이 다른 복합 세포 중 <b>하나만</b> 켜져도</div>
+    <div class="node"><b>초복합 세포</b> · 방향도 상관없음, 특정 길이<br><span class="small">회전 불변성, 억제(음의 가중치)로 길이 조율</span></div>
+    <div class="arr">↓ AND와 OR를 번갈아 쌓으면</div>
+    <div class="node"><b>갈매기꼴 → 모양 → … → ‘할머니 세포’</b><br><span class="small">점점 복잡한 모양에 선택적이고, 점점 많은 변화에 불변</span></div>
+  </div>
+  <h3>한 줄씩 정리</h3>
+  <div class="flow">
+    <div><b>1.</b> 시각 정보는 계층으로 처리된다. 위층으로 갈수록 수용 영역이 넓어진다.</div>
+    <div><b>2.</b> 단순 세포 = 가중합 + 임계값. θ를 입력 수에 가깝게 두면 ‘모두’, 낮게 두면 ‘하나라도’.</div>
+    <div><b>3.</b> ‘모두’(AND)는 조건을 쌓아 <b>선택성</b>을, ‘하나라도’(OR, 최댓값)는 차이를 지워 <b>불변성</b>을 만든다.</div>
+    <div><b>4.</b> 위치 불변성은 같은 탐지기를 위치마다 복사해서 얻는다. 같은 가중치를 미끄러뜨리는 것 = 합성곱.</div>
+    <div><b>5.</b> 불변성은 정보를 버리는 일이다. 한 번에 다 버리면 X와 V도 같아 보인다.</div>
+    <div><b>6.</b> 실제 뇌는 이 이야기보다 훨씬 복잡하지만, 이 ‘딱 떨어지는 이야기’가 최초의 인공 시각 신경망을 낳았다(361쪽).</div>
+  </div>
+  <h3>시각 피질과 인공 신경망</h3>
+  <table>
+    <thead><tr><th>허블·비셀의 이야기</th><th>합성곱 신경망에서</th></tr></thead>
+    <tbody>
+      <tr><td>RGC (작은 수용 영역)</td><td>입력 픽셀</td></tr>
+      <tr><td>단순 세포 (방향 탐지)</td><td>합성곱 필터 + 활성화 함수</td></tr>
+      <tr><td>위치마다 같은 단순 세포</td><td>가중치 공유</td></tr>
+      <tr><td>복합 세포 (하나라도)</td><td>최대 풀링</td></tr>
+      <tr><td>위로 갈수록 넓은 수용 영역</td><td>층을 쌓을수록 넓은 영역을 봄</td></tr>
+    </tbody>
+  </table>
+  <h3>앞에서 배운 것과의 연결</h3>
+  <table>
+    <thead><tr><th></th><th>이 장의 세포</th><th>앞 장들</th></tr></thead>
+    <tbody>
+      <tr><td>계산</td><td>가중합 ≥ θ → 1</td><td>퍼셉트론의 계단 함수</td></tr>
+      <tr><td>가중치는 누가?</td><td>사람이 설계 (1, −2 …)</td><td>역전파가 데이터로 학습</td></tr>
+      <tr><td>층을 쌓는 이유</td><td>단순한 모양 → 복잡한 모양</td><td>XOR: 은닉층이 공간을 바꿈</td></tr>
+    </tbody>
+  </table>
+  <h3>이 장의 이야기</h3>
+  <div class="timeline">
+    <div><b>1959</b> · 허블과 비셀, 슬라이드 가장자리에 반응하는 고양이 시각 피질 신경세포 발견.</div>
+    <div><b>1960년대</b> · 단순 세포, 복합 세포, 초복합 세포로 이어지는 계층 구조를 제안.</div>
+    <div><b>1981</b> · 시각 체계 연구로 노벨 생리의학상.</div>
+    <div><b>1980</b> · 후쿠시마 구니히코의 네오코그니트론. 이 계층 이야기를 본뜬 인공 시각 신경망.</div>
+    <div><b>1989</b> · 얀 르쿤, 역전파로 학습하는 합성곱 신경망으로 손글씨 숫자 인식.</div>
+  </div>
+  <h3>생각해 볼 질문</h3>
+  <details class="think"><summary><b>Q1</b>할머니 세포가 정말 있다면 무엇이 곤란할까?</summary>
+    <p>세상의 모든 사물·사람마다 세포 하나가 필요해요. 그 세포 하나가 죽으면 할머니를 못 알아보고, 처음 보는 대상을 위한 세포는 미리 마련할 수도 없어요. 그래서 대상은 여러 세포의 <b>활성 패턴</b>으로 표현된다는 생각(분산 표현)이 더 널리 받아들여져요. 1탭에서 RGC 하나가 아니라 여러 RGC의 배열이 방향을 담았던 것과 같은 이치예요.</p>
+  </details>
+  <details class="think"><summary><b>Q2</b>시야가 100×100이고 방향을 12개로 나눈다면 단순 세포는 몇 개?</summary>
+    <div class="calc">
+      <div class="row"><span class="lbl">위치</span>100 × 100 = 10,000</div>
+      <div class="row"><span class="lbl">× 방향</span>10,000 × 12 = <span class="hi">120,000개</span></div>
+      <div class="row"><span class="lbl">서로 다른 설계도</span>방향별 1개 → <span class="okc">12개</span></div>
+    </div>
+    <p>세포는 많아도 가중치 공유 덕분에 정해야 할 가중치는 아주 적어요.</p>
+  </details>
+  <details class="think"><summary><b>Q3</b>이 장에서는 가중치를 사람이 정했어요. 학습으로 찾게 하려면?</summary>
+    <p>임계값 계단 함수는 미분이 안 되니 시그모이드처럼 매끄러운 활성화 함수로 바꾸고, ‘모두/하나라도’ 대신 가중치를 매개변수로 두고 손실을 정의한 뒤 역전파로 기울기를 구하면 돼요. 그러면 방향 탐지기 같은 필터가 데이터에서 저절로 생겨나요. 실제로 학습된 합성곱 신경망의 첫 층 필터는 방향별 윤곽선 탐지기와 아주 닮았어요.</p>
+  </details>
+  <details class="think"><summary><b>Q4</b>고등학교 수학과 어디서 만날까?</summary>
+    <p>집합의 연산(AND = 교집합, OR = 합집합), 명제의 ‘그리고/또는’, 삼각비(허용 각도 sin Δ &lt; 0.3), 최댓값 함수, 경우의 수(세포 개수 세기). 2탭의 ‘같은 식에서 θ만 바꾸면 AND가 OR로’는 부등식의 영역 문제로도 바꿔 낼 수 있어요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="lab">← 이전</button><span></span></div>
+</div>
+</main>
+
+<script>
+(function(){
+document.querySelectorAll('.F').forEach(el=>{ const [a,b]=el.innerHTML.split('|'); el.className='frac'; el.innerHTML=`<span>${a}</span><span>${b}</span>`; });
+const DPR=Math.min(window.devicePixelRatio||1,2), PAD=14;
+const $=id=>document.getElementById(id);
+const ON='#c4572b', OFF='#2f5d9e', POS='#6a4fb3', NEG='#c23b3b', INK='#1f2328', OK='#2f8f5b', MUT='#5b6370', FAINT='#d7d0c4';
+function fit(cv,ratio){ const w=cv.clientWidth||600, h=Math.round(w*ratio); cv.style.height=h+'px'; cv.width=Math.round(w*DPR); cv.height=Math.round(h*DPR); const ctx=cv.getContext('2d'); ctx.setTransform(DPR,0,0,DPR,0,0); return {ctx,W:w,H:h}; }
+const f=(v,d=2)=>{ if(!isFinite(v)) return '∞'; if(Math.abs(v)<0.5*Math.pow(10,-d)) v=0; return v.toFixed(d).replace('-','−'); };
+const deg=a=>(a>0?'':a<0?'−':'')+Math.abs(Math.round(a))+'°';
+function dot(ctx,x,y,r,col){ ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.fill(); }
+function ring(ctx,x,y,r,col,w){ ctx.strokeStyle=col; ctx.lineWidth=w||2; ctx.beginPath(); ctx.arc(x,y,r,0,7); ctx.stroke(); }
+function arrow(ctx,x1,y1,x2,y2,col,w){ ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=w||2.4; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); const a=Math.atan2(y2-y1,x2-x1), h=9; ctx.beginPath(); ctx.moveTo(x2,y2); ctx.lineTo(x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45)); ctx.lineTo(x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45)); ctx.closePath(); ctx.fill(); }
+function label(ctx,x,y,s,col,font,bg){ ctx.font=font||'600 12px Noto Sans KR'; const tw=ctx.measureText(s).width; ctx.fillStyle=bg||'rgba(255,255,255,.92)'; ctx.fillRect(x-tw/2-4,y-9,tw+8,18); ctx.fillStyle=col; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(s,x,y); ctx.textAlign='left'; ctx.textBaseline='alphabetic'; }
+function txt(ctx,x,y,s,col,font,align){ ctx.font=font||'12px Noto Sans KR'; ctx.fillStyle=col; ctx.textAlign=align||'left'; ctx.textBaseline='middle'; ctx.fillText(s,x,y); ctx.textAlign='left'; ctx.textBaseline='alphabetic'; }
+function segBind(id,fn){ $(id).addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b||!$(id).contains(b)) return; $(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); fn(b.dataset.v); }); }
+
+// ---------- 기하: 막대와 수용 영역 ----------
+const R=0.45;
+function bar(cx,cy,ang,len){ const t=ang*Math.PI/180, dx=Math.sin(t)*len/2, dy=Math.cos(t)*len/2; return [cx-dx,cy-dy,cx+dx,cy+dy]; }
+function dps(px,py,s){ const [ax,ay,bx,by]=s, vx=bx-ax, vy=by-ay, L2=vx*vx+vy*vy; let t=L2?((px-ax)*vx+(py-ay)*vy)/L2:0; t=Math.max(0,Math.min(1,t)); return Math.hypot(px-ax-t*vx,py-ay-t*vy); }
+const hit=(p,s)=>dps(p[0],p[1],s)<R?1:0;
+function line4(cx,cy,ang,offs){ const t=ang*Math.PI/180; return offs.map(k=>[cx+Math.sin(t)*k,cy+Math.cos(t)*k]); }
+const OFF4=[1.5,0.5,-0.5,-1.5];
+function view(cv,xr,yr){ const {ctx,W,H}=fit(cv,(yr[1]-yr[0])/(xr[1]-xr[0])), s=W/(xr[1]-xr[0]);
+  const V={ctx,W,H,s,x:u=>(u-xr[0])*s,y:v=>(yr[1]-v)*s,ix:px=>xr[0]+px/s,iy:py=>yr[1]-py/s}; cv._v=V; return V; }
+function drawBar(V,sg,col){ const c=V.ctx; c.strokeStyle=col||INK; c.lineCap='round'; c.lineWidth=Math.max(5,V.s*0.16); c.beginPath(); c.moveTo(V.x(sg[0]),V.y(sg[1])); c.lineTo(V.x(sg[2])+0.01,V.y(sg[3])); c.stroke(); c.lineCap='butt'; }
+function drawRGC(V,p,on,col,faint){ const r=R*V.s; if(on){ dot(V.ctx,V.x(p[0]),V.y(p[1]),r,'rgba(196,87,43,.85)'); } else { dot(V.ctx,V.x(p[0]),V.y(p[1]),r,'#fff'); } ring(V.ctx,V.x(p[0]),V.y(p[1]),r,on?ON:(faint?'#e3ddd2':(col||'#a9a196')),on?2:1.3); }
+function dashLine(V,p,q,col){ const c=V.ctx; c.strokeStyle=col; c.lineWidth=1.3; c.setLineDash([4,4]); c.beginPath(); c.moveTo(V.x(p[0]),V.y(p[1])); c.lineTo(V.x(q[0]),V.y(q[1])); c.stroke(); c.setLineDash([]); }
+function dragBind(cv,onPt){ let down=false; const go=e=>{ const V=cv._v; if(!V) return; const r=cv.getBoundingClientRect(); onPt(V.ix(e.clientX-r.left),V.iy(e.clientY-r.top)); };
+  cv.addEventListener('pointerdown',e=>{ down=true; try{cv.setPointerCapture(e.pointerId);}catch(_){ } go(e); });
+  cv.addEventListener('pointermove',e=>{ if(down) go(e); });
+  ['pointerup','pointercancel'].forEach(k=>cv.addEventListener(k,()=>down=false)); }
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+// 세포 연결 그림
+function diagram(cv,ins,fire,info){
+  const n=ins.length, {ctx,W,H}=fit(cv,Math.min(0.62,Math.max(0.34,0.085*n+0.1)));
+  const x0=Math.max(40,W*0.13), x1=W*0.6, x2=W*0.92, cy=H/2, gap=(H-20)/n, r=Math.min(13,gap*0.36), RR=Math.min(30,H*0.2);
+  ins.forEach((p,i)=>{ const y=10+gap*(i+0.5), col=p.w<0?NEG:(p.col||ON);
+    ctx.strokeStyle=p.on?col:FAINT; ctx.lineWidth=p.on?2.6:1.4; ctx.beginPath(); ctx.moveTo(x0+r,y); ctx.lineTo(x1-RR,cy); ctx.stroke();
+    if(p.w!=null){ const t=0.45; label(ctx,x0+r+(x1-RR-x0-r)*t,y+(cy-y)*t,(p.w<0?'−':'')+Math.abs(p.w),p.w<0?NEG:MUT,'600 12px Times New Roman','rgba(251,250,247,.95)'); }
+    dot(ctx,x0,y,r,p.on?col:'#fff'); ring(ctx,x0,y,r,p.on?col:'#bdb5a8',1.6);
+    txt(ctx,x0-r-5,y,p.l,INK,'italic 13px Times New Roman','right'); });
+  dot(ctx,x1,cy,RR,fire?info.col:'#fff'); ring(ctx,x1,cy,RR,info.col,2.2);
+  txt(ctx,x1,cy-5,'z = '+info.z,fire?'#fff':INK,'italic 13px Times New Roman','center');
+  txt(ctx,x1,cy+11,'θ = '+info.th,fire?'#fff':MUT,'italic 11px Times New Roman','center');
+  txt(ctx,x1,Math.max(10,cy-RR-11),info.name,info.col,'600 12px Noto Sans KR','center');
+  arrow(ctx,x1+RR,cy,x2,cy,fire?info.col:FAINT,2.4);
+  txt(ctx,(x1+RR+x2)/2,cy+15,fire?'발화':'잠잠',fire?info.col:MUT,'600 12px Noto Sans KR','center');
+}
+
+// ================= TAB 1 =================
+const T1={x:5,y:4,ang:0,len:4};
+const G1=[]; for(let j=0;j<8;j++) for(let i=0;i<10;i++) G1.push([0.5+i,0.5+j]);
+function drawT1(){
+  $('r1a').value=T1.ang; $('r1l').value=T1.len; $('l1a').textContent=deg(T1.ang); $('l1l').textContent=f(T1.len,1)+'칸';
+  const V=view($('c1'),[0,10],[0,8]), sg=bar(T1.x,T1.y,T1.ang,T1.len);
+  let n=0; G1.forEach(p=>{ const h=hit(p,sg); n+=h; drawRGC(V,p,h); });
+  drawBar(V,sg,'rgba(31,35,40,.82)');
+  txt(V.ctx,V.W-8,V.H-10,'시야',MUT,'600 12px Noto Sans KR','right');
+  const st=$('s1');
+  st.innerHTML = T1.len<0.2 ? `<b>점 자극</b>: RGC ${n}개만 발화. 수용 영역이 작은 RGC는 이런 작은 점에도 반응해요.`
+    : `RGC 80개 중 <b>${n}개</b> 발화. 켜진 동그라미들이 ${Math.abs(T1.ang)<8?'<b>세로로</b>':Math.abs(Math.abs(T1.ang)-90)<8?'<b>가로로</b>':'<b>비스듬히</b>'} 늘어서 있어요. 이 ‘늘어선 모양’을 읽는 것이 다음 층의 일이에요.`;
+}
+$('r1a').oninput=function(){ T1.ang=+this.value; drawT1(); };
+$('r1l').oninput=function(){ T1.len=+this.value; drawT1(); };
+$('b1v').onclick=()=>{ Object.assign(T1,{ang:0,len:4}); drawT1(); };
+$('b1d').onclick=()=>{ Object.assign(T1,{ang:45,len:4}); drawT1(); };
+$('b1p').onclick=()=>{ Object.assign(T1,{len:0}); drawT1(); };
+dragBind($('c1'),(u,v)=>{ T1.x=clamp(u,0,10); T1.y=clamp(v,0,8); drawT1(); });
+
+// ================= TAB 2 =================
+const T2={x:0,y:0,ang:0,len:4,pref:0,th:3.5};
+function zSimple(cx,cy,pref,sg){ return line4(cx,cy,pref,OFF4).map(p=>hit(p,sg)); }
+function drawT2(){
+  $('r2a').value=T2.ang; $('r2l').value=T2.len; $('l2a').textContent=deg(T2.ang); $('l2l').textContent=f(T2.len,1)+'칸';
+  const V=view($('c2'),[-3,3],[-2.6,2.6]), sg=bar(T2.x,T2.y,T2.ang,T2.len), P=line4(0,0,T2.pref,OFF4);
+  dashLine(V,line4(0,0,T2.pref,[-2.6])[0],line4(0,0,T2.pref,[2.6])[0],'rgba(106,79,179,.35)');
+  const xs=P.map(p=>hit(p,sg)); P.forEach((p,i)=>{ drawRGC(V,p,xs[i]); });
+  drawBar(V,sg,'rgba(31,35,40,.82)');
+  P.forEach((p,i)=>txt(V.ctx,V.x(p[0])+R*V.s+5,V.y(p[1]),'x'+'₁₂₃₄'[i],MUT,'italic 12px Times New Roman'));
+  const z=xs.reduce((a,b)=>a+b,0), fire=z>=T2.th;
+  diagram($('n2'),xs.map((v,i)=>({l:'x'+'₁₂₃₄'[i],on:v,w:1})),fire,{z,th:T2.th,col:POS,name:'단순 세포'});
+  $('calc2').innerHTML=
+    `<div class="row"><span class="lbl">① 입력</span>${xs.map((v,i)=>'x'+'₁₂₃₄'[i]+' = '+v).join(', &nbsp;')}</div>`+
+    `<div class="row"><span class="lbl">② 가중합</span>z = 1·x₁ + 1·x₂ + 1·x₃ + 1·x₄ = ${xs.join(' + ')} = <span class="hi">${z}</span></div>`+
+    `<div class="row"><span class="lbl">③ 임계값</span>z = ${z} ${fire?'≥':'&lt;'} θ = ${T2.th} → 출력 <span class="${fire?'okc':'warn'}">${fire?1:0}</span></div>`;
+  const st=$('s2'), d=((T2.ang-T2.pref+270)%180)-90;
+  if(fire&&T2.th===3.5){ st.className='status good'; st.innerHTML=`<b>발화!</b> 네 RGC가 모두 켜졌어요. 막대가 좋아하는 방향(${deg(T2.pref)})에서 ${deg(Math.abs(d))} 벗어나 있어요.`; }
+  else if(fire&&T2.th===0.5){ st.className='status bad'; st.innerHTML=`발화했지만 θ = 0.5라 RGC <b>하나만</b> 켜져도 발화해요. 막대가 어느 방향이든, 점 하나여도 발화하니 <b>방향 탐지기 노릇을 못 해요</b>.`; }
+  else if(fire){ st.className='status'; st.innerHTML=`발화. θ = ${T2.th}라 RGC ${Math.ceil(T2.th)}개 이상이면 돼요. 조율 곡선에서 발화 구간이 θ = 3.5보다 넓은 걸 확인해 보세요.`; }
+  else { st.className='status'; st.innerHTML= z>0 ? `RGC ${z}개가 켜졌지만 θ = ${T2.th}에 못 미쳐 잠잠해요. ${T2.th===3.5?'하나의 RGC 입력은 임계값 아래에 머물러요(358쪽).':''}` : '막대가 이 세포의 RGC들을 지나지 않아요. 화면을 끌어 막대를 가운데로 옮겨 보세요.'; }
+  // 조율 곡선
+  { const {ctx,W,H}=fit($('tu2'),0.42), L=PAD+22, Rr=W-PAD, T=PAD, B=H-PAD-16;
+    const ax=a=>L+(a+90)/180*(Rr-L), ay=z=>B-z/4*(B-T);
+    const zs=[]; for(let a=-90;a<=90;a+=0.5){ zs.push([a,zSimple(0,0,T2.pref,bar(0,0,a,T2.len)).reduce((s,v)=>s+v,0)]); }
+    ctx.fillStyle='rgba(106,79,179,.14)'; zs.forEach(([a,z])=>{ if(z>=T2.th) ctx.fillRect(ax(a)-0.6,T,(Rr-L)/360+1.2,B-T); });
+    ctx.strokeStyle='rgba(31,35,40,.3)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(L,B); ctx.lineTo(Rr,B); ctx.moveTo(L,T); ctx.lineTo(L,B); ctx.stroke();
+    for(let k=0;k<=4;k++) txt(ctx,L-6,ay(k),String(k),MUT,'11px Times New Roman','right');
+    [-90,-45,0,45,90].forEach(a=>txt(ctx,ax(a),B+11,deg(a),MUT,'11px Times New Roman','center'));
+    ctx.setLineDash([5,4]); ctx.strokeStyle=ON; ctx.beginPath(); ctx.moveTo(L,ay(T2.th)); ctx.lineTo(Rr,ay(T2.th)); ctx.stroke(); ctx.setLineDash([]);
+    txt(ctx,Rr-2,ay(T2.th)-9,'θ = '+T2.th,ON,'italic 12px Times New Roman','right');
+    ctx.strokeStyle=POS; ctx.lineWidth=2.4; ctx.beginPath(); zs.forEach(([a,z],i)=>{ const X=ax(a),Y=ay(z); if(!i) ctx.moveTo(X,Y); else { ctx.lineTo(X,ay(zs[i-1][1])); ctx.lineTo(X,Y); } }); ctx.stroke();
+    const zc=zSimple(0,0,T2.pref,bar(0,0,T2.ang,T2.len)).reduce((s,v)=>s+v,0);
+    ctx.strokeStyle='rgba(31,35,40,.4)'; ctx.setLineDash([2,3]); ctx.beginPath(); ctx.moveTo(ax(T2.ang),T); ctx.lineTo(ax(T2.ang),B); ctx.stroke(); ctx.setLineDash([]);
+    dot(ctx,ax(T2.ang),ay(zc),5,POS); ring(ctx,ax(T2.ang),ay(zc),5,'#fff',1.5);
+    txt(ctx,L+4,T+4,'z',INK,'italic 13px Times New Roman'); }
+}
+segBind('pref2',v=>{ T2.pref=+v; T2.ang=+v; T2.x=0; T2.y=0; drawT2(); });
+segBind('th2',v=>{ T2.th=+v; drawT2(); });
+$('r2a').oninput=function(){ T2.ang=+this.value; drawT2(); };
+$('r2l').oninput=function(){ T2.len=+this.value; drawT2(); };
+dragBind($('c2'),(u,v)=>{ T2.x=clamp(u,-3,3); T2.y=clamp(v,-2.6,2.6); drawT2(); });
+
+// ================= TAB 3 =================
+const T3={x:-2.4,y:0.4,ang:0,pref:0,n:3,mode:'or'};
+const XR3=[-4,4], YR3=[-3.2,3.2];
+function centers3(){ return T3.n===3?[[-2.4,0.4],[0,0],[2.4,-0.4]]:Array.from({length:13},(_,i)=>[-3+i*0.5,0]); }
+function simpleOuts(sg){ return centers3().map(c=>zSimple(c[0],c[1],T3.pref,sg).every(v=>v)?1:0); }
+function cplx(s){ const z=s.reduce((a,b)=>a+b,0), th=T3.mode==='or'?0.5:s.length-0.5; return {z,th,fire:z>=th}; }
+const SC=['#6a4fb3','#2f8f5b','#2f5d9e'];
+function drawT3(){
+  $('r3a').value=T3.ang; $('l3a').textContent=deg(T3.ang);
+  const V=view($('c3'),XR3,YR3), c=V.ctx, sg=bar(T3.x,T3.y,T3.ang,4), C=centers3(), s=simpleOuts(sg), K=cplx(s);
+  c.strokeStyle=K.fire?OK:'#bdb5a8'; c.lineWidth=2; c.beginPath(); c.roundRect?c.roundRect(V.x(-3.7),V.y(2.9),V.x(3.7)-V.x(-3.7),V.y(-2.9)-V.y(2.9),14):c.rect(V.x(-3.7),V.y(2.9),V.x(3.7)-V.x(-3.7),V.y(-2.9)-V.y(2.9)); c.stroke();
+  txt(c,V.x(-3.6),V.y(2.65),'복합 세포의 수용 영역',K.fire?OK:MUT,'600 11px Noto Sans KR');
+  C.forEach((cc,k)=>{ const P=line4(cc[0],cc[1],T3.pref,OFF4), dense=T3.n!==3;
+    P.forEach(p=>drawRGC(V,p,hit(p,sg),dense?null:SC[k],dense&&!s[k]));
+    if(!dense) txt(c,V.x(cc[0]),V.y(cc[1]-2.15),'s'+'₁₂₃'[k]+(s[k]?' 발화':''),s[k]?SC[k]:MUT,'600 12px Noto Sans KR','center'); });
+  drawBar(V,sg,'rgba(31,35,40,.82)');
+  // 계산
+  const names=T3.n===3?s.map((v,i)=>'s'+'₁₂₃'[i]):null;
+  $('calc3').innerHTML= (T3.n===3?
+    `<div class="row"><span class="lbl">① 단순 세포</span>${s.map((v,i)=>names[i]+' = '+v).join(', &nbsp;')}</div>`+
+    `<div class="row"><span class="lbl">② 가중합</span>z = s₁ + s₂ + s₃ = ${s.join(' + ')} = <span class="hi">${K.z}</span></div>`
+    : `<div class="row"><span class="lbl">① 단순 세포</span>13개 중 발화 ${K.z}개</div><div class="row"><span class="lbl">② 가중합</span>z = s₁ + ⋯ + s₁₃ = <span class="hi">${K.z}</span></div>`)+
+    `<div class="row"><span class="lbl">③ 임계값</span>z = ${K.z} ${K.fire?'≥':'&lt;'} θ = ${f(K.th,1)} → 복합 세포 출력 <span class="${K.fire?'okc':'warn'}">${K.fire?1:0}</span></div>`;
+  const st=$('s3');
+  if(T3.mode==='and'){ st.className='status bad'; st.innerHTML=`‘모두 켜져야’로 묶으면 단순 세포 ${s.length}개가 <b>동시에</b> 발화해야 해요. 막대 하나로는 ${T3.n===3?'세 자리를 한꺼번에 덮을 수 없어서':'절대'} 발화하지 않아요. 위치 불변성을 얻으려면 ‘하나만 켜져도’여야 해요.`; }
+  else if(K.fire){ st.className='status good'; st.innerHTML=`<b>복합 세포 발화.</b> 막대가 어느 단순 세포 위에 있든 결과는 같아요. 복합 세포는 수직선이 <b>어디 있는지는 모르고</b>, 있다는 것만 알려요.`; }
+  else { st.className='status'; st.innerHTML= Math.abs(((T3.ang-T3.pref+270)%180)-90)>17.5 ? `막대 방향이 좋아하는 방향(${deg(T3.pref)})에서 17.5° 넘게 벗어나 어느 단순 세포도 발화하지 않아요.` : '지금 위치는 단순 세포들 사이의 빈틈이에요. 막대를 단순 세포 위로 옮기거나 ‘촘촘히’를 골라 보세요.'; }
+  // 가로로 쓸기
+  { const n=T3.n===3?3:1, rows=n+1, {ctx,W,H}=fit($('sw3'),0.09*rows+0.08), L=78, Rr=W-PAD, rh=(H-28)/rows;
+    const ax=u=>L+(u-XR3[0])/(XR3[1]-XR3[0])*(Rr-L);
+    for(let r=0;r<rows;r++){ const y0=8+r*rh, isC=r===rows-1, col=isC?OK:(T3.n===3?SC[r]:POS);
+      txt(ctx,L-8,y0+rh/2,isC?'복합 세포':(T3.n===3?'단순 s'+'₁₂₃'[r]:'가운데 단순'),col,'600 11px Noto Sans KR','right');
+      ctx.fillStyle='#f3efe7'; ctx.fillRect(L,y0+3,Rr-L,rh-6);
+      ctx.fillStyle=col;
+      for(let u=XR3[0];u<=XR3[1];u+=0.02){ const sv=simpleOuts(bar(u,T3.y,T3.ang,4)); const v=isC?(cplx(sv).fire?1:0):(T3.n===3?sv[r]:sv[6]); if(v) ctx.fillRect(ax(u)-0.5,y0+3,(Rr-L)/400+1,rh-6); } }
+    ctx.strokeStyle=INK; ctx.lineWidth=1.5; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(ax(T3.x),4); ctx.lineTo(ax(T3.x),H-18); ctx.stroke(); ctx.setLineDash([]);
+    txt(ctx,(L+Rr)/2,H-8,'막대의 가로 위치 →',MUT,'11px Noto Sans KR','center'); }
+}
+segBind('pref3',v=>{ T3.pref=+v; T3.ang=+v; drawT3(); });
+segBind('dens3',v=>{ T3.n=+v; if(T3.n!==3) T3.y=0; drawT3(); });
+segBind('mode3',v=>{ T3.mode=v; drawT3(); });
+$('r3a').oninput=function(){ T3.ang=+this.value; drawT3(); };
+dragBind($('c3'),(u,v)=>{ T3.x=clamp(u,XR3[0],XR3[1]); T3.y=clamp(v,YR3[0],YR3[1]); drawT3(); });
+
+// ================= TAB 4 =================
+const T4={ang:20,n:3,spin:0};
+const ORI4=()=>T4.n===3?[45,0,-45]:[-60,-30,0,30,60,90];
+const oName=a=>({45:'/',0:'|','-45':'\\',90:'—'})[a]||deg(a);
+const cDir=(o,a)=>zSimple(0,0,o,bar(0,0,a,4)).every(v=>v)?1:0;
+const TOL=Math.asin(0.3)*180/Math.PI;
+function drawT4(){
+  $('r4a').value=Math.round(T4.ang); $('l4a').textContent=deg(T4.ang);
+  const {ctx,W,H}=fit($('c4'),0.62), cx=W/2, cy=H*0.54, Rd=Math.min(W*0.36,H*0.4), O=ORI4();
+  const outs=O.map(o=>cDir(o,T4.ang)), z=outs.reduce((a,b)=>a+b,0), fire=z>=0.5;
+  const pt=(a,r)=>[cx+Math.sin(a*Math.PI/180)*r, cy-Math.cos(a*Math.PI/180)*r];
+  ring(ctx,cx,cy,Rd,'#e4ded3',1);
+  O.forEach((o,k)=>{ [0,180].forEach(off=>{ const a0=(o+off-TOL), a1=(o+off+TOL);
+      ctx.fillStyle=outs[k]?'rgba(47,143,91,.42)':'rgba(106,79,179,.13)'; ctx.beginPath(); ctx.moveTo(cx,cy);
+      for(let a=a0;a<=a1+0.01;a+=1){ const p=pt(a,Rd); ctx.lineTo(p[0],p[1]); } ctx.closePath(); ctx.fill(); });
+    const lp=pt(o,Rd+16); label(ctx,lp[0],lp[1],oName(o),outs[k]?OK:POS,'700 13px Times New Roman','rgba(251,250,247,.95)'); });
+  const p1=pt(T4.ang,Rd*0.92), p2=pt(T4.ang+180,Rd*0.92);
+  ctx.strokeStyle='rgba(31,35,40,.85)'; ctx.lineWidth=7; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.stroke(); ctx.lineCap='butt';
+  dot(ctx,cx,cy,13,fire?OFF:'#fff'); ring(ctx,cx,cy,13,OFF,2);
+  txt(ctx,12,16,'초복합 세포 '+(fire?'발화':'잠잠'),fire?OFF:MUT,'600 12px Noto Sans KR');
+  $('calc4').innerHTML=
+    `<div class="row"><span class="lbl">① 복합 세포</span>${O.map((o,k)=>'c<sub>'+oName(o)+'</sub> = '+outs[k]).join(', &nbsp;')}</div>`+
+    `<div class="row"><span class="lbl">② 가중합</span>z = ${outs.join(' + ')} = <span class="hi">${z}</span></div>`+
+    `<div class="row"><span class="lbl">③ 임계값</span>z = ${z} ${fire?'≥':'&lt;'} θ = 0.5 → 초복합 세포 출력 <span class="${fire?'okc':'warn'}">${fire?1:0}</span></div>`;
+  const st=$('s4');
+  if(fire){ st.className='status good'; st.innerHTML=`<b>발화.</b> 막대(${deg(T4.ang)})가 ${O.filter((o,k)=>outs[k]).map(oName).join(', ')} 복합 세포의 범위 안이에요. 초복합 세포는 <b>어느 방향인지는 모르고</b> 선이 있다는 것만 알려요.`; }
+  else { st.className='status bad'; st.innerHTML=`<b>놓쳤어요.</b> ${deg(T4.ang)}는 어느 복합 세포의 범위(±${f(TOL,1)}°)에도 들지 않아요. ${T4.n===3?'방향을 6개로 늘려 보세요.':''}`; }
+  $('b4spin').textContent=T4.spin?'❚❚ 멈춤':'▶ 한 바퀴 돌려 보기';
+}
+function spin4(){ if(!T4.spin) return; T4.ang+=0.8; if(T4.ang>90){ T4.ang=90; T4.spin=0; } drawT4(); if(T4.spin) requestAnimationFrame(spin4); }
+$('b4spin').onclick=()=>{ if(T4.spin){ T4.spin=0; drawT4(); return; } T4.spin=1; T4.ang=-90; requestAnimationFrame(spin4); };
+segBind('n4',v=>{ T4.n=+v; drawT4(); });
+$('r4a').oninput=function(){ T4.spin=0; T4.ang=+this.value; drawT4(); };
+
+// 길이 조율
+const T4b={len:1}, OFF6=[2.5,1.5,0.5,-0.5,-1.5,-2.5], W6=[-2,1,1,1,1,-2];
+const zLen=L=>{ const sg=bar(0,0,0,L); return OFF6.reduce((s,o,i)=>s+W6[i]*hit([0,o],sg),0); };
+function drawT4b(){
+  $('r4l').value=T4b.len; $('l4l').textContent=f(T4b.len,1)+'칸';
+  const sg=bar(0,0,0,T4b.len), xs=OFF6.map(o=>hit([0,o],sg)), z=xs.reduce((s,v,i)=>s+W6[i]*v,0), fire=z>=3.5;
+  diagram($('c4b'),xs.map((v,i)=>({l:'x'+'₁₂₃₄₅₆'[i],on:v,w:W6[i]})),fire,{z,th:3.5,col:OFF,name:'초복합 세포'});
+  { const {ctx,W,H}=fit($('tu4b'),0.4), L=PAD+22, Rr=W-PAD, T=PAD+4, B=H-PAD-16, ax=l=>L+l/6.5*(Rr-L), ay=v=>B-(v+0.5)/4.8*(B-T);
+    ctx.fillStyle='rgba(47,93,158,.12)'; for(let l=0;l<=6.5;l+=0.02){ if(zLen(l)>=3.5) ctx.fillRect(ax(l),T,(Rr-L)/325+0.6,B-T); }
+    ctx.strokeStyle='rgba(31,35,40,.3)'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(L,ay(0)); ctx.lineTo(Rr,ay(0)); ctx.moveTo(L,T); ctx.lineTo(L,B); ctx.stroke();
+    [0,2,4].forEach(k=>txt(ctx,L-6,ay(k),String(k),MUT,'11px Times New Roman','right'));
+    [0,2,4,6].forEach(k=>txt(ctx,ax(k),B+11,String(k),MUT,'11px Times New Roman','center'));
+    ctx.setLineDash([5,4]); ctx.strokeStyle=ON; ctx.beginPath(); ctx.moveTo(L,ay(3.5)); ctx.lineTo(Rr,ay(3.5)); ctx.stroke(); ctx.setLineDash([]);
+    txt(ctx,Rr-2,ay(3.5)-9,'θ = 3.5',ON,'italic 12px Times New Roman','right');
+    ctx.strokeStyle=OFF; ctx.lineWidth=2.4; ctx.beginPath(); let prev=null; for(let l=0;l<=6.5;l+=0.02){ const v=zLen(l); if(prev==null) ctx.moveTo(ax(l),ay(v)); else { ctx.lineTo(ax(l),ay(prev)); ctx.lineTo(ax(l),ay(v)); } prev=v; } ctx.stroke();
+    dot(ctx,ax(T4b.len),ay(z),5,OFF); ring(ctx,ax(T4b.len),ay(z),5,'#fff',1.5);
+    txt(ctx,L+4,T,'z',INK,'italic 13px Times New Roman'); txt(ctx,ax(5),B+11,'길이 →',MUT,'11px Noto Sans KR','center'); }
+  const terms=xs.map((v,i)=>(W6[i]<0?'(−2)':'1')+'·'+v);
+  $('calc4b').innerHTML=
+    `<div class="row"><span class="lbl">① 입력</span>${xs.map((v,i)=>'x'+'₁₂₃₄₅₆'[i]+' = '+v).join(', ')}</div>`+
+    `<div class="row"><span class="lbl">② 가중합</span>z = ${terms.join(' + ')} = <span class="hi">${z}</span></div>`+
+    `<div class="row"><span class="lbl">③ 임계값</span>z = ${z} ${fire?'≥':'&lt;'} 3.5 → 출력 <span class="${fire?'okc':'warn'}">${fire?1:0}</span></div>`;
+  const st=$('s4b');
+  if(fire){ st.className='status good'; st.innerHTML='<b>딱 맞는 길이.</b> 가운데 넷(+1)은 모두 켜지고 양 끝(−2)은 꺼져 있어요. 길이 약 2.1~4.1칸에서만 발화해요.'; }
+  else if(xs[0]||xs[5]){ st.className='status bad'; st.innerHTML=`<b>너무 길어요.</b> 양 끝 RGC가 켜지면서 −2씩 빼서 z = 4 − 4 = ${z}. 억제가 흥분을 상쇄했어요.`; }
+  else { st.className='status'; st.innerHTML=`너무 짧아요. 가운데 RGC ${z}개만 켜져 θ = 3.5에 못 미쳐요.`; }
+}
+$('r4l').oninput=function(){ T4b.len=+this.value; drawT4b(); };
+
+// ================= TAB 5 =================
+const N5=12, G5=new Uint8Array(N5*N5);
+const gi=(r,c)=>r*N5+c, gv=(r,c)=>r>=0&&c>=0&&r<N5&&c<N5?G5[gi(r,c)]:0;
+const ORI5=[{n:'|',d:[[-1,0],[1,0]]},{n:'—',d:[[0,-1],[0,1]]},{n:'/',d:[[1,-1],[-1,1]]},{n:'\\',d:[[-1,-1],[1,1]]}];
+const P5={pool:'all'};
+const PRE=[
+ ['수직선',()=>{ for(let r=2;r<=9;r++) G5[gi(r,5)]=1; }],
+ ['가로선',()=>{ for(let c=2;c<=9;c++) G5[gi(6,c)]=1; }],
+ ['대각선 /',()=>{ for(let r=2;r<=9;r++) G5[gi(r,11-r)]=1; }],
+ ['십자 +',()=>{ for(let k=1;k<=10;k++){ G5[gi(k,5)]=1; G5[gi(5,k)]=1; } }],
+ ['X',()=>{ for(let k=1;k<=10;k++){ G5[gi(k,k)]=1; G5[gi(k,11-k)]=1; } }],
+ ['V',()=>{ for(let k=0;k<=4;k++){ G5[gi(5+k,1+k)]=1; G5[gi(9-k,6+k)]=1; } }],
+ ['Λ (갈매기꼴)',()=>{ for(let k=0;k<=4;k++){ G5[gi(6-k,1+k)]=1; G5[gi(2+k,6+k)]=1; } }],
+ ['네모',()=>{ for(let k=2;k<=9;k++){ G5[gi(2,k)]=1; G5[gi(9,k)]=1; G5[gi(k,2)]=1; G5[gi(k,9)]=1; } }],
+ ['점',()=>{ G5[gi(5,6)]=1; }],
+ ['지우기',()=>{}]];
+$('pre5').innerHTML=PRE.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+$('pre5').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; G5.fill(0); PRE[+b.dataset.i][1](); drawT5(); });
+function compute5(){
+  const S=ORI5.map(o=>{ const m=[]; for(let r=1;r<=10;r++) for(let c=1;c<=10;c++){ const v=gv(r,c)&&o.d.every(([dr,dc])=>gv(r+dr,c+dc)); m.push(v?1:0); } return m; });
+  const regs=P5.pool==='all'?[['전체',()=>true]]:[['왼쪽 위',(r,c)=>r<=5&&c<=5],['오른쪽 위',(r,c)=>r<=5&&c>5],['왼쪽 아래',(r,c)=>r>5&&c<=5],['오른쪽 아래',(r,c)=>r>5&&c>5]];
+  const C=S.map(m=>regs.map(([,fn])=>{ for(let r=1;r<=10;r++) for(let c=1;c<=10;c++) if(m[(r-1)*10+c-1]&&fn(r,c)) return 1; return 0; }));
+  return {S,C,regs};
+}
+function drawT5(){
+  const {S,C,regs}=compute5();
+  { const V=fit($('c5'),1), ctx=V.ctx, cs=V.W/N5; $('c5')._cs=cs;
+    for(let r=0;r<N5;r++) for(let c=0;c<N5;c++){ const on=G5[gi(r,c)]; ctx.fillStyle=on?'rgba(196,87,43,.85)':'#fff'; ctx.fillRect(c*cs+1,r*cs+1,cs-2,cs-2); }
+    ctx.strokeStyle='#e4ded3'; ctx.lineWidth=1; for(let k=0;k<=N5;k++){ ctx.beginPath(); ctx.moveTo(k*cs,0); ctx.lineTo(k*cs,V.H); ctx.moveTo(0,k*cs); ctx.lineTo(V.W,k*cs); ctx.stroke(); }
+    if(P5.pool==='quad'){ ctx.strokeStyle='rgba(47,143,91,.6)'; ctx.lineWidth=2; ctx.setLineDash([6,4]); ctx.beginPath(); ctx.moveTo(6*cs,0); ctx.lineTo(6*cs,V.H); ctx.moveTo(0,6*cs); ctx.lineTo(V.W,6*cs); ctx.stroke(); ctx.setLineDash([]); } }
+  { const {ctx,W,H}=fit($('m5'),0.32), gap=10, ms=Math.min((W-gap*5)/4,H-26), cs=ms/10;
+    ORI5.forEach((o,k)=>{ const x0=gap+k*(ms+gap), y0=22, cnt=S[k].reduce((a,b)=>a+b,0);
+      txt(ctx,x0+ms/2,10,o.n+'  ('+cnt+'개)',cnt?POS:MUT,'700 13px Times New Roman','center');
+      ctx.fillStyle='#fff'; ctx.fillRect(x0,y0,ms,ms);
+      S[k].forEach((v,i)=>{ if(v){ ctx.fillStyle=POS; ctx.fillRect(x0+(i%10)*cs+0.5,y0+Math.floor(i/10)*cs+0.5,cs-1,cs-1); } });
+      ctx.strokeStyle='#d7d0c4'; ctx.lineWidth=1; ctx.strokeRect(x0,y0,ms,ms);
+      if(P5.pool==='quad'){ ctx.strokeStyle='rgba(47,143,91,.6)'; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(x0+ms/2,y0); ctx.lineTo(x0+ms/2,y0+ms); ctx.moveTo(x0,y0+ms/2); ctx.lineTo(x0+ms,y0+ms/2); ctx.stroke(); ctx.setLineDash([]); } }); }
+  $('tab5').innerHTML=`<thead><tr><th>방향</th>${regs.map(r=>`<th>${r[0]}</th>`).join('')}</tr></thead><tbody>`+ORI5.map((o,k)=>`<tr><td><b>${o.n}</b></td>${C[k].map(v=>`<td><span class="chip${v?' on':''}"></span></td>`).join('')}</tr>`).join('')+'</tbody>';
+  const any=C.some(r=>r.some(v=>v)), I={'|':0,'—':1,'/':2,'\\':3}, R5={TL:0,TR:1,BL:2,BR:3};
+  const cc=(o,reg)=>P5.pool==='all'?C[I[o]][0]:C[I[o]][R5[reg]];
+  const vCell=cc('\\','BL')&&cc('/','BR'), lCell=cc('/','TL')&&cc('\\','TR');
+  const vDesc=P5.pool==='all'?'\\ 그리고 / (어디든)':'왼쪽 아래 \\ 그리고 오른쪽 아래 /';
+  const lDesc=P5.pool==='all'?'/ 그리고 \\ (어디든)':'왼쪽 위 / 그리고 오른쪽 위 \\';
+  $('cells5').innerHTML=[['선 탐지 (초복합)','복합 세포 중 하나라도 → 방향·위치 무관',any],['V 세포',vDesc,vCell],['Λ 세포 (갈매기꼴)',lDesc,lCell]].map(([n,d,v])=>`<div class="${v?'fire':''}"><b>${n}</b>${d}<br>${v?'발화':'잠잠'}</div>`).join('');
+  const tot=S.map(m=>m.reduce((a,b)=>a+b,0)), px=G5.reduce((a,b)=>a+b,0);
+  $('calc5').innerHTML=
+    `<div class="row"><span class="lbl">1층</span>칠한 칸 ${px}개</div>`+
+    `<div class="row"><span class="lbl">2층</span>단순 세포 400개 중 발화: | ${tot[0]}, — ${tot[1]}, / ${tot[2]}, \\ ${tot[3]}</div>`+
+    `<div class="row"><span class="lbl">3층</span>복합 세포 ${4*regs.length}개 중 발화 ${C.flat().reduce((a,b)=>a+b,0)}개 <span class="txt">(${P5.pool==='all'?'방향마다 1개: 시야 전체를 하나로':'방향마다 4개: 영역별로'})</span></div>`;
+  const st=$('s5'), isX=PRE[4], same=P5.pool==='all'&&vCell&&lCell;
+  if(px===0){ st.className='status'; st.innerHTML='위의 모양을 고르거나 시야를 눌러 직접 그려 보세요.'; }
+  else if(same){ st.className='status bad'; st.innerHTML='V 세포와 Λ 세포가 <b>둘 다</b> 발화했어요. 시야 전체를 한 덩어리로 보면 \\와 /가 어디 있는지 모르니, 둘이 어떻게 놓였는지 구별할 수 없어요. ‘4등분’으로 바꿔 보세요.'; }
+  else if(!any){ st.className='status'; st.innerHTML='칠한 칸은 있지만 연속한 세 칸이 일직선인 곳이 없어 단순 세포가 하나도 발화하지 않았어요. 1층의 RGC만 켜진 상태예요.'; }
+  else { st.className='status good'; const dirs=ORI5.filter((o,k)=>tot[k]).map(o=>o.n).join(', ');
+    st.innerHTML=`발화한 방향: <b>${dirs}</b>. ${vCell?'<b>V 세포</b> 발화. ':''}${lCell?'<b>Λ 세포</b> 발화. ':''}복합 세포는 ${P5.pool==='all'?'방향만 남기고 위치를 버렸어요.':'방향과 대략의 위치(4등분)를 함께 남겼어요.'}`; }
+}
+segBind('pool5',v=>{ P5.pool=v; drawT5(); });
+{ let down=false, val=1; const cv=$('c5');
+  const at=e=>{ const r=cv.getBoundingClientRect(), cs=r.width/N5; const c=Math.floor((e.clientX-r.left)/cs), rr=Math.floor((e.clientY-r.top)/cs); return (c>=0&&rr>=0&&c<N5&&rr<N5)?gi(rr,c):-1; };
+  cv.addEventListener('pointerdown',e=>{ const i=at(e); if(i<0) return; down=true; try{cv.setPointerCapture(e.pointerId);}catch(_){ } val=G5[i]?0:1; G5[i]=val; drawT5(); });
+  cv.addEventListener('pointermove',e=>{ if(!down) return; const i=at(e); if(i>=0&&G5[i]!==val){ G5[i]=val; drawT5(); } });
+  ['pointerup','pointercancel'].forEach(k=>cv.addEventListener(k,()=>down=false)); }
+PRE[5][1]();
+
+// ================= 탭 =================
+const DRAW={rf:drawT1,simple:drawT2,complex:drawT3,hyper:()=>{ drawT4(); drawT4b(); },lab:drawT5,summary:()=>{}};
+let cur='rf';
+function show(t,scroll){
+  if(!DRAW[t]) t='rf';
+  if(t!=='hyper') T4.spin=0;
+  cur=t;
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.id==='t-'+t));
+  document.querySelectorAll('#tabbar button').forEach(b=>{ const on=b.dataset.t===t; b.classList.toggle('on',on); if(on) b.scrollIntoView({block:'nearest',inline:'center'}); });
+  if(location.hash!=='#'+t){ try{ history.replaceState(null,'','#'+t); }catch(_){ } }
+  DRAW[t]();
+  if(scroll) window.scrollTo({top:0,behavior:'smooth'});
+}
+$('tabbar').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) show(b.dataset.t,false); });
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go,true)));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
+let rt; window.addEventListener('resize',()=>{ clearTimeout(rt); rt=setTimeout(()=>DRAW[cur](),80); });
+show(location.hash.slice(1)||'rf',false);
+})();
+</script>
+</body>
+</html>

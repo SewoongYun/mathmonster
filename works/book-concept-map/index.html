@@ -7,7 +7,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Nanum+Myeongjo:wght@700;800&family=Nanum+Pen+Script&display=swap">
-<link rel="stylesheet" href="app.css">
+<!-- app.css도 주소 끝에 시간을 붙여 캐시를 피한다 (아래 스크립트와 같은 이유) -->
+<script>document.write('<link rel="stylesheet" href="app.css?v='+Date.now()+'">');</script>
+<noscript><link rel="stylesheet" href="app.css"></noscript>
 </head>
 <body>
 <main id="app" class="wrap"></main>
@@ -25,10 +27,12 @@
       <a class="btn" id="vOpen" target="_blank" rel="noopener">새 창</a>
     </div>
   </div>
-  <iframe id="vFrame" title="프로그램"></iframe>
+  <iframe id="vFrame" title="프로그램" allow="fullscreen" allowfullscreen></iframe>
 </div>
 
-<script src="data/books.js"></script>
-<script src="app.js"></script>
+<!-- 주소 끝에 시간을 붙여서, 수정 후 푸시하면 새로고침만으로 바로 반영되게 한다(브라우저·Pages 캐시 우회) -->
+<script>
+(function(){var v=Date.now();['data/books.js','app.js'].forEach(function(s){document.write('<script src="'+s+'?v='+v+'"><\/script>');});})();
+</script>
 </body>
 </html>

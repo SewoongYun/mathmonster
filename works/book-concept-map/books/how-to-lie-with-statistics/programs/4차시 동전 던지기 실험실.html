@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Nanum+Myeongjo:wght@700;800&family=Nanum+Pen+Script&display=swap">
 <style>
-/* Layout: 4-step lab notebook (예상 → 혼자 던지기 → 30명 → 정리), one step visible at a time; same token system as 「평균급여의 속임수」 */
+/* Layout: 5-step lab notebook (예상 → 혼자 던지기 → 30명 → 합쳐 보기·나눠 보기 → 정리), one step visible at a time; same token system as 「평균급여의 속임수」 */
 :root{
   --paper:#F3F5F8; --sheet:#FFFFFF; --ink:#18212F; --muted:#5A6476; --rule:#DCE1E9;
   --red:#C3243A; --red-soft:#F8DEE2;
@@ -46,13 +46,14 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 .top{margin-bottom:12px}
 .book{font-size:13px;color:var(--muted);letter-spacing:.02em;margin:0}
 .top h1{font-family:var(--f-display);font-weight:800;font-size:clamp(26px,4.4vw,34px);line-height:1.2;margin:2px 0 0;text-wrap:balance}
-.stepper{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stepper{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .stepper button{width:100%;text-align:left;background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:7px 10px;cursor:pointer;display:flex;gap:8px;align-items:baseline;min-width:0}
 .stepper .sn{font-family:var(--f-num);font-weight:600;color:var(--muted)}
 .stepper .sl{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stepper button[aria-current="step"]{background:var(--ink);border-color:var(--ink);color:var(--sheet)}
 .stepper button[aria-current="step"] .sn{color:var(--sheet)}
 @media (max-width:560px){.stepper .sl{font-size:12.5px}}
+@media (max-width:640px){.stepper{grid-template-columns:repeat(3,1fr)}}
 
 /* sheet */
 .sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding-block:26px 22px;padding-inline:clamp(18px,4vw,38px);display:flex;flex-direction:column;gap:20px}
@@ -151,7 +152,30 @@ svg .empty-t{font-size:14px;fill:var(--muted)}
 .summary{margin:0;font-weight:500}
 .summary b{color:var(--red)}
 
-/* step 4 */
+/* step 4: same 3,000 tosses, merged vs split */
+.seg{flex-wrap:wrap}
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.twin{grid-template-columns:1fr}}
+.view{border:1px solid var(--rule);border-radius:4px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.view .t{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.view .big{font-family:var(--f-num);font-weight:600;font-size:clamp(24px,4vw,30px);line-height:1.25;font-variant-numeric:tabular-nums}
+.view .sub{font-size:13.5px;color:var(--muted);margin:0}
+.view.merge{border:2px solid var(--blue)}
+.view.merge .big{color:var(--blue)}
+.view.split{border:2px solid var(--ink)}
+.gridbox{border:1px solid var(--rule);border-radius:4px;padding:8px;min-width:0}
+.gridbox canvas{display:block;width:100%}
+.sq{display:inline-block;width:11px;height:11px;border-radius:2px;vertical-align:-1px}
+.sq.h{background:var(--amber)}
+.sq.t{background:var(--slate-soft);border:1px solid var(--slate)}
+tr.whole td{background:var(--blue-soft)}
+.cmp th,.cmp td{white-space:normal;text-align:left;vertical-align:top}
+.cmp td:first-child{font-weight:700;color:var(--muted);font-size:13.5px;white-space:nowrap}
+.cmp thead th:nth-child(2){color:var(--blue)}
+.same{margin:0;border-left:3px solid var(--blue);padding:6px 0 6px 14px}
+.same p{margin:0}
+
+/* step 5 */
 .law{border:2px solid var(--ink);border-radius:4px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
 .law .t{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--muted)}
 .law p{margin:0}
@@ -188,13 +212,14 @@ details[open] summary{margin-bottom:4px}
     <li><button id="st1" data-go="1"><span class="sn">1</span><span class="sl">예상하기</span></button></li>
     <li><button id="st2" data-go="2"><span class="sn">2</span><span class="sl">혼자 던지기</span></button></li>
     <li><button id="st3" data-go="3"><span class="sn">3</span><span class="sl">30명이 던지기</span></button></li>
-    <li><button id="st4" data-go="4"><span class="sn">4</span><span class="sl">정리하기</span></button></li>
+    <li><button id="st4" data-go="4"><span class="sn">4</span><span class="sl">합치기·나누기</span></button></li>
+    <li><button id="st5" data-go="5"><span class="sn">5</span><span class="sl">정리하기</span></button></li>
   </ol>
 
   <!-- STEP 1 -->
   <section class="sheet" id="s1" aria-labelledby="h1s">
     <div>
-      <p class="eyebrow">STEP 1 / 4 · 예상하기</p>
+      <p class="eyebrow">STEP 1 / 5 · 예상하기</p>
       <h2 id="h1s">동전 10번으로 무엇을 알 수 있을까?</h2>
     </div>
     <blockquote class="bq">
@@ -232,7 +257,7 @@ details[open] summary{margin-bottom:4px}
   <!-- STEP 2 -->
   <section class="sheet" id="s2" aria-labelledby="h2s" hidden>
     <div>
-      <p class="eyebrow">STEP 2 / 4 · 혼자 던지기</p>
+      <p class="eyebrow">STEP 2 / 5 · 혼자 던지기</p>
       <h2 id="h2s">많이 던질수록 무엇이 달라질까?</h2>
     </div>
     <p class="lead">처음엔 1번씩 던져 보고, 그다음 100번, 1,000번씩 던져 보자. 앞면 비율 그래프가 어떻게 움직이는지 본다.</p>
@@ -291,10 +316,10 @@ details[open] summary{margin-bottom:4px}
   <!-- STEP 3 -->
   <section class="sheet" id="s3" aria-labelledby="h3s" hidden>
     <div>
-      <p class="eyebrow">STEP 3 / 4 · 30명이 던지기</p>
+      <p class="eyebrow">STEP 3 / 5 · 30명이 던지기</p>
       <h2 id="h3s">10번씩 던진 30명 vs 1,000번씩 던진 30명</h2>
     </div>
-    <p class="lead">30명이 각자 <b>공정한</b> 동전을 같은 횟수만큼 던진다. 앞면 비율이 80% 이상이거나 20% 이하인 사람은 “이 동전 이상해!”라고 착각하게 된다. 누르기 전에 몇 명일지 먼저 예상해 보자.</p>
+    <p class="lead">30명이 각자 <b>공정한</b> 동전을 같은 횟수만큼 던진다. 사람 수는 30명 그대로 두고, <b>한 사람당 던지는 횟수만</b> 바꿔 본다. 앞면 비율이 80% 이상이거나 20% 이하인 사람은 “이 동전 이상해!”라고 착각하게 된다. 누르기 전에 몇 명일지 먼저 예상해 보자.</p>
 
     <div class="controls">
       <span class="ctl-label">한 사람당</span>
@@ -322,20 +347,127 @@ details[open] summary{margin-bottom:4px}
       </div>
     </div>
 
-    <div class="nav"><button class="navbtn" data-go="2">← STEP 2</button><button class="navbtn" data-go="4">STEP 4 · 정리하기 →</button></div>
+    <p class="pen">그런데 30명이 100번씩 던지면 모두 3,000번이다. 한 사람이 3,000번 던진 것과 뭐가 다를까?</p>
+
+    <div class="nav"><button class="navbtn" data-go="2">← STEP 2</button><button class="navbtn" data-go="4">STEP 4 · 합치기·나누기 →</button></div>
   </section>
 
   <!-- STEP 4 -->
   <section class="sheet" id="s4" aria-labelledby="h4s" hidden>
     <div>
-      <p class="eyebrow">STEP 4 / 4 · 정리하기</p>
-      <h2 id="h4s">왜 ‘충분히 많이’ 던져야 할까?</h2>
+      <p class="eyebrow">STEP 4 / 5 · 합쳐 보기 vs 나눠 보기</p>
+      <h2 id="h4s">한 사람의 3,000번 vs 30명의 100번씩</h2>
+    </div>
+    <p class="lead">STEP 3에서 30명이 100번씩 던지면 모두 3,000번이다. 한 사람이 혼자 3,000번 던진 것과 무엇이 다를까?</p>
+
+    <div>
+      <h3>먼저 예상해 보자. 앞면이 나올 비율을 더 믿을 만하게 알려 주는 쪽은?</h3>
+      <div class="chips" id="pred4" role="group" aria-label="STEP 4 예상">
+        <button class="chip" data-v="한 사람의 3,000번" aria-pressed="false">한 사람의 3,000번</button>
+        <button class="chip" data-v="30명의 100번씩" aria-pressed="false">30명의 100번씩</button>
+        <button class="chip" data-v="똑같다" aria-pressed="false">똑같다</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <span class="ctl-label">누가 던졌나</span>
+      <div class="seg" role="group" aria-label="누가 던졌나">
+        <button data-who="one" aria-pressed="true">한 사람이 3,000번</button>
+        <button data-who="many" aria-pressed="false">30명이 100번씩</button>
+      </div>
+      <span class="sep"></span>
+      <button class="btn ghost" id="newData">새로 3,000번 던지기</button>
+    </div>
+
+    <figure>
+      <figcaption><span id="gridCap">한 사람이 3,000번 던진 기록 · 한 줄 = 100번</span>
+        <span class="lg"><i class="sq h"></i>앞면</span>
+        <span class="lg"><i class="sq t"></i>뒷면</span>
+      </figcaption>
+      <div class="gridbox"><canvas id="grid" aria-label="동전 3,000번의 결과. 칸 하나가 한 번"></canvas></div>
+    </figure>
+    <p class="pen">‘누가 던졌나’를 바꾸면 칸이 바뀔까? 눈으로 확인해 보자.</p>
+
+    <div>
+      <h3>같은 3,000칸을 두 가지로 본다</h3>
+      <div class="twin">
+        <div class="view merge">
+          <span class="t">① 합쳐 보기</span>
+          <span class="big" id="mAll">–</span>
+          <p class="sub">3,000번 전체의 앞면 비율 · 숫자 1개</p>
+        </div>
+        <div class="view split">
+          <span class="t">② 나눠 보기</span>
+          <span class="big" id="mPieces">–</span>
+          <p class="sub" id="mPiecesSub">조각마다 앞면 비율을 구한다</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <span class="ctl-label">몇 번씩 자를까</span>
+      <div class="seg" role="group" aria-label="자르는 크기">
+        <button data-cut="10" aria-pressed="false">10번씩</button>
+        <button data-cut="100" aria-pressed="true">100번씩</button>
+        <button data-cut="1000" aria-pressed="false">1,000번씩</button>
+        <button data-cut="3000" aria-pressed="false">자르지 않기</button>
+      </div>
+    </div>
+
+    <figure>
+      <figcaption>조각마다의 앞면 비율 <span class="lg">점 하나 = 한 조각 · 5% 단위로 묶어 표시</span></figcaption>
+      <div class="svgbox" id="pieceBox"></div>
+    </figure>
+    <p class="summary" id="pieceSummary"></p>
+
+    <div>
+      <h3>자른 기록 <span style="font-weight:400;color:var(--muted);font-size:13px">자르는 크기를 바꿀 때마다 채워진다</span></h3>
+      <div class="tablebox">
+        <table>
+          <thead><tr><th>몇 번씩</th><th>조각 수</th><th>① 합친 비율</th><th>② 조각 비율의 범위</th><th>45~55% 안 조각</th></tr></thead>
+          <tbody id="cutBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <p class="pen">자르는 크기를 바꾸면 ①의 숫자는 바뀔까? ②의 점들은 어떻게 될까?</p>
+
+    <div class="nav"><button class="navbtn" data-go="3">← STEP 3</button><button class="navbtn" data-go="5">STEP 5 · 정리하기 →</button></div>
+  </section>
+
+  <!-- STEP 5 -->
+  <section class="sheet" id="s5" aria-labelledby="h5s" hidden>
+    <div>
+      <p class="eyebrow">STEP 5 / 5 · 정리하기</p>
+      <h2 id="h5s">왜 ‘충분히 많이’ 던져야 할까?</h2>
     </div>
 
     <div class="law">
       <span class="t">큰 수의 법칙</span>
       <p class="main">시행 횟수가 커질수록, 앞면이 나온 비율(상대도수)은 수학적 확률 1/2에 가까워진다.</p>
       <p>10번 던진 결과는 30명 중 몇 명에게서 크게 빗나간다. 1,000번이면 거의 모두 50% 근처에 모인다. 그래서 10번 실험 하나로 “이 동전은 이상하다”고 결론 내리면 안 된다.</p>
+    </div>
+
+    <div class="law">
+      <span class="t">표집 변동성</span>
+      <p class="main">한 조각(표본)이 클수록, 조각마다 나오는 비율이 덜 흔들린다.</p>
+      <p>흔들림을 줄이는 것은 <b>조각의 개수</b>(사람 수)가 아니라 <b>조각 하나의 크기</b>(한 사람당 던진 횟수)다.</p>
+    </div>
+
+    <div class="same">
+      <p><b>한 사람의 3,000번과 30명의 100번씩은 같은 데이터다.</b> 동전은 누가 던지는지 모른다. 다른 것은 데이터가 아니라 <b>보는 방법</b>이다.</p>
+      <p class="hint">같은 동전을 쓰고, 한 번 던진 결과가 다음 결과에 영향을 주지 않는다고 가정할 때.</p>
+    </div>
+
+    <div class="tablebox">
+      <table class="cmp">
+        <thead><tr><th></th><th>① 합쳐 보기</th><th>② 나눠 보기</th></tr></thead>
+        <tbody>
+          <tr><td>나오는 숫자</td><td>1개 (3,000번 전체의 비율)</td><td>조각 수만큼 (100번씩이면 30개)</td></tr>
+          <tr><td>묻는 질문</td><td>이 값이 1/2에 얼마나 가까운가?</td><td>조각마다 값이 얼마나 다른가?</td></tr>
+          <tr><td>더 정확하게 하려면</td><td>전체 횟수를 늘린다</td><td>조각 하나의 크기를 늘린다</td></tr>
+          <tr><td>이어지는 개념</td><td>큰 수의 법칙</td><td>표집 변동성 → 통계적 추정</td></tr>
+        </tbody>
+      </table>
     </div>
 
     <p class="recall" id="recall">STEP 1에서 고른 내 생각: <b>아직 고르지 않음</b> · 지금은 어떻게 생각하는지 이유와 함께 학습지에 적어 보자.</p>
@@ -362,11 +494,25 @@ details[open] summary{margin-bottom:4px}
           <div class="ans">앞면 8·9·10번: ₁₀C₈ + ₁₀C₉ + ₁₀C₁₀ = 45 + 10 + 1 = 56가지. 2·1·0번도 똑같이 56가지. 전체는 2¹⁰ = 1,024가지이므로 112 ÷ 1,024 ≈ <b>10.9%</b>. 30명 중 평균 3명 정도는 정상 동전으로도 ‘이상한 결과’를 얻는다.</div>
         </details>
       </div>
+      <div class="q">
+        <span class="qn">Q4</span>
+        <p>30명 대신 300명이 100번씩 던지면, STEP 3의 점들이 50% 근처로 더 좁게 모일까?</p>
+        <details id="qa4"><summary>답 보기</summary>
+          <div class="ans">아니다. 점이 많아져 분포의 모양이 더 또렷해질 뿐, 퍼진 정도는 그대로다. 퍼진 정도는 <b>한 사람당 던진 횟수(100번)</b>가 정한다. 오히려 ‘가장 낮은 비율 ~ 가장 높은 비율’의 범위는 조금 넓어진다. 사람이 많으면 드문 결과도 한 명쯤 나오기 때문이다 (모의실험 평균: 30명이면 약 20%p, 300명이면 약 29%p). 그래서 STEP 4에서는 범위보다 ‘45~55% 안에 든 조각의 비율’로 비교한다.</div>
+        </details>
+      </div>
+      <div class="q">
+        <span class="qn">Q5</span>
+        <p>여론조사는 1,000명을 딱 한 번만 조사한다. 조각이 하나뿐인데, 왜 ‘나눠 보기’를 알아야 할까?</p>
+        <details id="qa5"><summary>답 보기</summary>
+          <div class="ans">그 1,000명은 ‘뽑을 수 있었던 수많은 1,000명’ 중 한 조각이기 때문이다. 다른 1,000명을 뽑았다면 결과가 얼마나 달라졌을지 알아야 그 숫자를 믿을 수 있다. 뉴스의 “95% 신뢰수준에서 ±3.1%p”가 바로 그 흔들림의 크기다. 나눠 보기는 통계적 추정의 출발점이다.</div>
+        </details>
+      </div>
     </div>
 
     <p class="mine"><b>나만의 질문 1개</b> · 광고나 뉴스에서 “사용자 ○○명 중 ○○%가 효과를 봤다”는 문구를 보면, 나는 무엇부터 확인할까?</p>
 
-    <div class="nav"><button class="navbtn" data-go="3">← STEP 3</button></div>
+    <div class="nav"><button class="navbtn" data-go="4">← STEP 4</button></div>
   </section>
 </div>
 
@@ -380,17 +526,18 @@ details[open] summary{margin-bottom:4px}
   /* ---------- steps ---------- */
   var current=1;
   function render(){
-    var m=/^#s([1-4])$/.exec(location.hash); current=m?+m[1]:1;
-    for(var i=1;i<=4;i++){
+    var m=/^#s([1-5])$/.exec(location.hash); current=m?+m[1]:1;
+    for(var i=1;i<=5;i++){
       $('s'+i).hidden=(i!==current);
       $('st'+i).setAttribute('aria-current',i===current?'step':'false');
     }
     if(current===2){drawRun();renderCp();}
     if(current===3){drawDots();}
-    if(current===4){fillRecall();}
+    if(current===4){drawGrid();drawPieces();}
+    if(current===5){fillRecall();}
   }
   function go(i){
-    i=Math.max(1,Math.min(4,i));
+    i=Math.max(1,Math.min(5,i));
     if(location.hash!=='#s'+i){location.hash='s'+i}else{render()}
     window.scrollTo(0,0);
   }
@@ -408,7 +555,8 @@ details[open] summary{margin-bottom:4px}
     });
   });
   function fillRecall(){
-    $('recall').innerHTML='STEP 1에서 고른 내 생각: <b>'+(belief||'아직 고르지 않음')+'</b> · 지금은 어떻게 생각하는지 이유와 함께 학습지에 적어 보자.';
+    $('recall').innerHTML='STEP 1에서 고른 내 생각: <b>'+(belief||'아직 고르지 않음')+'</b> · 지금은 어떻게 생각하는지 이유와 함께 학습지에 적어 보자.'+
+      '<br>STEP 4에서 예상한 것: <b>'+(pred4||'아직 고르지 않음')+'</b> → 답은 ‘똑같다’. 둘은 같은 3,000번이다.';
   }
 
   /* ---------- step 2: one coin ---------- */
@@ -527,34 +675,45 @@ details[open] summary{margin-bottom:4px}
     log.unshift(group); if(log.length>8) log.pop();
     drawDots(); renderLog();
   });
-  function drawDots(){
-    var W=700,H=300,AX=258,L=40,U=32; // U = px per 5%
+  /* dot plot shared by STEP 3 (30 people) and STEP 4 (pieces of the same 3,000 tosses).
+     The plot grows taller when a 5% bin holds many dots, so dots never shrink below ~2px. */
+  function dotPlot(res,o){
+    var W=700,L=40,U=32,AX=258; // U = px per 5%
     function bx(k){return L+k*U}
-    var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="30명의 앞면 비율 분포">';
-    s+='<rect class="z-ext" x="'+(bx(0)-16)+'" y="16" width="'+(bx(4)+16-(bx(0)-16))+'" height="'+(AX-16)+'" opacity=".55"/>';
-    s+='<rect class="z-ext" x="'+(bx(16)-16)+'" y="16" width="'+(bx(20)+16-(bx(16)-16))+'" height="'+(AX-16)+'" opacity=".55"/>';
+    var stacks={},max=1,gap=14;
+    if(res){
+      res.forEach(function(r){var k=Math.round(r*20);stacks[k]=(stacks[k]||0)+1;if(stacks[k]>max)max=stacks[k]});
+      gap=Math.max(4.4,Math.min(14,(AX-52)/max));
+      AX=Math.max(AX,Math.ceil(52+max*gap));
+    }
+    var H=AX+42;
+    var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+o.label+'">';
+    if(o.ext){
+      s+='<rect class="z-ext" x="'+(bx(0)-16)+'" y="16" width="'+(bx(4)+16-(bx(0)-16))+'" height="'+(AX-16)+'" opacity=".55"/>';
+      s+='<rect class="z-ext" x="'+(bx(16)-16)+'" y="16" width="'+(bx(20)+16-(bx(16)-16))+'" height="'+(AX-16)+'" opacity=".55"/>';
+      s+='<text class="zone-r" x="'+(bx(2))+'" y="32" text-anchor="middle">20% 이하</text>';
+      s+='<text class="zone-r" x="'+(bx(18))+'" y="32" text-anchor="middle">80% 이상</text>';
+    }
     s+='<rect class="z-mid" x="'+(bx(9)-16)+'" y="16" width="'+(U*3)+'" height="'+(AX-16)+'"/>';
-    s+='<text class="zone-r" x="'+(bx(2))+'" y="32" text-anchor="middle">20% 이하</text>';
-    s+='<text class="zone-r" x="'+(bx(18))+'" y="32" text-anchor="middle">80% 이상</text>';
     s+='<text class="zone-l" x="'+(bx(10))+'" y="32" text-anchor="middle">45~55%</text>';
     s+='<line class="c50" x1="'+bx(10)+'" y1="40" x2="'+bx(10)+'" y2="'+AX+'"/>';
     s+='<line class="ax" x1="'+(L-16)+'" y1="'+AX+'" x2="'+(bx(20)+16)+'" y2="'+AX+'"/>';
     for(var k=0;k<=20;k+=2){s+='<text class="tick" x="'+bx(k)+'" y="'+(AX+18)+'" text-anchor="middle">'+(k*5)+'%</text>'}
-    if(group){
-      var stacks={},max=1;
-      group.res.forEach(function(r){var k=Math.round(r*20);stacks[k]=(stacks[k]||0)+1;if(stacks[k]>max)max=stacks[k]});
-      var gap=Math.min(14,(AX-52)/max), rad=Math.min(5.5,gap*0.42), fill={};
-      group.res.slice().sort(function(a,b){return a-b}).forEach(function(r){
+    if(res){
+      var rad=Math.min(5.5,gap*0.42), fill={};
+      res.slice().sort(function(a,b){return a-b}).forEach(function(r){
         var k=Math.round(r*20); fill[k]=(fill[k]||0)+1;
         var cy=AX-8-(fill[k]-1)*gap;
-        var cls=(r>=0.8||r<=0.2)?'d-ext':((r>=0.45&&r<=0.55)?'d-mid':'d-oth');
+        var cls=(o.ext&&(r>=0.8||r<=0.2))?'d-ext':((r>=0.45&&r<=0.55)?'d-mid':'d-oth');
         s+='<circle class="'+cls+'" cx="'+bx(k)+'" cy="'+cy.toFixed(1)+'" r="'+rad.toFixed(1)+'"/>';
       });
     } else {
-      s+='<text class="empty-t" x="'+bx(10)+'" y="'+(AX/2+20)+'" text-anchor="middle">횟수를 고르고 ‘30명 실험하기’를 눌러 보자</text>';
+      s+='<text class="empty-t" x="'+bx(10)+'" y="'+(AX/2+20)+'" text-anchor="middle">'+o.empty+'</text>';
     }
-    s+='</svg>';
-    $('dotBox').innerHTML=s;
+    return s+'</svg>';
+  }
+  function drawDots(){
+    $('dotBox').innerHTML=dotPlot(group?group.res:null,{ext:true,label:'30명의 앞면 비율 분포',empty:'횟수를 고르고 ‘30명 실험하기’를 눌러 보자'});
     $('groupSummary').innerHTML=group?
       ('한 사람당 <span class="num">'+fmt(group.per)+'</span>번 · 앞면 비율 <span class="num">'+pct(group.lo)+' ~ '+pct(group.hi)+'</span> · “이 동전 이상해!”라고 착각한 사람 <b class="num">'+group.ext+'명</b> / 30명'):
       '아직 실험 전이다.';
@@ -566,11 +725,106 @@ details[open] summary{margin-bottom:4px}
     }).join('');
   }
 
-  /* ---------- redraw on resize / theme ---------- */
-  window.addEventListener('resize',function(){if(current===2) drawRun()});
-  try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(current===2) drawRun()})}catch(e){}
-  new MutationObserver(function(){if(current===2) drawRun()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  /* ---------- step 4: the same 3,000 tosses, merged vs split ----------
+     One array of 3,000 results. Row r (0..29) holds tosses r*100 .. r*100+99, which is
+     "the r-th 100 tosses of one person" or "student r+1's 100 tosses": the who-toggle only
+     relabels the rows. Cutting by 10/100/1000/3000 takes consecutive tosses in that order. */
+  var TOTAL=3000, data=null, who='one', cut=100, cutLog={}, pred4=null;
+  var CUTS=[10,100,1000,3000];
+  document.querySelectorAll('#pred4 .chip').forEach(function(b){
+    b.addEventListener('click',function(){
+      pred4=b.getAttribute('data-v');
+      document.querySelectorAll('#pred4 .chip').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+    });
+  });
+  function newData(){
+    data=new Uint8Array(TOTAL);
+    for(var i=0;i<TOTAL;i++) data[i]=Math.random()<0.5?1:0;
+    cutLog={};
+  }
+  function headsIn(a,b){var s=0;for(var i=a;i<b;i++) s+=data[i];return s}
+  function piecesOf(c){var res=[];for(var a=0;a<TOTAL;a+=c) res.push(headsIn(a,a+c)/c);return res}
+  function inMid(r){return r>=0.45&&r<=0.55}
 
+  function drawGrid(){
+    var cv=$('grid'), w=cv.parentElement.clientWidth-16;
+    if(w<=0||!data) return;
+    var LW=w<520?54:70, cw=(w-LW)/100, ch=Math.max(6,Math.min(10,cw*1.35));
+    var H=Math.ceil(ch*30), dpr=window.devicePixelRatio||1;
+    cv.width=Math.round(w*dpr); cv.height=Math.round(H*dpr); cv.style.height=H+'px';
+    var c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,w,H);
+    var cH=css('--amber'), cT=css('--slate-soft');
+    for(var r=0;r<30;r++){
+      for(var j=0;j<100;j++){
+        c.fillStyle=data[r*100+j]?cH:cT;
+        c.fillRect(LW+j*cw,r*ch,cw+0.6,ch+0.6);
+      }
+    }
+    // row labels (every row when rows are tall enough, else every 5th)
+    var stride=ch>=9?1:5;
+    c.fillStyle=css('--muted'); c.textAlign='right'; c.textBaseline='middle';
+    c.font=(ch>=9?'9.5px ':'9px ')+'"IBM Plex Mono", ui-monospace, monospace';
+    for(var r2=0;r2<30;r2+=stride){
+      var lab=who==='one'?(r2*100+1)+'~'+((r2+1)*100):'학생 '+(r2+1);
+      c.fillText(lab,LW-6,r2*ch+ch/2);
+    }
+    // cut lines drawn in the sheet colour so each piece reads as a separate block
+    c.strokeStyle=css('--sheet');
+    function hline(r,lw){c.lineWidth=lw;c.beginPath();c.moveTo(LW,r*ch);c.lineTo(w,r*ch);c.stroke()}
+    function vline(j,lw){c.lineWidth=lw;c.beginPath();c.moveTo(LW+j*cw,0);c.lineTo(LW+j*cw,H);c.stroke()}
+    if(cut===10){for(var a=1;a<30;a++) hline(a,1.6); for(var b=10;b<100;b+=10) vline(b,1.6);}
+    if(cut===100){for(var a2=1;a2<30;a2++) hline(a2,1.6);}
+    if(cut===1000){hline(10,4);hline(20,4);}
+    if(cut===3000){c.strokeStyle=css('--blue');c.lineWidth=2;c.strokeRect(LW+1,1,w-LW-2,H-2);}
+    $('gridCap').textContent=who==='one'?'한 사람이 3,000번 던진 기록 · 한 줄 = 100번':'30명이 100번씩 던진 기록 · 한 줄 = 한 사람';
+  }
+
+  function drawPieces(){
+    if(!data) return;
+    var res=piecesOf(cut), all=headsIn(0,TOTAL)/TOTAL;
+    var lo=Math.min.apply(null,res), hi=Math.max.apply(null,res), mid=res.filter(inMid).length;
+    cutLog[cut]={n:res.length,lo:lo,hi:hi,mid:mid};
+    $('mAll').textContent=pct(all);
+    $('mPieces').textContent=res.length===1?'숫자 1개':'숫자 '+fmt(res.length)+'개';
+    $('mPiecesSub').textContent=res.length===1?'자르지 않으면 조각이 하나뿐이다':(fmt(cut)+'번씩 자른 조각마다 앞면 비율을 구한다');
+    $('pieceBox').innerHTML=dotPlot(res,{ext:false,label:fmt(cut)+'번씩 자른 조각의 앞면 비율 분포'});
+    $('pieceSummary').innerHTML=res.length===1?
+      ('자르지 않으면 조각은 3,000번짜리 하나다. 그 조각의 비율이 <span class="num">'+pct(all)+'</span>로, <b>①의 합친 비율과 같은 값</b>이다.'):
+      (fmt(cut)+'번씩 <span class="num">'+fmt(res.length)+'</span>조각 · 조각 비율 <span class="num">'+pct(lo)+' ~ '+pct(hi)+'</span> · 45~55% 안 <b class="num">'+mid+'조각</b> ('+Math.round(mid/res.length*100)+'%)');
+    renderCuts(all);
+  }
+  function renderCuts(all){
+    var rows=CUTS.filter(function(k){return cutLog[k]});
+    $('cutBody').innerHTML=rows.map(function(k){
+      var g=cutLog[k];
+      return '<tr'+(k===3000?' class="whole"':'')+'><td class="num">'+(k===3000?'자르지 않음':fmt(k)+'번씩')+'</td><td class="num">'+fmt(g.n)+'</td><td class="num">'+pct(all)+'</td>'+
+        '<td class="num">'+(g.n===1?pct(g.lo):pct(g.lo)+' ~ '+pct(g.hi))+'</td><td class="num">'+g.mid+' / '+fmt(g.n)+' ('+Math.round(g.mid/g.n*100)+'%)</td></tr>';
+    }).join('');
+  }
+
+  document.querySelectorAll('[data-who]').forEach(function(b){
+    b.addEventListener('click',function(){
+      who=b.getAttribute('data-who');
+      document.querySelectorAll('[data-who]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+      drawGrid(); // the data is untouched: only the row labels change
+    });
+  });
+  document.querySelectorAll('[data-cut]').forEach(function(b){
+    b.addEventListener('click',function(){
+      cut=+b.getAttribute('data-cut');
+      document.querySelectorAll('[data-cut]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+      drawGrid(); drawPieces();
+    });
+  });
+  $('newData').addEventListener('click',function(){newData();drawGrid();drawPieces();});
+
+  /* ---------- redraw on resize / theme ---------- */
+  function redraw(){if(current===2) drawRun(); if(current===4) drawGrid();}
+  window.addEventListener('resize',redraw);
+  try{window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw)}catch(e){}
+  new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+  newData();
   updateUI(null,false);
   drawDots();
   render();

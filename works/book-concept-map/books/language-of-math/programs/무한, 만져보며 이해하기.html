@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>무한, 만져보며 이해하기</title>
+<meta name="claude:search" content="책의 무한 단원을 탭으로 나눠 따라가는 인터랙티브 학습 노트. 방이 무한히 많은 호텔에 손님을 옮겨 가며 더 받는 실험, 무한 대의 버스 손님을 대각선으로 줄 세우기, 분수 손님에게 번호표 나눠 주기, 칸토어의 대각선 논법으로 장부에 없는 실수 만들기, 연속체 가설과 괴델·코언, 1 = 0.99999⋯를 극한으로 이해하기를 다룬다. 힐베르트의 호텔이라고도 불리는 이야기. 크림색 바탕에 보라색 강조, 분수를 위아래로 쌓아 쓰는 수업 자료.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 대수·소수 자료와 같은 학습 노트 톤
+   IDEA: 책 옆에 펼쳐 두는 실험 노트, 이번엔 끝없는 복도를 가진 호텔의 숙박기록장
+   PICTURE: 손님이 한 칸씩 옮겨 가는 복도, 비스듬히 줄 서는 버스 손님 격자, 동그라미 친 대각선 장부, 확대해도 같은 크기로 보이는 1과의 차이
+   COLOUR/TYPE: 기존 자료와 동일 (크림 바탕, 보라 강조, Noto Sans/Serif KR)
+   LAYOUT: 720px 한 단, 상단 탭 */
+:root{color-scheme:light;--bg:#f7f4ee;--card:#fff;--ink:#1f2328;--muted:#5b6370;--line:#e4ded3;--on:#c4572b;--off:#2f5d9e;--accent:#6a4fb3;--neg:#c23b3b;--ok:#2f8f5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,sans-serif;line-height:1.75;font-size:16px;word-break:keep-all;overflow-x:clip}
+header{max-width:720px;margin:0 auto;padding:24px 16px 6px}
+.eyebrow{color:var(--accent);font-weight:700;font-size:.85rem}
+h1{font-family:'Noto Serif KR',serif;font-size:1.45rem;line-height:1.4;margin:.15em 0 .2em}
+.sub{color:var(--muted);font-size:.9rem;margin:0}
+.tabs{position:sticky;top:0;z-index:5;background:rgba(247,244,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.tabs .in{max-width:720px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.tabs .in::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border-radius:999px;padding:6px 13px;font-size:.88rem;background:#fff}
+.tabs button .n{color:var(--accent);font-weight:700;margin-right:4px}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs button.on .n{color:#cdbcf5}
+main{max-width:720px;margin:0 auto;padding:6px 16px 80px}
+.tab{display:none}.tab.on{display:block}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 16px;margin:14px 0}
+h2{font-family:'Noto Serif KR',serif;font-size:1.22rem;line-height:1.45;margin:0 0 .5em}
+h3{font-size:1.02rem;margin:1.4em 0 .3em;color:var(--accent)}
+p{margin:.55em 0}
+ul,ol{padding-left:1.2em;margin:.35em 0}
+canvas{width:100%;display:block;border-radius:12px;background:#fbfaf7;border:1px solid var(--line);touch-action:none;margin-top:10px}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+button{font:inherit;font-size:.9rem;border:1px solid var(--line);background:#f3efe7;color:var(--ink);padding:7px 12px;border-radius:10px;cursor:pointer;min-height:40px}
+button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.slider{margin:10px 0 2px}
+.slider label{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted);gap:8px}
+.slider label b{color:var(--ink);font-weight:500;white-space:nowrap;font-family:'Times New Roman',serif;font-size:1.05rem}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+.inrow{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0 4px}
+.inrow label{display:flex;flex-direction:column;font-size:.82rem;color:var(--muted);gap:2px}
+.inrow input{width:170px;font:1.05rem 'Times New Roman',serif;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:42px}
+.status{font-size:.93rem;padding:10px 12px;border-radius:10px;background:#f3efe7;margin-top:10px;line-height:1.7}
+.status.good{background:#e6f2ea;color:#1f5a38}
+.status.bad{background:#f8e5e3;color:#8e2a2a}
+.key{background:#f1ecfa;border-left:4px solid var(--accent);padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0 4px}
+.note{background:#eef3f9;border-radius:10px;padding:8px 12px;font-size:.88rem;color:#2c4a6e;margin:10px 0}
+.m{font-family:'Times New Roman',Times,serif;font-style:italic;white-space:nowrap;font-size:1.06em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 .12em;font-size:.9em;font-style:normal;font-family:'Times New Roman',Times,serif}
+.frac>span{display:block;white-space:nowrap;padding:0 .25em}
+.frac>span:first-child{border-bottom:1.3px solid currentColor}
+.eq{display:block;white-space:nowrap;text-align:center;margin:.7em 0;font-family:'Times New Roman',Times,serif;font-size:1.15rem;overflow-x:auto;padding:4px 0}
+details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fdfcf9}
+summary{cursor:pointer;font-weight:500;font-size:.95rem}
+details.think{border-color:#efd8ad;background:#fff8ea}
+details.think summary{color:#8a5a12}
+details.think summary b{color:#b5731b;margin-right:4px}
+.small{font-size:.86rem;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.6em 0}
+th,td{border:1px solid var(--line);padding:6px 6px;text-align:center;vertical-align:middle}
+th{background:#f3efe7;font-weight:500}
+td.l{text-align:left}
+tr.cur td{background:#f1ecfa}
+.tw{overflow-x:auto}
+.navrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+.navrow button{background:#fff}
+.navrow button.primary{background:var(--ink)}
+.flow{display:flex;flex-direction:column;gap:6px;margin:.6em 0}
+.flow div{background:#f3efe7;border-radius:10px;padding:8px 12px;font-size:.93rem}
+.flow div b{color:var(--accent)}
+.chain{display:flex;flex-direction:column;margin:.8em 0}
+.chain .node{background:#fff;border:1.5px solid var(--accent);border-radius:12px;padding:8px 12px;font-size:.92rem}
+.chain .node b{color:var(--accent)}
+.chain .arr{text-align:center;color:var(--muted);font-size:.82rem;padding:3px 0;line-height:1.4}
+.calc{background:#fbfaf7;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-family:'Times New Roman',Times,serif;font-size:1.02rem;line-height:2.1;overflow-x:auto}
+.calc .row{white-space:nowrap;line-height:1.9;margin:5px 0}
+.calc .row.sep{border-top:1px dashed var(--line);margin-top:4px;padding-top:4px}
+.calc .lbl{display:inline-block;min-width:5.6em;color:var(--muted);font-family:'Noto Sans KR',sans-serif;font-size:.8rem}
+.calc .hi{color:var(--accent);font-weight:700}
+.calc .warn{color:var(--neg);font-weight:700}
+.calc .okc{color:var(--ok);font-weight:700}
+.calc .txt{font-family:'Noto Sans KR',sans-serif;font-size:.86rem;white-space:normal}
+.calc .wrap{white-space:normal;word-break:break-all}
+.story{background:#fbfaf7;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:.93rem;margin:10px 0}
+.story b{color:var(--on)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.presets button{font-size:.85rem;padding:6px 10px;min-height:38px;background:#fff}
+.presets button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:5px}
+.legend i.d{border-top-style:dashed}
+.legend i.box{width:14px;height:10px;border:0;border-radius:3px}
+.ask{background:#fff8ea;border:1px solid #efd8ad;border-radius:10px;padding:8px 12px;font-size:.93rem;color:#6e4610;margin:8px 0}
+.ask b{color:#b5731b;margin-right:4px}
+.sdots{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.sdots button{width:40px;height:40px;padding:0;border-radius:50%;background:#fff;font-family:'Times New Roman',serif;font-size:1rem}
+.sdots button.done{background:#f1ecfa;border-color:#cdbcf5}
+.sdots button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.stp{display:none}.stp.on{display:block}.stp h3{margin-top:.9em}
+/* 이번 자료에 새로 쓰는 것 */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips span{font:1.02rem 'Times New Roman',serif;border:1.5px solid var(--accent);color:var(--accent);background:#fff;border-radius:999px;padding:2px 12px}
+.chips span.new{background:var(--accent);color:#fff;animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.sieve{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:10px}
+.sieve div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;font:1rem 'Times New Roman',serif;background:#fff;border:1px solid var(--line);transition:background .25s,color .25s}
+.sieve div.x{background:#efe9dc;color:#b3aa9b;text-decoration:line-through}
+.sieve div.hit{background:#f6d9cc;color:var(--on);border-color:#e8b4a0}
+.sieve div.p{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.sieve div.one{background:#efe9dc;color:#b3aa9b}
+.coef{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.coef span{font:.95rem 'Times New Roman',serif;border-radius:8px;padding:3px 8px;background:#f3efe7;border:1px solid var(--line)}
+.coef span.y{background:#e6f2ea;border-color:#9fd0b4;color:#1f5a38}
+.coef span.n{background:#f8e5e3;border-color:#e8b4ae;color:#8e2a2a;font-weight:700}
+.ft td.eqr{background:#e6f2ea;color:#1f5a38;font-weight:700}
+.ft td.neq{background:#f8e5e3;color:#8e2a2a;font-weight:700}
+.ft td{font-family:'Times New Roman',serif}
+.big{word-break:break-all;font-family:'Times New Roman',serif}
+.goal{background:#fff;border:1.5px solid var(--accent);border-radius:16px;padding:14px 16px;margin:16px 0 0;font-size:.93rem;color:var(--muted)}
+.goal .tag{display:inline-block;background:var(--accent);color:#fff;border-radius:999px;font-size:.76rem;font-weight:700;padding:1px 10px;margin-bottom:6px}
+.goal .q{display:block;font-family:'Noto Serif KR',serif;font-weight:700;font-size:1.12rem;line-height:1.5;color:var(--ink);margin-bottom:2px}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+.road button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;border-radius:12px;padding:8px 10px;line-height:1.45;min-height:64px}
+.road button b{color:var(--accent);font-size:.78rem}
+.road button span{font-size:.86rem;font-weight:500}
+.road button small{color:var(--muted);font-size:.74rem}
+.road button.on{border-color:var(--accent);background:#f1ecfa}
+.tabs .part{flex:0 0 auto;align-self:center;font-size:.72rem;font-weight:700;color:var(--accent);padding:0 2px 0 6px}
+.lockflow{display:flex;flex-direction:column;margin:12px 0}
+.lockflow .lf{background:#f1ecfa;border-radius:12px;padding:10px 14px;font-size:.94rem}
+.lockflow .lf b{display:block;color:var(--accent)}
+.lockflow .la{text-align:center;color:var(--muted);font-size:.82rem;padding:4px 0}
+.tl{list-style:none;padding:0;margin:.6em 0;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:4px 0 8px 16px;font-size:.93rem}
+.tl li::before{content:'';position:absolute;left:-6px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.tl li b{font-family:'Times New Roman',serif;color:var(--accent);margin-right:8px}
+td.okc{color:var(--ok);font-weight:700}td.warn{color:var(--neg);font-weight:700}
+section p{max-width:62ch}
+.pv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.pv>div{border-radius:12px;padding:10px 12px;font-size:.92rem;line-height:1.7}
+.pv>div>b:first-child{display:block;font-size:.8rem;margin-bottom:2px}
+.pv .d{background:#eaf4ee;border-left:4px solid var(--ok)}.pv .d>b:first-child{color:#1f5a38}
+.pv .a{background:#fbecea;border-left:4px solid var(--neg)}.pv .a>b:first-child{color:#8e2a2a}
+.roles th.d{background:#eaf4ee;color:#1f5a38}.roles th.a{background:#fbecea;color:#8e2a2a}
+.kn td{font-family:'Times New Roman',serif}
+.kn td.k{color:#1f5a38;font-weight:700}.kn td.u{color:#b3aa9b}.kn td.new{background:#fff3c4}
+.kn th.u{background:#eef3f9;color:#2c4a6e}.kn th.d{background:#eaf4ee;color:#1f5a38}.kn th.a{background:#fbecea;color:#8e2a2a}
+.who3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.who3>div{border-radius:12px;padding:10px 12px;font-size:.9rem;line-height:1.65}
+.who3 h4{margin:0 0 4px;font-size:.95rem}
+.who3 .u{background:#eef3f9;border-top:4px solid var(--off)}.who3 .u h4{color:#2c4a6e}
+.who3 .d{background:#eaf4ee;border-top:4px solid var(--ok)}.who3 .d h4{color:#1f5a38}
+.who3 .a{background:#fbecea;border-top:4px solid var(--neg)}.who3 .a h4{color:#8e2a2a}
+.who3 p{margin:.3em 0}.who3 b{font-size:.8rem}
+@media(max-width:600px){.who3{grid-template-columns:minmax(0,1fr)}}
+.atk{display:grid;gap:8px;margin:10px 0}
+.atk button{text-align:left;background:#fff;line-height:1.5;padding:10px 12px}
+.atk button b{color:var(--neg)}
+@media(max-width:560px){.pv{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:1.28rem}
+@media(max-width:520px){.road{grid-template-columns:minmax(0,1fr)}.road button{min-height:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+.ledger td.num,.num{font-family:'Times New Roman',serif;font-size:1.08rem;letter-spacing:.14em;white-space:nowrap}
+.ledger tr[data-r]{cursor:pointer}
+.ring{display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;border:2px solid var(--on);border-radius:50%;color:var(--on);font-weight:700;letter-spacing:0;margin:0 1px}
+.newrow td{background:#f1ecfa;font-weight:700}
+.nd{font:inherit;font-family:'Times New Roman',serif;font-size:1.08rem;min-height:34px;min-width:30px;padding:2px 4px;margin:0 1px;border-radius:8px;background:#fff;border:1.5px solid var(--accent);color:var(--accent);letter-spacing:0}
+.sizes{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px;margin:12px 0}
+.sizes>div{background:#f1ecfa;border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;font-size:.9rem;flex:1 1 140px}
+.sizes>div b{color:var(--accent)}.sizes small{color:var(--muted);font-size:.76rem}
+.sizes>div.eqs{flex:0 0 auto;background:none;justify-content:center;font:700 1.4rem 'Times New Roman',serif;color:var(--muted);padding:0 2px}
+.sizes>div.lt{color:var(--on)}
+.sizes>div.big{background:#fbe9e1}.sizes>div.big b{color:var(--on)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.qcard{border-radius:12px;padding:10px 12px;font-size:.92rem}.qcard p{margin:.3em 0 0}
+.qcard.neg{background:#fbecea;border-left:4px solid var(--neg)}.qcard.neg b{color:#8e2a2a}
+.qcard.pos{background:#eaf4ee;border-left:4px solid var(--ok)}.qcard.pos b{color:#1f5a38}
+@media(max-width:560px){.nd{min-width:22px;padding:2px 2px;font-size:.98rem}.ledger td.num{letter-spacing:.06em}.two{grid-template-columns:minmax(0,1fr)}.sizes>div.eqs{flex-basis:100%;text-align:center;align-items:center}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">제5장 무한세계와 불완전성 정리 · 143–157쪽</div>
+  <h1>무한, 만져보며 이해하기</h1>
+  <p class="sub">방이 무한히 많은 호텔에 손님이 몰려와요. 자연수, 분수 손님은 다 묵을 수 있는데 실수 손님은 왜 안 될까요? 탭을 차례로 넘기면 ‘무한에도 크기가 있다’는 칸토어의 발견까지 이어져요.</p>
+  <div class="road" id="road">
+    <button data-go="hotel"><b>1부 · 1–3탭</b><span>무한 호텔</span><small>손님 1명 · 무한 대의 버스 · 분수</small></button>
+    <button data-go="diag"><b>2부 · 4–5탭</b><span>크기가 다른 무한</span><small>대각선 논법 · 칸토어와 괴델</small></button>
+    <button data-go="nine"><b>3부 · 6탭</b><span>무한 소수</span><small>1 = 0.99999⋯</small></button>
+  </div>
+</header>
+
+<nav class="tabs"><div class="in" id="tabbar">
+  <span class="part">1부</span><button data-t="hotel"><span class="n">1</span>무한 호텔</button>
+  <button data-t="bus"><span class="n">2</span>무한 대의 버스</button>
+  <button data-t="frac"><span class="n">3</span>분수 손님</button>
+  <span class="part">2부</span><button data-t="diag"><span class="n">4</span>실수 손님과 대각선</button>
+  <button data-t="hist"><span class="n">5</span>칸토어와 괴델</button>
+  <span class="part">3부</span><button data-t="nine"><span class="n">6</span>1 = 0.99999⋯</button>
+  <button data-t="summary"><span class="n">7</span>정리</button>
+</div></nav>
+
+<main>
+<!-- ============ TAB 1 ============ -->
+<div class="tab" id="t-hotel">
+<div class="goal"><span class="tag">1 · 143–144쪽</span><span class="q">만실인 호텔에 손님을 더 받을 수 있을까?</span>방이 1, 2, 3, ⋯ 끝없이 있는 호텔이라면요.</div>
+<section>
+  <h2>만실인데도 방이 있는 호텔</h2>
+  <div class="story">책은 이글스의 1976년 곡 ‘호텔 캘리포니아’에서 이름을 빌려 왔어요. 이 호텔은 방에 1, 2, 3, ⋯ 번호가 끝없이 붙어 있고, 오늘은 <b>모든 방이 차 있어요</b>. 그런데 지배인은 ‘연중 어느 때고 방이 있다’고 자랑해요(143–144쪽). 수학자들은 같은 이야기를 ‘힐베르트의 호텔’이라고 불러요.</div>
+  <div class="ask"><b>먼저 생각해 보기</b>방이 10개인 호텔이 만실이면 손님을 더 받을 수 없어요. 방이 끝없이 있으면 무엇이 달라질까?</div>
+  <div class="presets" id="pre1"></div>
+  <div class="slider" id="sl1k"><label><span>새 손님 수 k</span><b id="l1k"></b></label><input type="range" id="r1k" min="1" max="5" value="3"></div>
+  <canvas id="c1"></canvas>
+  <div class="legend"><span><i class="box" style="background:#d9d2c4"></i>원래 묵던 손님</span><span><i class="box" style="background:#6a4fb3"></i>새 손님</span><span><i class="box" style="background:#c23b3b"></i>갈 곳이 없는 손님</span></div>
+  <div class="controls"><button class="primary" id="b1go">안내 방송하기</button><button id="b1reset">처음으로</button><button id="b1fin">방이 12개뿐인 호텔로 바꾸기</button></div>
+  <div class="calc" id="calc1"></div>
+  <div class="status" id="s1"></div>
+  <div class="key"><b>비결</b>: 이 호텔에는 <b>마지막 방이 없어요</b>. 그래서 모두 한 칸씩, 또는 번호를 2배로 옮겨도 밀려나는 사람이 없어요. 유한한 호텔에서는 마지막 방 손님이 갈 곳을 잃어요.</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>손님이 모두 방을 2배 번호로 옮기면, 짝수 방만으로 원래 손님 전부가 들어갈까?</summary>
+    <p>네. n호실 손님은 2n호실로 가요. 1 → 2, 2 → 4, 3 → 6, ⋯ 어느 손님이든 갈 방이 정확히 하나 있고, 두 손님이 같은 방에 가지도 않아요. 자연수 전체와 짝수 전체가 남김없이 짝지어진 거예요. 이것이 4탭에서 다시 나오는 <b>일대일 대응</b>이에요(152쪽).</p>
+  </details>
+</section>
+<div class="navrow"><span></span><button data-go="bus">다음: 무한 대의 버스 →</button></div>
+</div>
+
+<!-- ============ TAB 2 ============ -->
+<div class="tab" id="t-bus">
+<div class="goal"><span class="tag">2 · 145–146쪽</span><span class="q">손님이 무한히 탄 버스가 무한 대 오면?</span>손님마다 번호가 두 개. 어떻게 한 줄로 세울까?</div>
+<section>
+  <h2>번호가 두 개인 손님에게 번호표 하나씩</h2>
+  <p>버스가 무한 대 오고 버스마다 손님이 무한히 타고 있어요. 손님은 <b>(버스 번호, 버스 안 번호)</b> 두 수를 가져요. 3번 버스의 5번 손님이면 (3, 5)예요(145쪽).</p>
+  <div class="ask"><b>먼저 생각해 보기</b>1번 버스 손님부터 차례로 받으면 어떻게 될까? 2번 버스 손님은 언제 들어갈까?</div>
+  <div class="controls"><button id="b2naive">버스 번호순으로 받아 보기</button><button class="primary" id="b2diag">대각선으로 줄 세우기</button></div>
+  <canvas id="c2"></canvas>
+  <div class="legend"><span><i class="box" style="background:#6a4fb3"></i>번호표를 받은 손님</span><span><i class="box" style="background:#c4572b"></i>지금 고른 손님</span><span>가로: 버스 번호 · 세로: 버스 안 번호</span></div>
+  <div class="slider"><label><span>번호표 [n]</span><b id="l2n"></b></label><input type="range" id="r2n" min="1" max="28" value="8"></div>
+  <div class="calc" id="calc2"></div>
+  <div class="status" id="s2"></div>
+  <div class="key"><b>객실담당의 줄 세우기</b>: 2번 버스는 한 단, 3번 버스는 두 단 내려서 비스듬히 줄을 세우고, 1단, 2단, ⋯ 순서로 왼쪽부터 번호표를 나눠 줘요. 그러면 어떤 손님 (버스, 번호)도 <b>언젠가 반드시</b> 번호표를 받아요. 원래 손님을 짝수 방으로 옮겨 두었으니 [n]번 손님은 (2n − 1)호실로 가요(146쪽).</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>(책 밖 이야기) (b, s) 손님의 번호표를 바로 계산하는 식은?</summary>
+    <p>b + s가 같은 손님끼리 한 단이에요. b + s = d인 단 앞에는 1 + 2 + ⋯ + (d − 2)명이 있어요.</p>
+    <span class="eq">[n] = <span class="frac"><span>(b + s − 2)(b + s − 1)</span><span>2</span></span> + b</span>
+    <div class="calc"><div class="row"><span class="lbl">(2, 3)</span><span class="frac"><span>3 × 4</span><span>2</span></span> + 2 = 8 &nbsp;<span class="txt">책 147쪽의 [8]</span></div><div class="row"><span class="lbl">(2, 4)</span><span class="frac"><span>4 × 5</span><span>2</span></span> + 2 = 12 &nbsp;<span class="txt">책 147쪽의 [12]</span></div></div>
+  </details>
+</section>
+<div class="navrow"><button data-go="hotel">← 이전</button><button data-go="frac">다음: 분수 손님 →</button></div>
+</div>
+
+<!-- ============ TAB 3 ============ -->
+<div class="tab" id="t-frac">
+<div class="goal"><span class="tag">3 · 147–148쪽</span><span class="q">1과 2 사이에도 무한히 많은 분수, 다 묵을 수 있을까?</span>분수 = 두 수의 짝이라고 생각하면 2탭과 똑같아요.</div>
+<section>
+  <h2>분수 손님도 전원 재울 수 있다</h2>
+  <p>‘유리수 여행’ 버스가 왔어요. 분수는 1과 2 사이에도 무한히 있으니 1, 2, 3, ⋯ 번 방보다 많을 것 같아요. 지배인은 <span class="frac"><span>a</span><span>b</span></span>를 두 수의 짝 (a, b)로 보라고 해요. <span class="frac"><span>1</span><span>2</span></span>은 (1, 2)라서 번호표 [2], <span class="frac"><span>2</span><span>3</span></span>은 (2, 3)이라서 [8]이에요(147쪽).</p>
+  <div class="ask"><b>먼저 생각해 보기</b><span class="frac"><span>1</span><span>2</span></span> = <span class="frac"><span>2</span><span>4</span></span>인데, 같은 손님이 번호표를 두 장 받으면 어떻게 할까?</div>
+  <div class="slider"><label><span>분자 a</span><b id="l3a"></b></label><input type="range" id="r3a" min="1" max="6" value="1"></div>
+  <div class="slider"><label><span>분모 b</span><b id="l3b"></b></label><input type="range" id="r3b" min="1" max="6" value="2"></div>
+  <canvas id="c3"></canvas>
+  <div class="legend"><span><i class="box" style="background:#f1ecfa;border:1px solid #cdbcf5"></i>처음 나온 분수</span><span><i class="box" style="background:#efe9dc"></i>앞에 나온 분수와 같음 → 공실</span><span><i class="box" style="background:#c4572b"></i>고른 분수와 같은 값</span></div>
+  <div class="calc" id="calc3"></div>
+  <div class="status" id="s3"></div>
+  <h3>번호표 순서대로 방 배정</h3>
+  <div class="tw"><table><thead><tr><th>번호표</th><th>분수</th><th>방</th></tr></thead><tbody id="tb3"></tbody></table></div>
+  <div class="key"><b>중복된 방은 공실로</b>: 분수 손님을 전원 재우고도 빈방이 남아요. 분수가 아무리 촘촘해도, 하나씩 번호를 붙일 수 있다는 점에서는 자연수와 <b>같은 크기</b>예요(147–148, 152쪽).</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>(책 밖 이야기) 0이나 음수 분수 손님이 와도 될까?</summary>
+    <p>돼요. 0에게 [1]을 주고, 그다음부터 양수 분수와 음수 분수에게 번갈아 번호표를 주면 돼요. <span class="frac"><span>1</span><span>1</span></span>, −<span class="frac"><span>1</span><span>1</span></span>, <span class="frac"><span>1</span><span>2</span></span>, −<span class="frac"><span>1</span><span>2</span></span>, ⋯ 이렇게요. 유리수 전체도 자연수와 같은 크기예요.</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="bus">← 이전</button><button data-go="diag">다음: 2부 실수 손님 →</button></div>
+</div>
+
+<!-- ============ TAB 4 ============ -->
+<div class="tab" id="t-diag">
+<div class="goal"><span class="tag">4 · 148–153쪽</span><span class="q">실수 손님은 왜 아무리 해도 다 못 받을까?</span>칸토어의 대각선 논법을 직접 해 봐요.</div>
+<section>
+  <h2>장부에 없는 손님을 만들어 내는 방법</h2>
+  <div class="story">다음 날 아침, 공정거래위원회의 <b>칸토어 심사관</b>이 과대광고 신고를 받고 찾아왔어요. 어젯밤 ‘실수 여행’ 손님이 왔는데 방을 못 얻은 손님이 있다는 거예요. 심사관은 숙박기록장에서 0과 1 사이의 손님만 보자고 해요(148–149쪽).</div>
+  <div class="ask"><b>먼저 생각해 보기</b>장부에 0.24593⋯, 0.75307⋯, 0.81378⋯ 처럼 손님이 적혀 있어요. 이 장부의 <b>어느 손님과도 다른</b> 수를 어떻게 만들까?</div>
+  <div class="controls"><button id="b4book">책의 장부</button><button id="b4rand">무작위 장부</button><button class="primary" id="b4add">새 수를 장부 맨 끝에 넣어 보기</button></div>
+  <div class="tw"><table class="ledger" id="tb4"></table></div>
+  <p class="small">동그라미가 n번 방 손님의 소수점 n번째 자리예요. 맨 아래 줄 숫자를 누르면 다른 숫자로 바꿀 수 있어요. 장부의 줄을 누르면 새 수와 비교해 줘요.</p>
+  <div class="calc" id="calc4"></div>
+  <div class="status" id="s4"></div>
+  <div class="key"><b>대각선 논법</b>: n번 방 손님의 소수점 n번째 자리와 다른 숫자를 차례로 골라 새 수를 만들면, 이 수는 1번 손님과는 첫째 자리에서, 2번 손님과는 둘째 자리에서, ⋯ 다르니 장부 <b>어디에도 없어요</b>. 어떻게 번호표를 나눠 줘도 빠지는 실수가 생겨요. 소수점 아래 숫자를 비스듬히 읽어 가서 ‘대각선 논법’이라고 해요(150, 153쪽).</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>새 수를 장부에 넣어 주면 해결되지 않을까?</summary>
+    <p>위의 ‘새 수를 장부 맨 끝에 넣어 보기’를 눌러 보세요. 넣는 순간 장부가 바뀌고, 대각선을 다시 읽으면 <b>또 다른 새 수</b>가 나와요. 아무리 넣어도 따라잡을 수 없어요.</p>
+  </details>
+  <details class="think"><summary><b>먼저 생각해 보기</b>(책 밖 이야기) 새 숫자로 0과 9는 피하는 게 좋은 이유는?</summary>
+    <p>0.2000⋯과 0.1999⋯은 모양은 달라도 같은 수예요(6탭의 1 = 0.99999⋯와 같은 이유). 새 수를 0이나 9로 만들면 이런 식으로 장부의 수와 ‘모양만 다르고 같은 수’가 될 위험이 있어요. 그래서 이 페이지의 맨 아래 줄은 1부터 8까지만 써요.</p>
+  </details>
+</section>
+<section>
+  <h2>무한에도 크기가 있다</h2>
+  <p>칸토어는 원소의 수를 세는 대신 <b>일대일 대응</b>으로 크기를 비교했어요. 두 집합의 원소를 남김없이 하나씩 짝지을 수 있으면 같은 크기예요(152쪽).</p>
+  <div class="sizes">
+    <div><b>자연수</b><span>1, 2, 3, ⋯</span></div>
+    <div class="eqs">=</div>
+    <div><b>짝수</b><span>1 ↔ 2, 2 ↔ 4, 3 ↔ 6, ⋯</span><small>1탭: 손님을 짝수 방으로</small></div>
+    <div class="eqs">=</div>
+    <div><b>분수</b><span>1 ↔ <span class="frac"><span>1</span><span>1</span></span>, 2 ↔ <span class="frac"><span>1</span><span>2</span></span>, 3 ↔ <span class="frac"><span>2</span><span>1</span></span>, ⋯</span><small>3탭: 번호표 나눠 주기</small></div>
+    <div class="eqs lt">&lt;</div>
+    <div class="big"><b>실수</b><span>짝을 지으면 반드시 남는다</span><small>4탭: 대각선 논법</small></div>
+  </div>
+  <p>칸토어는 한발 더 나아가 실수보다 큰 집합, 그보다 더 큰 집합처럼 무한에 <b>끝없는 계층</b>이 있다는 것도 밝혔어요(153쪽).</p>
+  <details class="think"><summary><b>먼저 생각해 보기</b>짝수는 자연수의 일부인데 어떻게 크기가 같을까?</summary>
+    <p>유한 집합에서는 ‘일부’가 ‘전체’보다 작아요. 무한 집합에서는 일부와 전체가 일대일로 짝지어질 수 있어요. 오히려 이것을 무한 집합의 정의로 쓰기도 해요(책 밖 이야기). 우리 직감이 유한한 세계에서 길러졌기 때문에 이상하게 느껴지는 거예요(155쪽).</p>
+  </details>
+</section>
+<div class="navrow"><button data-go="frac">← 이전</button><button data-go="hist">다음: 칸토어와 괴델 →</button></div>
+</div>
+
+<!-- ============ TAB 5 ============ -->
+<div class="tab" id="t-hist">
+<div class="goal"><span class="tag">5 · 150–155쪽</span><span class="q">자연수보다 크고 실수보다 작은 무한은 있을까?</span>힐베르트의 1번 문제와 뜻밖의 답</div>
+<section>
+  <h2>이단에서 천국으로</h2>
+  <div class="two">
+    <div class="qcard neg"><b>크로네커</b><p>베를린대학의 권위자. 자연수처럼 유한한 것을 다루는 수학만 믿고, 자연수 전체·실수 전체 같은 무한 집합의 크기를 비교하는 칸토어의 수학을 인위적이라며 싫어했어요(154쪽).</p></div>
+    <div class="qcard pos"><b>칸토어</b><p>‘수학의 본질은 자유다’라고 반박했어요. 논리적으로 앞뒤만 맞으면 무엇이든 연구할 수 있다는 뜻이에요. 지금은 순수 수학의 표준적인 생각이지만, 19세기에는 이단으로 여겨졌어요(154쪽).</p></div>
+  </div>
+  <p>괴팅겐대학의 <b>힐베르트</b>는 칸토어를 높이 평가하며, 칸토어가 만든 천국에서 아무도 우리를 쫓아낼 수 없다고 말했어요. 1900년 파리 국제수학자회의에서 발표한 23개 문제의 <b>1번</b>이 칸토어의 추측이었어요(154쪽).</p>
+
+  <h3>연속체 가설: 사이에 낀 무한이 있을까</h3>
+  <div class="ask"><b>먼저 생각해 보기</b>칸토어는 ‘자연수 집합보다 크고 실수 집합보다 작은 집합은 없다’고 추측했어요. 참일까 거짓일까?</div>
+  <canvas id="c5"></canvas>
+  <div class="controls"><button id="b5no">사이 집합이 없다고 해 보기</button><button id="b5yes">사이 집합이 있다고 해 보기</button></div>
+  <div class="status" id="s5"></div>
+  <ul class="tl">
+    <li><b>1900</b>힐베르트, 23개 문제 발표. 1번 문제가 연속체 가설</li>
+    <li><b>1931</b>괴델, 불완전성 정리 증명 (이 장 뒤에서 다시 나와요)</li>
+    <li><b>1940</b>괴델: 연속체 가설을 <b>인정해도</b> 표준 수학과 모순이 없다</li>
+    <li><b>1963</b>코언: 연속체 가설을 <b>부정해도</b> 표준 수학과 모순이 없다</li>
+  </ul>
+  <div class="key"><b>뜻밖의 답</b>: 두 결과를 합치면 연속체 가설은 참이라고도 거짓이라고도 <b>증명할 수 없어요</b>. 사이 집합이 있는 수학 세계도, 없는 수학 세계도 생각할 수 있어요. 호텔 캘리포니아의 세계에는 사이 집합이 있었어요. 실수보다 작은데도 전원이 묵지 못한 ‘괴델–코언 관광버스’가 그 손님이에요(151, 155쪽).</div>
+  <div class="note">칸토어 심사관은 결국 좌천됐어요. 실수보다 작은 그룹이면 방이 있다고 광고하게 했는데, 괴델–코언 버스 손님이 묵지 못했으니까요(151쪽). 연속체 가설이 증명할 수 없는 문제라는 것을 소설로 바꾼 장면이에요.</div>
+</section>
+<div class="navrow"><button data-go="diag">← 이전</button><button data-go="nine">다음: 3부 1 = 0.99999⋯ →</button></div>
+</div>
+
+<!-- ============ TAB 6 ============ -->
+<div class="tab" id="t-nine">
+<div class="goal"><span class="tag">6 · 156–157쪽</span><span class="q">1과 0.99999⋯는 정말 같은 수일까?</span>무한 소수와 극한</div>
+<section>
+  <h2>‘1 = 0.99999⋯’는 납득할 수 없다?</h2>
+  <p>1을 3으로 나누면 0.33333⋯처럼 3이 끝없이 늘어서요. 나눗셈은 곱셈의 역이니 3으로 나눈 것에 다시 3을 곱하면 원래대로 돌아와야 해요(156쪽).</p>
+  <div class="calc">
+    <div class="row"><span class="lbl">나눗셈은 곱셈의 역</span>1 = (1 ÷ 3) × 3</div>
+    <div class="row"><span class="lbl">우변 계산</span>(1 ÷ 3) × 3 = 0.33333⋯ × 3 = 0.99999⋯</div>
+    <div class="row sep"><span class="lbl">그러므로</span><span class="hi">1 = 0.99999⋯</span></div>
+  </div>
+  <div class="ask"><b>먼저 생각해 보기</b>보기에는 다른데 등호로 이어도 될까? 같지 않다면 1 − 0.99999⋯는 얼마일까?</div>
+  <h3>유한 소수의 열로 다가가기</h3>
+  <p>무한히 늘어선 소수를 한 번에 이해할 수는 없으니, 이해할 수 있는 0.9, 0.99, 0.999, ⋯의 <b>수열</b>을 생각해요(157쪽).</p>
+  <div class="slider"><label><span>9의 개수 n</span><b id="l6n"></b></label><input type="range" id="r6n" min="1" max="12" value="3"></div>
+  <canvas id="c6"></canvas>
+  <div class="legend"><span><i class="box" style="background:#6a4fb3"></i>0.99⋯9 (9가 n개)</span><span><i class="box" style="background:#c4572b"></i>1과의 차이</span><span>그림은 1 근처를 10<sup>n</sup>배 확대한 것</span></div>
+  <div class="calc" id="calc6"></div>
+  <div class="tw"><table><thead><tr><th>n</th><th>수</th><th>1과의 차이</th></tr></thead><tbody id="tb6"></tbody></table></div>
+  <h3>차이가 0이 아니라고 우겨 보기</h3>
+  <p>1과 0.99999⋯의 차이가 0이 아닌 아주 작은 양수라고 해 봐요. 그 수를 넣어 보세요.</p>
+  <div class="inrow"><label>차이라고 우길 양수 ε<input id="in6" type="text" inputmode="decimal" value="0.0000001"></label></div>
+  <div class="status" id="s6"></div>
+  <div class="key"><b>정리</b>: 수열을 진행할수록 차이 <span class="frac"><span>1</span><span>10<sup>n</sup></span></span>은 0에 가까워져요. 0.99999⋯는 끝없이 진행한 끝이니, 차이는 어떤 양수보다도 작아요. 0 이상이면서 모든 양수보다 작은 수는 0뿐이에요. 그래서 1 − 0.99999⋯ = 0, 곧 1 = 0.99999⋯예요. 이것이 수열의 <b>극한</b>이라는 생각이에요(157쪽 이후).</div>
+  <details class="think"><summary><b>먼저 생각해 보기</b>(책 밖 이야기) 다른 방법으로도 보일 수 있을까?</summary>
+    <div class="calc">
+      <div class="row"><span class="lbl">이름 붙이기</span>x = 0.99999⋯</div>
+      <div class="row"><span class="lbl">10배</span>10x = 9.99999⋯</div>
+      <div class="row"><span class="lbl">빼기</span>10x − x = 9 &nbsp;→&nbsp; 9x = 9 &nbsp;→&nbsp; <span class="hi">x = 1</span></div>
+    </div>
+    <p>순환소수를 분수로 바꾸는 중학교 방법과 같아요. 다만 이 방법도 ‘무한 소수끼리 빼도 된다’는 것을 이미 믿고 있어서, 엄밀하게는 극한이 필요해요.</p>
+  </details>
+  <div class="note">4탭의 대각선 논법에서 새 숫자로 0과 9를 피한 이유가 바로 이 탭이에요. 0.2 = 0.19999⋯처럼, 한 수가 두 가지 모양으로 적힐 수 있어요.</div>
+</section>
+<div class="navrow"><button data-go="hist">← 이전</button><button data-go="summary">다음: 정리 →</button></div>
+</div>
+
+<!-- ============ TAB 7 ============ -->
+<div class="tab" id="t-summary">
+<div class="goal"><span class="tag">7 · 정리</span><span class="q">처음부터 끝까지 한 줄로 이으면?</span>개념 지도, 학교 수학, 생각해 볼 질문</div>
+<section>
+  <h2>개념이 이어지는 길</h2>
+  <div class="chain">
+    <div class="node"><b>무한 호텔</b> · n호실 → n + 1호실, n호실 → 2n호실<br><span class="small">마지막 방이 없으니 만실이어도 방이 생긴다</span></div>
+    <div class="arr">↓ 손님이 두 번호를 가지면</div>
+    <div class="node"><b>무한 대의 버스</b> · (버스, 번호)를 대각선으로 줄 세우기<br><span class="small">[n]번 손님은 (2n − 1)호실</span></div>
+    <div class="arr">↓ 분수 = 두 수의 짝</div>
+    <div class="node"><b>분수 손님</b> · 중복은 공실로<br><span class="small">자연수 = 짝수 = 분수, 같은 크기의 무한</span></div>
+    <div class="arr">↓ 그런데 실수는</div>
+    <div class="node"><b>대각선 논법</b> · n번 손님의 n번째 자리와 다른 수<br><span class="small">어떤 대응표에도 빠지는 실수가 있다: 실수가 더 크다</span></div>
+    <div class="arr">↓ 그 사이에는?</div>
+    <div class="node"><b>연속체 가설</b> · 괴델(1940)과 코언(1963)<br><span class="small">참이라고도 거짓이라고도 증명할 수 없다</span></div>
+    <div class="arr">↓ 무한 소수 하나를 들여다보면</div>
+    <div class="node"><b>1 = 0.99999⋯</b> · 차이 <span class="frac"><span>1</span><span>10<sup>n</sup></span></span> → 0<br><span class="small">수열의 극한</span></div>
+  </div>
+  <h3>학교 수학과 만나는 곳</h3>
+  <div class="tw"><table>
+    <thead><tr><th>이 단원의 개념</th><th>학교 수학</th></tr></thead>
+    <tbody>
+      <tr><td class="l">집합, 원소, 부분집합</td><td class="l">집합 (수학)</td></tr>
+      <tr><td class="l">n → 2n, 일대일 대응</td><td class="l">함수와 일대일대응 (수학)</td></tr>
+      <tr><td class="l">대각선으로 번호 매기기, 1 + 2 + ⋯ + (d − 2)</td><td class="l">자연수의 거듭제곱의 합, 수열 (수학Ⅰ)</td></tr>
+      <tr><td class="l">분수 = 두 정수의 짝, 기약분수</td><td class="l">유리수 (중1), 최대공약수 (중1)</td></tr>
+      <tr><td class="l">실수 = 직선 위의 모든 점</td><td class="l">실수와 수직선 (중3)</td></tr>
+      <tr><td class="l">대각선 논법, 사이 집합이 없다고 가정</td><td class="l">명제와 귀류법 (수학)</td></tr>
+      <tr><td class="l">0.33333⋯, 0.99999⋯</td><td class="l">순환소수 (중2)</td></tr>
+      <tr><td class="l">0.9, 0.99, ⋯ → 1</td><td class="l">수열의 극한, 등비급수 (미적분)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>생각해 볼 질문</h3>
+  <details class="think"><summary><b>Q1</b>만실인 호텔에 손님 100명이 오면 방송을 어떻게 할까?</summary>
+    <div class="calc"><div class="row"><span class="lbl">방송</span>n호실 손님은 (n + 100)호실로 &nbsp;→&nbsp; 1~100호실이 빈다</div></div>
+  </details>
+  <details class="think"><summary><b>Q2</b>버스 손님 (3, 2)의 번호표와 방은?</summary>
+    <div class="calc"><div class="row"><span class="lbl">번호표</span><span class="frac"><span>3 × 4</span><span>2</span></span> + 3 = [9]</div><div class="row"><span class="lbl">방</span>2 × 9 − 1 = <span class="hi">17호실</span></div></div>
+  </details>
+  <details class="think"><summary><b>Q3</b>정수 전체(…, −2, −1, 0, 1, 2, …)도 자연수와 같은 크기일까?</summary>
+    <div class="calc"><div class="row"><span class="lbl">대응</span>1 ↔ 0, 2 ↔ 1, 3 ↔ −1, 4 ↔ 2, 5 ↔ −2, ⋯ &nbsp;<span class="okc">같은 크기</span></div></div>
+  </details>
+  <details class="think"><summary><b>Q4</b>0.49999⋯는 어떤 수와 같을까?</summary>
+    <div class="calc"><div class="row"><span class="lbl">답</span>0.4 + 0.09999⋯ = 0.4 + 0.1 = <span class="hi">0.5</span></div></div>
+  </details>
+  <div class="note">책에서 짚을 점: 149쪽 장부의 첫 손님이 처음엔 0.24598⋯, 동그라미를 친 뒤에는 0.②4593⋯으로 끝자리가 달라요(153쪽은 0.24593⋯). 같은 손님이니 오타로 보여요. 154쪽 칸토어의 말은 원문이 ‘Das Wesen der Mathematik liegt in ihrer Freiheit’로 알려져 있어요(책 밖).</div>
+</section>
+<div class="navrow"><button data-go="nine">← 이전</button><button data-go="hotel">처음으로 ↺</button></div>
+</div>
+</main>
+<script>
+{
+const DPR=Math.min(window.devicePixelRatio||1,2);
+const $=id=>document.getElementById(id);
+const ON='#c4572b',POS='#6a4fb3',INK='#1f2328',OK='#2f8f5b',MUT='#5b6370',NEG='#c23b3b';
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fit(cv,ratio,hmin){const w=cv.clientWidth||600;let h=Math.round(w*ratio);if(hmin)h=Math.max(h,hmin);cv.style.height=h+'px';cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);const ctx=cv.getContext('2d');ctx.setTransform(DPR,0,0,DPR,0,0);return{ctx,W:w,H:h}}
+function txt(ctx,x,y,s,col,font,align){ctx.font=font||'12px Noto Sans KR';ctx.fillStyle=col;ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(s,x,y);ctx.textAlign='left';ctx.textBaseline='alphabetic'}
+function line(ctx,x0,y0,x1,y1,col,lw,dash){ctx.strokeStyle=col;ctx.lineWidth=lw||1;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.setLineDash([])}
+function rrect(ctx,x,y,w,h,r,fill,stroke,lw){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.stroke()}}
+function frac(ctx,x,y,a,b,col,fs){fs=fs||12;ctx.font=`${fs}px Times New Roman`;const w=Math.max(ctx.measureText(String(a)).width,ctx.measureText(String(b)).width)+4;txt(ctx,x,y-fs*0.62,String(a),col,`${fs}px Times New Roman`,'center');line(ctx,x-w/2,y,x+w/2,y,col,1);txt(ctx,x,y+fs*0.66,String(b),col,`${fs}px Times New Roman`,'center')}
+const FR=(a,b)=>`<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const gcd=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};
+function presetBind(id,list,label,apply,isOn){$(id).innerHTML=list.map((q,i)=>`<button data-i="${i}">${label(q)}</button>`).join('');
+  $(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)apply(list[+b.dataset.i])});
+  return()=>$(id).querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',isOn(list[i])))}
+const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+
+// ================= TAB 1 호텔 =================
+const H={mode:'one',k:3,t:0,fin:false};let anim1=null;
+const MODES=[['one','손님 1명'],['k','손님 k명'],['bus','자연수 버스 1대 (무한 명)']];
+const on1=presetBind('pre1',MODES,m=>m[1],m=>{H.mode=m[0];H.t=0;draw1()},m=>m[0]===H.mode);
+$('r1k').oninput=function(){H.k=+this.value;H.t=0;draw1()};
+$('b1go').onclick=()=>{cancelAnimationFrame(anim1);if(RM){H.t=1;draw1();return}const t0=performance.now();const f=now=>{H.t=Math.min(1,(now-t0)/1600);draw1();if(H.t<1)anim1=requestAnimationFrame(f)};anim1=requestAnimationFrame(f)};
+$('b1reset').onclick=()=>{cancelAnimationFrame(anim1);H.t=0;draw1()};
+$('b1fin').onclick=()=>{H.fin=!H.fin;H.t=0;$('b1fin').textContent=H.fin?'무한 호텔로 돌아가기':'방이 12개뿐인 호텔로 바꾸기';draw1()};
+function dest(i){return H.mode==='one'?i+1:H.mode==='k'?i+H.k:2*i}
+function draw1(){on1();$('sl1k').style.display=H.mode==='k'?'':'none';$('l1k').textContent=H.k+'명';
+  const cv=$('c1'),w0=cv.clientWidth||600,FIN=12,R=H.fin?FIN:(w0<520?8:12);
+  const {ctx,W,H:Hh}=fit(cv,0.34,170),L=12,Rr=W-(H.fin?40:34),cw=(Rr-L)/R,ry=Hh*0.42,rh=Math.min(64,Hh*0.42);
+  // 복도
+  ctx.fillStyle='#efe9dc';ctx.fillRect(L,ry+rh-2,W-L*2,10);
+  for(let i=1;i<=R;i++){const x=L+(i-1)*cw;rrect(ctx,x+3,ry,cw-6,rh,6,'#fbfaf7','#bdb5a8',1.2);txt(ctx,x+cw/2,ry+rh+20,i+'호',MUT,'11px Noto Sans KR','center')}
+  if(!H.fin){txt(ctx,W-18,ry+rh/2,'⋯',MUT,'700 18px Times New Roman','center')}
+  else{line(ctx,Rr+2,ry-6,Rr+2,ry+rh+8,INK,3);txt(ctx,Rr+8,ry+rh+20,'끝',INK,'700 11px Noto Sans KR')}
+  const t=ease(H.t),cy=ry+rh*0.5,chip=(x,y,s,fill,col)=>{ctx.font='600 11px Noto Sans KR';const tw=Math.max(cw*0.62,ctx.measureText(s).width+8);rrect(ctx,x-tw/2,y-11,tw,22,11,fill);txt(ctx,x,y+1,s,col,'600 11px Noto Sans KR','center')};
+  const X=i=>L+(i-0.5)*cw;
+  // 원래 손님
+  const lastRoom=H.fin?FIN:Infinity;
+  for(let i=1;i<=R;i++){const d=dest(i),x0=X(i),x1=X(Math.min(d,R+0.9)),arc=-Math.min(46,(d-i)*cw*0.35);
+    const x=x0+(x1-x0)*t,y=cy+arc*Math.sin(Math.PI*t);const lost=H.fin&&d>lastRoom&&t>0.98;
+    if(d>R&&t>0.98&&!H.fin)continue;
+    chip(x,y,(H.mode==='bus'||w0>=520)?`손님${i}`:String(i),lost?NEG:'#d9d2c4',lost?'#fff':INK)}
+  // 새 손님
+  if(t>0.98){const news=H.mode==='one'?[[1,'새']]:H.mode==='k'?Array.from({length:H.k},(_,j)=>[j+1,'새'+(j+1)]):Array.from({length:Math.ceil(R/2)},(_,j)=>[2*j+1,'버스'+(j+1)]);
+    news.forEach(([r,s])=>{if(r<=R)chip(X(r),cy,s,POS,'#fff')})}
+  // 계산
+  const rule=H.mode==='one'?['n호실 → (n + 1)호실','1호실이 비어 새 손님 1명']:H.mode==='k'?[`n호실 → (n + ${H.k})호실`,`1~${H.k}호실이 비어 새 손님 ${H.k}명`]:['n호실 → 2n호실 (짝수 방)','홀수 방이 모두 비어, 버스 n번 손님 → (2n − 1)호실'];
+  $('calc1').innerHTML=`<div class="row"><span class="lbl">안내 방송</span>${rule[0]}</div><div class="row"><span class="lbl">그 결과</span><span class="txt">${rule[1]}</span></div>`;
+  const s=$('s1');
+  if(H.t<1){s.className='status';s.innerHTML=H.fin?`방이 ${FIN}개뿐인 호텔이에요. 같은 방송을 하면 어떻게 될까요? ‘안내 방송하기’를 눌러 보세요.`:`지금은 만실이에요. ‘안내 방송하기’를 눌러 보세요.`}
+  else if(H.fin){const lost=[];for(let i=1;i<=FIN;i++)if(dest(i)>FIN)lost.push(i);s.className='status bad';s.innerHTML=`${lost.length}명의 손님(${lost.slice(0,4).map(i=>i+'호실').join(', ')}${lost.length>4?' ⋯':''})이 갈 방이 없어요. 유한한 호텔에는 <b>마지막 방</b>이 있기 때문이에요.`}
+  else{s.className='status good';s.innerHTML=H.mode==='bus'?`원래 손님은 모두 짝수 방으로, 버스의 무한히 많은 손님은 모두 홀수 방으로 들어갔어요. 누구도 밀려나지 않았어요(144–145쪽).`:`모든 손님이 옮겨 갔는데도 쫓겨난 사람이 없어요. 어느 손님이든 옮겨 갈 방이 늘 있어요.`}}
+
+// ================= TAB 2 버스 =================
+const num=(b,s)=>(b+s-2)*(b+s-1)/2+b;
+function inv(n){let d=2;while(num(1,d)<=n&&num(d-1,1)<n)d++;for(let b=1;b<d;b++)if(num(b,d-b)===n)return[b,d-b];return[1,1]}
+const T2={n:8,mode:'diag'};
+$('r2n').oninput=function(){T2.n=+this.value;draw2()};
+$('b2naive').onclick=()=>{T2.mode='naive';draw2()};$('b2diag').onclick=()=>{T2.mode='diag';draw2()};
+let cells2=[];
+$('c2').addEventListener('click',e=>{const r=$('c2').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const c=cells2.find(c=>x>c.x&&x<c.x+c.w&&y>c.y&&y<c.y+c.h);if(c){T2.mode='diag';T2.n=num(c.b,c.s);if(T2.n<=28){$('r2n').value=T2.n}draw2()}});
+function grid(cv,N,draw,mid){const {ctx,W,H}=fit(cv,0.66,260),L=34,T=26,cw=(W-L-8)/N,ch=(H-T-8)/N,cs=[];
+  for(let b=1;b<=N;b++)txt(ctx,L+(b-0.5)*cw,12,b+'번',MUT,'11px Noto Sans KR','center');
+  for(let s=1;s<=N;s++)txt(ctx,L-6,T+(s-0.5)*ch,String(s),MUT,'11px Times New Roman','right');
+  for(let b=1;b<=N;b++)for(let s=1;s<=N;s++){const c={b,s,x:L+(b-1)*cw+2,y:T+(s-1)*ch+2,w:cw-4,h:ch-4};cs.push(c);draw(ctx,c,0)}
+  if(mid)mid(ctx,{L,T,cw,ch});
+  cs.forEach(c=>draw(ctx,c,1));
+  return{ctx,cs,L,T,cw,ch}}
+function draw2(){const n=T2.n,[cb,cs]=inv(n),N=6;$('l2n').textContent='['+n+']';
+  ['b2naive','b2diag'].forEach(id=>$(id).classList.toggle('primary',(id==='b2diag')===(T2.mode==='diag')));
+  const g=grid($('c2'),N,(ctx,c,ph)=>{const k=num(c.b,c.s);let fill='#fbfaf7',col=MUT;
+    if(T2.mode==='naive'){if(c.b===1){fill='#f1ecfa';col=POS}}
+    else{if(k<=n){fill='#f1ecfa';col=POS}if(c.b===cb&&c.s===cs){fill=ON;col='#fff'}}
+    if(ph===0){rrect(ctx,c.x,c.y,c.w,c.h,6,fill,'#e4ded3');return}
+    txt(ctx,c.x+c.w/2,c.y+c.h*0.36,`(${c.b}, ${c.s})`,col,`${c.w<52?10:12}px Times New Roman`,'center');
+    if(T2.mode==='diag')txt(ctx,c.x+c.w/2,c.y+c.h*0.72,'['+k+']',col,`700 ${c.w<52?10:12}px Times New Roman`,'center')},
+   (ctx,g)=>{if(T2.mode!=='diag')return;ctx.strokeStyle='rgba(196,87,43,.28)';ctx.lineWidth=Math.max(6,g.cw*0.16);ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();for(let k=1;k<=Math.min(n,21);k++){const [b,s]=inv(k);const x=g.L+(b-0.5)*g.cw,y=g.T+(s-0.5)*g.ch;k===1?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();ctx.lineCap='butt'});
+  cells2=g.cs;const ctx=g.ctx;
+  if(T2.mode==='diag'){}
+  else{line(ctx,g.L+g.cw/2,g.T+g.ch*0.5,g.L+g.cw/2,g.T+g.ch*6.3,ON,2.5);txt(ctx,g.L+g.cw*1.2,g.T+g.ch*5.6,'1번 버스만 끝없이',ON,'600 12px Noto Sans KR')}
+  const s=$('s2');
+  if(T2.mode==='naive'){$('calc2').innerHTML=`<div class="row"><span class="lbl">버스 번호순</span>(1, 1), (1, 2), (1, 3), ⋯ 1번 버스 손님이 끝나지 않아요</div>`;s.className='status bad';s.innerHTML='1번 버스 손님만으로 만실이 돼요. 2번 버스의 첫 손님은 영원히 차례가 오지 않아요(145쪽).'}
+  else{$('calc2').innerHTML=`<div class="row"><span class="lbl">번호표</span>[${n}] = (${cb}, ${cs}) &nbsp;<span class="txt">${cb}번 버스의 ${cs}번 손님</span></div><div class="row"><span class="lbl">단</span>${cb} + ${cs} − 1 = ${cb+cs-1}단, 왼쪽에서 ${cb}번째</div><div class="row sep"><span class="lbl">방</span>2 × ${n} − 1 = <span class="hi">${2*n-1}호실</span></div>`;
+    s.className='status good';s.innerHTML=`[${n}]까지 ${n}명이 번호표를 받았어요. 칸을 눌러도 돼요. 표 밖의 손님 (100, 100)도 ${num(100,100).toLocaleString('ko-KR')}번째에 반드시 차례가 와요.`}}
+
+// ================= TAB 3 분수 =================
+const T3={a:1,b:2};
+$('r3a').oninput=function(){T3.a=+this.value;draw3()};$('r3b').oninput=function(){T3.b=+this.value;draw3()};
+let cells3=[];
+$('c3').addEventListener('click',e=>{const r=$('c3').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const c=cells3.find(c=>x>c.x&&x<c.x+c.w&&y>c.y&&y<c.y+c.h);if(c){T3.a=c.b;T3.b=c.s;$('r3a').value=c.b;$('r3b').value=c.s;draw3()}});
+function draw3(){const {a,b}=T3,N=6;$('l3a').textContent=a;$('l3b').textContent=b;
+  const g=grid($('c3'),N,(ctx,c,ph)=>{if(ph===1)return;const dup=gcd(c.b,c.s)>1,same=c.b*b===c.s*a,k=num(c.b,c.s);
+    const fill=same?ON:dup?'#efe9dc':'#f1ecfa',col=same?'#fff':dup?'#a59d90':POS;
+    rrect(ctx,c.x,c.y,c.w,c.h,6,fill,'#e4ded3');
+    frac(ctx,c.x+c.w*0.36,c.y+c.h*0.5,c.b,c.s,col,c.w<52?10:13);
+    txt(ctx,c.x+c.w*0.78,c.y+c.h*0.5,'['+k+']',col,`${c.w<52?9:11}px Times New Roman`,'center')});
+  cells3=g.cs;
+  // 위 라벨을 분자/분모로
+  const ctx=g.ctx;ctx.fillStyle='#fbfaf7';ctx.fillRect(0,0,$('c3').clientWidth,22);ctx.fillRect(0,0,g.L-2,9999);
+  txt(ctx,g.L,10,'가로: 분자 a  ·  세로: 분모 b',MUT,'11px Noto Sans KR');
+  for(let s=1;s<=N;s++)txt(ctx,g.L-6,g.T+(s-0.5)*g.ch,String(s),MUT,'11px Times New Roman','right');
+  const k=num(a,b),gg=gcd(a,b),A=a/gg,B=b/gg,first=num(A,B),eq=[];for(let m=1;m<=6&&A*m<=60;m++)eq.push(`${FR(A*m,B*m)} = [${num(A*m,B*m)}]`);
+  $('calc3').innerHTML=`<div class="row"><span class="lbl">고른 분수</span>${FR(a,b)} = (${a}, ${b}) → 번호표 [${k}]</div><div class="row wrap"><span class="lbl">같은 값</span>${eq.join(', &nbsp;')} ⋯</div><div class="row sep"><span class="lbl">방</span>${gg===1?`처음 나온 분수라서 <span class="hi">${2*k-1}호실</span>`:`${FR(A,B)}이 이미 [${first}]번으로 ${2*first-1}호실에 묵어요 → [${k}]번 방(${2*k-1}호실)은 <span class="hi">공실</span>`}</div>`;
+  const s=$('s3');s.className=gg===1?'status good':'status';s.innerHTML=gg===1?`${FR(a,b)} 손님은 [${k}]번 번호표로 ${2*k-1}호실에 묵어요. 같은 값의 다른 모양(${FR(2*a,2*b)} 등)이 받은 번호표의 방은 비워 둬요.`:`${FR(a,b)} = ${FR(A,B)}라서 이 번호표는 중복이에요. 중복된 방은 공실로 두면 돼요(147쪽).`;
+  const rows=[];for(let n=1;n<=15;n++){const [p,q]=inv(n),d=gcd(p,q)>1;rows.push(`<tr class="${d?'':''}"><td>[${n}]</td><td>${FR(p,q)}${d?` = ${FR(p/gcd(p,q),q/gcd(p,q))}`:''}</td><td>${d?'<span class="small">공실</span>':(2*n-1)+'호실'}</td></tr>`)}
+  $('tb3').innerHTML=rows.join('')}
+
+// ================= TAB 4 대각선 =================
+const BOOK=[[2,4,5,9,3,1,7,6],[7,5,3,0,7,2,9,4],[8,1,3,7,8,5,0,2],[3,3,3,3,3,3,3,3],[1,4,1,5,9,2,6,5],[5,0,0,0,0,0,0,0],[7,0,7,1,0,6,7,8],[6,1,8,0,3,3,9,8]];
+const T4={rows:BOOK.map(r=>r.slice()),pick:null,sel:0,book:true};
+const DIG=10;
+function rule(d){let r=(d+5)%10;if(r===0)r=1;if(r===9)r=8;if(r===d)r=(d%8)+1;return r}
+function newNum(){const n=T4.rows.length;const p=T4.pick||[];const out=[];for(let i=0;i<Math.max(n,1);i++){const d=T4.rows[i][i];let v=p[i];if(v==null||v===d||v===0||v===9)v=(T4.book&&i<3)?[7,8,1][i]:rule(d);out.push(v)}return out}
+function rnd(){return Array.from({length:DIG},()=>Math.floor(Math.random()*10))}
+$('b4book').onclick=()=>{T4.rows=BOOK.map(r=>r.concat(rnd()).slice(0,DIG));T4.pick=null;T4.book=true;T4.sel=0;draw4()};
+$('b4rand').onclick=()=>{T4.rows=Array.from({length:6},rnd);T4.pick=null;T4.book=false;T4.sel=0;draw4()};
+$('b4add').onclick=()=>{if(T4.rows.length>=DIG)return;const nn=newNum();const row=nn.concat(rnd()).slice(0,DIG);T4.pick=null;T4.rows.push(row);T4.sel=T4.rows.length-1;draw4()};
+$('tb4').addEventListener('click',e=>{const d=e.target.closest('[data-nd]');if(d){const i=+d.dataset.nd,cur=newNum();T4.pick=cur.slice();let v=cur[i];do{v=v%8+1}while(v===T4.rows[i][i]);T4.pick[i]=v;draw4();return}const r=e.target.closest('tr[data-r]');if(r){T4.sel=+r.dataset.r;draw4()}});
+function draw4(){T4.rows=T4.rows.map(r=>r.length<DIG?r.concat(rnd()).slice(0,DIG):r);const n=T4.rows.length,nn=newNum(),sel=Math.min(T4.sel,n-1);
+  let h=`<thead><tr><th>방</th><th class="l">숙박기록장 (0과 1 사이의 손님)</th></tr></thead><tbody>`;
+  T4.rows.forEach((r,i)=>{h+=`<tr data-r="${i}" class="${i===sel?'cur':''}"><td>${i+1}</td><td class="l num">0.${r.map((d,j)=>j===i?`<span class="ring">${d}</span>`:i===sel&&j===sel?`<b>${d}</b>`:d).join('')}⋯</td></tr>`});
+  h+=`<tr class="newrow"><td>새 수</td><td class="l num">0.${nn.map((d,i)=>`<button class="nd" data-nd="${i}" aria-label="${i+1}번째 자리 바꾸기">${d}</button>`).join('')}⋯</td></tr></tbody>`;
+  $('tb4').innerHTML=h;
+  const r=T4.rows[sel];
+  $('calc4').innerHTML=`<div class="row"><span class="lbl">대각선 숫자</span>${T4.rows.map((r,i)=>r[i]).join(', ')}</div><div class="row"><span class="lbl">다른 숫자로</span>${nn.join(', ')} &nbsp;→&nbsp; <span class="hi">0.${nn.join('')}⋯</span></div><div class="row sep wrap"><span class="lbl">${sel+1}번 손님과</span>소수점 ${sel+1}번째 자리: 손님은 ${r[sel]}, 새 수는 ${nn[sel]} <span class="okc">다름</span></div>`;
+  const s=$('s4');s.className='status good';
+  s.innerHTML=T4.book&&n===BOOK.length&&nn[0]===7&&nn[1]===8&&nn[2]===1?`책의 예: 동그라미 친 2, 5, 3과 다른 7, 8, 1을 고르면 0.781⋯로 시작해요. 이 수는 장부의 ${n}명 누구와도 달라요(150쪽).`:`새 수 0.${nn.join('')}⋯은 장부의 ${n}명 누구와도 적어도 한 자리가 달라요. 장부에 넣어 봐도 대각선이 늘어나 또 새 수가 생겨요.`;
+  $('b4add').disabled=n>=DIG;if(n>=DIG)s.innerHTML+=` (화면에는 ${DIG}명까지만 보여요. 장부가 무한해도 결과는 같아요.)`}
+
+// ================= TAB 5 연속체 가설 =================
+const T5={w:null};
+$('b5no').onclick=()=>{T5.w='no';draw5()};$('b5yes').onclick=()=>{T5.w='yes';draw5()};
+function draw5(){const {ctx,W,H}=fit($('c5'),0.3,150),L=24,R=W-24,y=H*0.5;
+  line(ctx,L,y,R,y,'#bdb5a8',2);
+  const nw=Math.min(116,(R-L)/3-8),sm=nw<100,node=(x,top,sub,col)=>{rrect(ctx,x-nw/2,y-26,nw,52,12,'#fff',col,2);txt(ctx,x,y-8,top,col,`700 ${sm?12:13}px Noto Sans KR`,'center');txt(ctx,x,y+11,sub,MUT,`${sm?10:11}px Noto Sans KR`,'center')};
+  node(L+nw/2,'자연수 크기',sm?'짝수, 분수':'= 짝수 = 분수',POS);node(R-nw/2,'실수 크기','직선 위의 점',ON);
+  const mx=(L+R)/2;
+  if(T5.w==='yes'){node(mx,'사이 크기','괴델–코언 버스',OK)}
+  else if(T5.w==='no'){line(ctx,mx-22,y-22,mx+22,y+22,NEG,2.5);line(ctx,mx+22,y-22,mx-22,y+22,NEG,2.5);txt(ctx,mx,y+38,'사이 크기 없음',NEG,'600 12px Noto Sans KR','center')}
+  else{rrect(ctx,mx-26,y-22,52,44,10,'#fbfaf7','#bdb5a8',1.5);txt(ctx,mx,y+1,'?',MUT,'700 22px Times New Roman','center')}
+  const s=$('s5');
+  if(!T5.w){s.className='status';s.innerHTML='자연수와 실수 사이에 다른 크기의 무한이 있을까요? 두 버튼을 모두 눌러 보세요.'}
+  else if(T5.w==='no'){s.className='status good';s.innerHTML='<b>없다고 해도 모순 없음</b> (괴델, 1940). 이것이 칸토어의 연속체 가설이에요. 이 세계에서는 실수보다 작은 무한은 모두 자연수와 같은 크기라서, 칸토어 심사관의 광고 문구가 맞아요.'}
+  else{s.className='status good';s.innerHTML='<b>있다고 해도 모순 없음</b> (코언, 1963). 호텔 캘리포니아는 이런 세계에 있었어요. 실수보다 작은데도 번호표를 다 나눠 줄 수 없는 손님 무리, 곧 괴델–코언 버스가 올 수 있어요.'}}
+
+// ================= TAB 6 0.999 =================
+$('r6n').oninput=draw6;$('in6').addEventListener('input',draw6e);
+function nines(n){return '0.'+'9'.repeat(n)}
+function draw6(){const n=+$('r6n').value;$('l6n').textContent=n+'개';
+  const {ctx,W,H}=fit($('c6'),0.26,130),L=20,R=W-20,y=H*0.48;
+  // 1 근처 확대: 구간 [1 - 2*10^-n, 1 + 0.4*10^-n]
+  const span=2.4,X=v=>L+(v+2)/span*(R-L);// v = (x-1)*10^n
+  line(ctx,L,y,R,y,'#bdb5a8',2);
+  const xn=X(-1),x1=X(0);
+  ctx.fillStyle='rgba(106,79,179,.35)';ctx.fillRect(L,y-10,xn-L,20);
+  ctx.fillStyle='rgba(196,87,43,.85)';ctx.fillRect(xn,y-10,x1-xn,20);
+  line(ctx,x1,y-24,x1,y+24,INK,2);txt(ctx,x1,y-32,'1',INK,'700 14px Times New Roman','center');
+  txt(ctx,xn,y+30,n<=6?nines(n):`0.99⋯9 (9가 ${n}개)`,POS,'600 12px Times New Roman','center');
+  txt(ctx,(xn+x1)/2,y-18,'차이',ON,'600 11px Noto Sans KR','center');
+  txt(ctx,L,H-10,`확대 배율 10^${n} = ${n<=6?(10**n).toLocaleString('ko-KR'):'1'+'0'.repeat(n)}배`.replace('10^'+n,'10'+String(n).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join('')),MUT,'11px Noto Sans KR');
+  $('calc6').innerHTML=`<div class="row"><span class="lbl">빼기</span>1 − ${n<=8?nines(n):`0.99⋯9`} = 0.${'0'.repeat(n-1)}1 = ${FR(1,'10<sup>'+n+'</sup>')}${n<=6?` = ${FR(1,(10**n).toLocaleString('ko-KR'))}`:''}</div><div class="row"><span class="txt">9가 하나 늘 때마다 차이는 ${FR(1,10)}로 줄어요. 그런데 그림에서 차이는 늘 같은 크기로 보여요. 확대를 10배씩 더 하고 있기 때문이에요.</span></div>`;
+  $('tb6').innerHTML=Array.from({length:Math.min(n,6)},(_,i)=>`<tr class="${i===Math.min(n,6)-1?'cur':''}"><td>${i+1}</td><td class="num">${nines(i+1)}</td><td>${FR(1,(10**(i+1)).toLocaleString('ko-KR'))}</td></tr>`).join('')+(n>6?`<tr class="cur"><td>${n}</td><td class="num">0.99⋯9</td><td>${FR(1,'10<sup>'+n+'</sup>')}</td></tr>`:'');
+  draw6e()}
+function draw6e(){const raw=($('in6').value||'').trim(),e=Number(raw),s=$('s6');
+  if(!(e>0)||!isFinite(e)){s.className='status';s.innerHTML='0보다 큰 수를 넣어 주세요. 예: 0.0000001';return}
+  if(e>=1){s.className='status';s.innerHTML=`${raw}은 너무 커요. 0.9만 돼도 차이가 0.1이니까요. 더 작은 수를 넣어 보세요.`;return}
+  let n=1;while(10**-n>=e&&n<400)n++;
+  s.className='status good';s.innerHTML=`9를 <b>${n}개</b>만 써도 1 − 0.99⋯9 = ${FR(1,'10<sup>'+n+'</sup>')}이 ${raw}보다 작아요. 0.99999⋯는 9가 끝없이 이어지니 차이는 ${raw}보다도 작아야 해요. 어떤 양수를 넣어도 마찬가지라서, 차이는 0일 수밖에 없어요.`}
+
+// ================= 탭 =================
+const DRAW={hotel:draw1,bus:draw2,frac:draw3,diag:draw4,hist:draw5,nine:draw6,summary:()=>{}};
+const GROUP={hotel:['hotel','bus','frac'],diag:['diag','hist'],nine:['nine']};
+let cur='hotel';
+function show(t,scroll){
+  if(!DRAW[t])t='hotel';cur=t;
+  document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('on',el.id==='t-'+t));
+  document.querySelectorAll('#road button').forEach(b=>b.classList.toggle('on',(GROUP[b.dataset.go]||[]).includes(t)));
+  document.querySelectorAll('#tabbar button').forEach(b=>{const on=b.dataset.t===t;b.classList.toggle('on',on);if(on&&b.scrollIntoView)b.scrollIntoView({block:'nearest',inline:'center'})});
+  if(location.hash!=='#'+t){try{history.replaceState(null,'','#'+t)}catch(_){}}
+  DRAW[t]();
+  if(scroll)window.scrollTo({top:0,behavior:RM?'auto':'smooth'});
+}
+$('tabbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t,false)});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go,true)));
+window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));
+let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>DRAW[cur](),80)});
+T4.rows=BOOK.map(r=>r.concat(rnd()).slice(0,DIG));
+show(location.hash.slice(1)||'hotel',false);
+}
+</script>
+</body>
+</html>
