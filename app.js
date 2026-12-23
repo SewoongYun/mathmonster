@@ -6,7 +6,7 @@
   const live = w => !!w.url;                          // 링크가 비어 있는 작품은 숨김
   let W = BASE.filter(live);
   // 마지막으로 받은 목록을 이 브라우저에 기억 — 다음에 열 때 예전 목록이 잠깐 보였다가 바뀌지 않게
-  const CACHE = 'lab-cache-21', API = (window.SHEET_API || '').trim();
+  const CACHE = 'lab-cache-22', API = (window.SHEET_API || '').trim();
   try {
     const c = JSON.parse(localStorage.getItem(CACHE));
     if (c && c.api === API && Array.isArray(c.works)) { W = c.works; S = { ...S, ...c.site }; }
@@ -168,9 +168,9 @@
     }
     return `<svg viewBox="0 0 400 250" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="${esc(w.color || '#c8f54a')}" stroke-width="2" vector-effect="non-scaling-stroke" opacity=".9"/></svg>`;
   }
-  const coverSrc = w => w.coverData || (w.cover ? href(w.cover) : '');
+  const coverSrc = w => w.coverData || (w.cover || w.shot ? href(w.cover || w.shot) : '');
   const cover = w => coverSrc(w)
-    ? `<img src="${esc(coverSrc(w))}" alt="" loading="lazy">`
+    ? `<img src="${esc(coverSrc(w))}" alt="" loading="lazy"${w.focus ? ` style="object-position:${esc(w.focus)}"` : ''}>`
     : `<div class="glyph-cover" style="--c:${esc(w.color || '#343a40')}">${plotSvg(w)}<div class="gc-text"><span${w.glyph ? '' : ' class="auto"'}>${esc(w.glyph || w.title[0])}</span><strong>${esc(w.title)}</strong></div></div>`;
 
   // ── 분류(수학 수업·학급 운영·동아리·개인) + 과목·주제
@@ -244,7 +244,7 @@
       $('grid').innerHTML = list.map((w, i) => `
         <button class="card" data-id="${esc(w.id)}" style="transition-delay:${Math.min(i, 8) * 60}ms">
           <div class="card-top"><b>${esc(w.kind || '')}</b><span>${w.versions ? `${w.versions}차` : ''}</span></div>
-          <div class="card-cover">${isExt(w.url) ? '<span class="ext">외부 사이트 ↗</span>' : ''}${cover(w)}</div>
+          <div class="card-cover">${cover(w)}</div>
           <div class="card-body">
             <div class="card-sub"><b>${esc(w.subject || '')}</b>${w.audience ? `<span>${esc(w.audience)}</span>` : ''}</div>
             <h3>${esc(w.title)}</h3>
@@ -493,7 +493,7 @@
     $('sCover').innerHTML = cover(w);
     $('sKind').textContent = `// ${[groupOf(w), w.kind, w.subject].filter(Boolean).join(' · ')}`;
     $('sTitle').textContent = w.title;
-    $('sSpec').innerHTML = [['대상', w.audience], ['버전', w.versions && `${w.versions}차`], ['고친 날', w.updated], ['위치', isExt(w.url) ? '외부 사이트' : '이 사이트 안']]
+    $('sSpec').innerHTML = [['대상', w.audience], ['버전', w.versions && `${w.versions}차`], ['고친 날', w.updated]]
       .filter(x => x[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
     const canEmbed = w.embed !== false;
     $('sActions').innerHTML =

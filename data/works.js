@@ -145,7 +145,8 @@ window.WORKS = [
     tags: ["트러스", "삼각형", "압축·인장", "4D프레임", "3D", "영재교육"],
     url: "https://sewoongyun.github.io/4dframe-truss/",
     embed: true,
-    cover: "",
+    focus: "right",           // 좁은 그림 칸(휴대폰)에서 보일 쪽
+    cover: "thumbs/4dframe-truss.jpg",
     glyph: "△",
     color: "#1971c2",
     versions: 10,
@@ -213,7 +214,7 @@ window.WORKS = [
     tags: ["3D", "2022 개정", "이항정리", "정규분포", "신뢰구간"],
     url: "https://sewoongyun.github.io/-3d-textbook/",   // 9차부터 저장소 주소로 (works/prob-3d-textbook/ 은 6차 사본)
     embed: true,
-    cover: "",
+    cover: "thumbs/prob-3d-textbook.jpg",
     glyph: "ₙCᵣ",
     color: "#1c3d5a",
     versions: 9,
@@ -239,7 +240,7 @@ window.WORKS = [
     tags: ["도트 RPG", "복리", "예산", "분산투자"],
     url: "works/acorn-forest/",
     embed: true,
-    cover: "",
+    cover: "thumbs/acorn-forest.jpg",
     glyph: "(1+r)ⁿ",
     color: "#a0522d",
     versions: 7,
@@ -280,8 +281,8 @@ window.WORKS = [
     kind: "교재",
     subject: "수학 독서",
     audience: "고등",
-    summary: "책 표지를 가운데 두고, 장마다 연결된 수업 실험실을 여는 독서 수업 지도. 책 3권, 실험실 47개.",
-    desc: "『새빨간 거짓말, 통계』(1~10장, 실험실 14개), 『기계는 왜 학습하는가』(1~12장, 실험실 23개), 『수학의 언어로 세상을 본다면』(1~6장, 실험실 10개)의 목차를 따라 수업 프로그램을 장별로 연결했습니다.\n표본추출의 맹점, 평균의 함정, 그래프 축 실험실, 숨겨진 이윤 찾기처럼 통계를 의심해 보는 실험실과, 퍼셉트론·경사 하강법·최대가능도·PCA·SVM·커널 트릭·역전파·합성곱 신경망처럼 인공지능 속 수학을 손으로 따라가는 실험실, 도박꾼의 파산·베이즈의 정리(유방암 검진)·연분수·네이피어의 수·소수와 RSA 암호·무한·괴델의 불완전성 정리·평행선 공리와 피타고라스 정리·삼각형의 네 중심을 만져 보는 실험실, 에라토스테네스가 지구 크기를 잰 이야기 영상이 있습니다. 동전 던지기 실험실에서는 같은 3,000번을 합쳐 보면 큰 수의 법칙이, 나눠 보면 표집 변동성이 보이게 했습니다. 서재는 책등이 보이는 책꽂이이고, 책을 꺼내면 옆 카드에 표지와 정보가 나옵니다. 표지를 누르면 '알고리즘과 정리 한눈에'나 9·10차시 탐구보고서·발표 자료가 열립니다.\n'개념으로 찾기'로 원하는 개념의 활동을 바로 찾을 수 있고, 새 책을 계속 추가할 수 있게 만들었습니다.",
+    summary: "책 표지를 가운데 두고, 장마다 연결된 수업 실험실을 여는 독서 수업 지도. 책 3권, 실험실 49개.",
+    desc: "『새빨간 거짓말, 통계』(1~10장, 실험실 14개), 『기계는 왜 학습하는가』(1~12장, 실험실 23개), 『수학의 언어로 세상을 본다면』(1~7장, 실험실 12개)의 목차를 따라 수업 프로그램을 장별로 연결했습니다.\n표본추출의 맹점, 평균의 함정, 그래프 축 실험실, 숨겨진 이윤 찾기처럼 통계를 의심해 보는 실험실과, 퍼셉트론·경사 하강법·최대가능도·PCA·SVM·커널 트릭·역전파·합성곱 신경망처럼 인공지능 속 수학을 손으로 따라가는 실험실, 도박꾼의 파산·베이즈의 정리(유방암 검진)·연분수·네이피어의 수·소수와 RSA 암호·무한·괴델의 불완전성 정리·평행선 공리와 피타고라스 정리·삼각형의 네 중심·휜 공간과 우주의 모양·구적법과 적분을 만져 보는 실험실, 에라토스테네스가 지구 크기를 잰 이야기 영상이 있습니다. 동전 던지기 실험실에서는 같은 3,000번을 합쳐 보면 큰 수의 법칙이, 나눠 보면 표집 변동성이 보이게 했습니다. 서재는 책등이 보이는 책꽂이이고, 책을 꺼내면 옆 카드에 표지와 정보가 나옵니다. 표지를 누르면 '알고리즘과 정리 한눈에'나 9·10차시 탐구보고서·발표 자료가 열립니다.\n'개념으로 찾기'로 원하는 개념의 활동을 바로 찾을 수 있고, 새 책을 계속 추가할 수 있게 만들었습니다.",
     uses: [
       "수학 독서 수업: 한 장 읽고 연결된 실험실로 확인",
       "통계 단원 보충: 그래프 축 실험실로 자료 해석 연습",
@@ -296,7 +297,7 @@ window.WORKS = [
     glyph: "?",
     color: "#c92a2a",
     versions: 5,
-    updated: "2026-12-21",
+    updated: "2026-12-23",
     blog: ""
   },
   {
@@ -311,6 +312,8 @@ window.WORKS = [
     url: "https://sewoongyun.github.io/bokdori-invest/#home",
     embed: true,
     color: "#3b5bdb",
+    focus: "right",           // 좁은 그림 칸(휴대폰)에서 보일 쪽
+    shot: "thumbs/lab-261106.jpg",   // 편집실에서 그림을 넣지 않았을 때 쓰는 화면 그림
     updated: "2026-11-06"
   },
   {
@@ -333,7 +336,8 @@ window.WORKS = [
     tags: ["담임", "입시", "AI 상담", "Apps Script"],
     url: "https://sewoongyun.github.io/hr-helper/",
     embed: true,
-    cover: "",
+    focus: "right",           // 좁은 그림 칸(휴대폰)에서 보일 쪽
+    cover: "thumbs/hr-helper.jpg",
     glyph: "3",
     color: "#3b5bdb",
     versions: 14,
@@ -363,7 +367,8 @@ window.WORKS = [
     tags: ["담임", "학부모", "상담 예약", "나이스", "Apps Script"],
     url: "https://sewoongyun.github.io/class-site/",
     embed: true,
-    cover: "",
+    focus: "right",           // 좁은 그림 칸(휴대폰)에서 보일 쪽
+    cover: "thumbs/class-site.jpg",
     glyph: "♥",
     color: "#e8590c",
     versions: 11,
@@ -395,7 +400,7 @@ window.WORKS = [
     tags: ["픽셀 아트", "게임", "확률과 통계", "경제 수학", "도장 문제"],
     url: "https://sewoongyun.github.io/math-world/",
     embed: true,
-    cover: "",
+    cover: "thumbs/math-world.jpg",
     glyph: "◆",
     color: "#2d6f8e",
     versions: 13,
@@ -419,7 +424,7 @@ window.WORKS = [
     tags: ["도트 섬", "영재교육", "확률과 통계", "모둠 역할", "구글 시트 연동"],
     url: "https://sewoongyun.github.io/gifted-math-map/",
     embed: true,
-    cover: "",
+    cover: "thumbs/gifted-math-map.jpg",
     glyph: "⚂",
     color: "#7048e8",
     updated: "2026-12-16",
@@ -455,17 +460,17 @@ window.WORKS = [
     kind: "웹사이트",
     subject: "동아리",
     audience: "동아리·방문자",
-    summary: "동아리 매거진 44쪽 뷰어와 탭 구성, 방명록을 담은 동아리 소개 사이트.",
-    desc: "동아리 매거진을 넘겨 볼 수 있는 뷰어와 탭 구조, 구글 시트에 저장되는 방명록을 넣었습니다. 2025 패션쇼 사진 9장과 컨셉 글, 2026 패션쇼 컨셉 'CLEFT GARMENTS'(학생이 구상한 구조대로 컨셉 글·선공개 의류 3벌)도 실었습니다. 빌드 과정 없이 폴더만 올리면 배포됩니다.",
-    uses: ["동아리 활동 결과물 공유", "학생들과 함께 운영하는 방명록"],
-    tags: ["매거진 뷰어", "방명록", "Apps Script"],
+    summary: "동아리 매거진 44쪽 뷰어와 패션쇼 소개, 네컷 포토부스, 눈밭 방명록을 담은 동아리 사이트.",
+    desc: "동아리 매거진을 넘겨 보는 뷰어와 패션쇼 탭이 있습니다. 2025 패션쇼 사진 9장과 컨셉 글, 2026 패션쇼 컨셉 'CLEFT GARMENTS'(학생이 구상한 구조대로 컨셉 글·선공개 의류 3벌)을 실었습니다.\n포토부스에서는 3초마다 한 장씩 네 컷을 찍고 프레임(CLOSET·CLEFT GARMENTS 흑백)을 골라 QR로 내려받으며, 사진은 픽셀 트리에 걸립니다. 방명록은 눈밭에 손가락·장갑·나뭇가지·발자국·도장으로 그려 남기는 그림판이고, 그릴 때 사각사각 눈 밟는 소리가 납니다.\n사진과 흔적은 구글 드라이브·시트에 저장되고, 사이트나 시트에서 내릴 수 있습니다.",
+    uses: ["동아리 활동 결과물 공유", "패션쇼·축제: QR 안내문을 붙여 포토부스와 눈밭 방명록 바로 열기"],
+    tags: ["매거진 뷰어", "포토부스", "눈밭 방명록", "패션쇼", "Apps Script"],
     url: "",                  // 따로 배포된 주소를 넣거나, 편집실에서 링크로 넣기 (비어 있으면 사이트에서 숨김)
     embed: true,
     cover: "thumbs/closet.png",
     glyph: "C",
     color: "#495057",
     versions: 2,
-    updated: "2026-11-27",
+    updated: "2026-12-23",
     blog: ""
   },
   {
